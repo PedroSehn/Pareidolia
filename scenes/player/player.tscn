@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/components/interaction/interaction_ray.gd" id="2_interaction_ray"]
@@ -19,6 +19,12 @@
 [ext_resource type="Script" path="res://scripts/components/audio/footsteps.gd" id="19_footsteps"]
 [ext_resource type="Resource" path="res://resources/surfaces/concrete.tres" id="20_default_surface"]
 [ext_resource type="PackedScene" path="res://ui/inventory/inventory_screen.tscn" id="21_inventory_screen"]
+[ext_resource type="Script" path="res://scripts/components/items/item_inventory.gd" id="22_item_inventory"]
+[ext_resource type="Script" path="res://scenes/player/anxiety_audio.gd" id="23_anxiety_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/player/heartbeat.wav" id="24_heartbeat"]
+[ext_resource type="PackedScene" path="res://ui/subtitles/subtitles.tscn" id="25_subtitles"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/pickup_item.wav" id="26_pickup_item"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/pickup_ammo.wav" id="27_pickup_ammo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -69,11 +75,23 @@ script = ExtResource("15_weapon_inventory")
 weapon_holder = NodePath("../CameraPivot/Camera3D/WeaponHolder")
 starting_weapons = Array[PackedScene]([ExtResource("3_pistol")])
 
+[node name="PickupAudio" type="AudioStreamPlayer" parent="WeaponInventory"]
+stream = ExtResource("27_pickup_ammo")
+volume_db = -4.0
+
 [node name="AnxietyComponent" type="Node" parent="."]
 script = ExtResource("4_anxiety")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("13_health")
+
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("health_component")]
+script = ExtResource("22_item_inventory")
+health_component = NodePath("../HealthComponent")
+
+[node name="PickupAudio" type="AudioStreamPlayer" parent="ItemInventory"]
+stream = ExtResource("26_pickup_item")
+volume_db = -4.0
 
 [node name="WatchedComponent" type="Node" parent="."]
 script = ExtResource("9_watched")
@@ -105,6 +123,13 @@ default_surface = ExtResource("20_default_surface")
 
 [node name="Audio" type="AudioStreamPlayer" parent="Footsteps"]
 
+[node name="AnxietyAudio" type="Node" parent="."]
+script = ExtResource("23_anxiety_audio")
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="AnxietyAudio"]
+stream = ExtResource("24_heartbeat")
+max_polyphony = 3
+
 [node name="StaticFeedback" type="CanvasLayer" parent="."]
 layer = 0
 script = ExtResource("17_static_feedback")
@@ -131,16 +156,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="InventoryScreen" parent="." node_paths=PackedStringArray("weapon_inventory", "health_component") instance=ExtResource("21_inventory_screen")]
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("weapon_inventory", "item_inventory", "health_component") instance=ExtResource("21_inventory_screen")]
 weapon_inventory = NodePath("../WeaponInventory")
+item_inventory = NodePath("../ItemInventory")
 health_component = NodePath("../HealthComponent")
+
+[node name="Subtitles" parent="." instance=ExtResource("25_subtitles")]
 
 [connection signal="anxiety_changed" from="AnxietyComponent" to="WeaponInventory" method="set_aim_instability"]
 [connection signal="anxiety_changed" from="AnxietyComponent" to="CameraPivot/Camera3D/Flashlight" method="set_instability"]
+[connection signal="anxiety_changed" from="AnxietyComponent" to="AnxietyAudio" method="set_anxiety"]
+[connection signal="item_added" from="ItemInventory" to="ItemInventory/PickupAudio" method="play"]
+[connection signal="pickup_received" from="WeaponInventory" to="WeaponInventory/PickupAudio" method="play"]
 [connection signal="weapon_fired" from="WeaponInventory" to="CameraPivot/Camera3D" method="add_recoil"]
 [connection signal="weapon_aim_changed" from="WeaponInventory" to="CameraPivot/Camera3D" method="set_zoom"]
 [connection signal="weapon_aim_changed" from="WeaponInventory" to="." method="set_aiming" unbinds=1]
 [connection signal="weapon_aim_changed" from="WeaponInventory" to="CameraPivot/Camera3D/Flashlight" method="set_aiming" unbinds=1]
+[connection signal="weapon_critical_kill" from="WeaponInventory" to="CameraPivot/Camera3D" method="add_critical_kill"]
 [connection signal="weapon_fired" from="WeaponInventory" to="NoiseEmitter" method="emit_gunshot" unbinds=2]
 [connection signal="weapon_reloading_changed" from="WeaponInventory" to="CameraPivot/Camera3D/Flashlight" method="set_lowered"]
 [connection signal="watched_changed" from="WatchedComponent" to="WatchedFeedback" method="set_watched"]

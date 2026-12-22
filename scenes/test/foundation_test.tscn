@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="2_hud"]
 [ext_resource type="Script" uid="uid://4ajiy7g2ccya" path="res://scenes/test/test_color_switch.gd" id="3_color_switch"]
 [ext_resource type="Script" uid="uid://bma0i1j8tssb3" path="res://scripts/components/interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/health_bottle.tscn" id="10_health_bottle"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/first_aid_kit.tscn" id="11_first_aid_kit"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="12_player_thought"]
 
 [sub_resource type="Environment" id="Environment_test"]
 background_mode = 1
@@ -97,6 +100,33 @@ shape = SubResource("BoxShape3D_cube")
 [node name="Interactable" type="Node" parent="ColorSwitchB" unique_id=999920450]
 script = ExtResource("4_interactable")
 prompt_text = "Mudar cor (plataforma)"
+
+[node name="HealthBottle" parent="." instance=ExtResource("10_health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.6)
+
+[node name="FirstAidKit" parent="." instance=ExtResource("11_first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, -1.6)
+
+[node name="PlayerThought" type="Node" parent="FirstAidKit"]
+script = ExtResource("12_player_thought")
+lines = Array[String](["Ainda está fechado. Pode ser útil."])
+
+[node name="Examinable" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.3, -1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Examinable"]
+mesh = SubResource("BoxMesh_cube")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Examinable"]
+shape = SubResource("BoxShape3D_cube")
+
+[node name="Interactable" type="Node" parent="Examinable"]
+script = ExtResource("4_interactable")
+prompt_text = "Examinar"
+
+[node name="PlayerThought" type="Node" parent="Examinable"]
+script = ExtResource("12_player_thought")
+lines = Array[String](["Uma caixa.", "Não me lembro de ter deixado isso aqui. E ninguém mais tem a chave de casa... tem?"])
 
 [node name="Player" parent="." unique_id=1116241549 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)

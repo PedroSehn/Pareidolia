@@ -8,9 +8,12 @@ extends Node
 ## em vez de se ligar a uma arma específica.
 
 signal weapon_changed(weapon: Firearm)
-## Repassados da arma equipada (ver Firearm.fired e Firearm.aim_changed).
+## Repassados da arma equipada (ver Firearm.fired, aim_changed e critical_kill).
 signal weapon_fired(view_kick: Vector2, view_shake: float)
 signal weapon_aim_changed(is_aiming: bool, aim_fov: float)
+signal weapon_critical_kill
+## Arma ou munição obtida no mundo. As armas iniciais não contam.
+signal pickup_received
 ## A recarga ocupa a mão esquerda (a da lanterna) enquanto for true.
 signal weapon_reloading_changed(is_reloading: bool)
 
@@ -39,7 +42,7 @@ static func find_on(body: Node) -> WeaponInventory:
 
 func _ready() -> void:
 	for weapon_scene: PackedScene in starting_weapons:
-		acquire_weapon(weapon_scene)
+		_add_weapon(weapon_scene)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,6 +66,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Adiciona a arma ao jogador. Se ele já tem essa arma, recebe um carregamento de munição.
 ## A primeira arma obtida é equipada; as outras ficam guardadas.
 func acquire_weapon(weapon_scene: PackedScene) -> void:
+	_add_weapon(weapon_scene)
+	pickup_received.emit()
+
+
+func _add_weapon(weapon_scene: PackedScene) -> void:
 	var owned: Firearm = _find_weapon_from_scene(weapon_scene)
 	if owned:
 		owned.add_reserve_ammo(owned.data.magazine_size)
@@ -74,6 +82,7 @@ func acquire_weapon(weapon_scene: PackedScene) -> void:
 	weapon.set_aim_instability(_aim_instability)
 	weapon.fired.connect(weapon_fired.emit)
 	weapon.aim_changed.connect(weapon_aim_changed.emit)
+	weapon.critical_kill.connect(weapon_critical_kill.emit)
 	weapon.reload_started.connect(weapon_reloading_changed.emit.bind(true))
 	weapon.reload_finished.connect(weapon_reloading_changed.emit.bind(false))
 	var loose: int = _loose_ammo.get(weapon.data.ammo_type, 0)
@@ -88,6 +97,7 @@ func acquire_weapon(weapon_scene: PackedScene) -> void:
 
 
 func add_ammo(ammo_type: StringName, amount: int) -> void:
+	pickup_received.emit()
 	for weapon: Firearm in weapons:
 		if weapon.data.ammo_type == ammo_type:
 			weapon.add_reserve_ammo(amount)

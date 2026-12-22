@@ -41,6 +41,9 @@ const DEATH_FALL_TIME: float = 0.6
 ## Altura (m) do eixo do corpo deitado de costas e de bruços, para encostar no chão sem afundar.
 const DEAD_HEIGHT_ON_BACK: float = 0.16
 const DEAD_HEIGHT_ON_FRONT: float = 0.11
+## Ao morrer, a respiração some neste tempo (s), em vez de ser cortada.
+const BREATH_FADE_TIME: float = 0.4
+const BREATH_SILENT_DB: float = -60.0
 
 @export_group("Percepção")
 ## Abertura (graus) do campo de visão. O alcance é o da DetectionArea.
@@ -84,6 +87,7 @@ const DEAD_HEIGHT_ON_FRONT: float = 0.11
 @onready var hit_reaction: WrapperHitReaction = $Visuals/Armature/Skeleton3D/HitReaction
 @onready var death_pose: WrapperDeathPose = $Visuals/Armature/Skeleton3D/DeathPose
 @onready var eye_point: Node3D = $EyePoint
+@onready var breath_audio: AudioStreamPlayer3D = $EyePoint/BreathAudio
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var detection_area: Area3D = $DetectionArea
@@ -92,7 +96,6 @@ var state: State = State.WANDERING
 
 var _target: Node3D
 var _target_anxiety: AnxietyComponent
-var _target_watched: WatchedComponent
 var _target_health: HealthComponent
 var _target_static: StaticFeedback
 var _sees_target: bool = false
@@ -135,6 +138,8 @@ func _ready() -> void:
 		_animation_player.get_animation(animation_name).loop_mode = Animation.LOOP_LINEAR
 	_animation_player.animation_finished.connect(_on_animation_finished)
 	_play(ANIM_IDLE)
+	# Ponto aleatório do loop: dois deles não respiram juntos.
+	breath_audio.play(randf() * breath_audio.stream.get_length())
 	_wait_for_navigation()
 
 
@@ -163,7 +168,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_flinch_timer = maxf(_flinch_timer - delta, 0.0)
-	_set_sees_target(_can_see_target())
+	_sees_target = _can_see_target()
 	if _target:
 		_apply_static()
 	if _sees_target:
@@ -200,17 +205,15 @@ func _on_body_entered(body: Node3D) -> void:
 	if anxiety:
 		_target = body
 		_target_anxiety = anxiety
-		_target_watched = _find_component(body, WatchedComponent)
 		_target_health = _find_component(body, HealthComponent)
 		_target_static = _find_component(body, StaticFeedback)
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body == _target:
-		_set_sees_target(false)
+		_sees_target = false
 		_target = null
 		_target_anxiety = null
-		_target_watched = null
 		_target_health = null
 		_target_static = null
 
@@ -222,14 +225,6 @@ func hear_noise(noise_position: Vector3) -> void:
 	_last_known_position = noise_position
 	if _navigation_ready and state in [State.WANDERING, State.PAUSED]:
 		_start_approach()
-
-
-func _set_sees_target(sees: bool) -> void:
-	if sees == _sees_target:
-		return
-	_sees_target = sees
-	if _target_watched:
-		_target_watched.set_watcher(self, sees)
 
 
 func _can_see_target() -> bool:
@@ -361,7 +356,7 @@ func _on_hit_received(hitbox: Hitbox, _damage: float, hit_position: Vector3, hit
 
 
 func _die() -> void:
-	_set_sees_target(false)
+	_sees_target = false
 	# Caído, já está no meio do caminho até o chão.
 	_death_progress = 0.6 if state == State.DOWNED else 0.0
 	if _target and state != State.DOWNED:
@@ -376,6 +371,9 @@ func _die() -> void:
 	CorpseCollision.disable(self)
 	_play(ANIM_IDLE)
 	death_pose.collapse(global_basis.z * _death_direction)
+	var fade: Tween = create_tween()
+	fade.tween_property(breath_audio, "volume_db", BREATH_SILENT_DB, BREATH_FADE_TIME)
+	fade.tween_callback(breath_audio.stop)
 
 
 ## Tomba em torno dos pés, acelerando como um corpo em queda.

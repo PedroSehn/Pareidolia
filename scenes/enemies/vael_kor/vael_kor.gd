@@ -12,8 +12,9 @@ extends CharacterBody3D
 ##   jogador e vasculha o ambiente, preferindo lugares atrás de obstáculos e ainda não
 ##   visitados, sempre olhando em volta.
 ## - Enquanto vê o jogador, aumenta a ansiedade e o avisa pelo WatchedComponent.
-## - Tiro na íris mata (IrisHitbox). Tiro numa perna (hitboxes "Leg*") o faz cambalear e
-##   o deixa mais lento por alguns segundos. O corpo não sofre dano.
+## - Tiro na íris mata (IrisHitbox). Tiro no resto do olho (SkinHitbox) causa o dano
+##   normal da arma. Tiro numa perna (hitboxes "Leg*") o faz cambalear e
+##   o deixa mais lento por alguns segundos, sem causar dano.
 ##
 ## O modelo não tem animações de ataque, dano nem morte: bote, cambaleio e morte são por código.
 ## Na morte, tomba para trás com o impacto, fica de pernas para cima como uma aranha,

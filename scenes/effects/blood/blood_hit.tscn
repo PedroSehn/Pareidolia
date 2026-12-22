@@ -4,4 +4,13 @@
 
 [node name="BloodHit" instance=ExtResource("1_spurt")]
 pulse_strengths = Array[float]([0.7])
-drops_per_pulse = 8
+drops_per_pulse = 16
+exit_drops = 8
+chunk_count = 0
+pool_size = 0.0
+
+[node name="Cloud" parent="." index="1"]
+amount = 5
+
+[node name="Sound" parent="." index="2"]
+volume_db = 0.0

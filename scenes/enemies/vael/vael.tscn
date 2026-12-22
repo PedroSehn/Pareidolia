@@ -38,7 +38,6 @@ transform = Transform3D(-0.6, 0, 0, 0, 0.6, 0, 0, 0, -0.6, 0, 0, 0)
 [node name="SkinHitbox" type="Area3D" parent="EyePivot/Visuals/HitboxContainer" node_paths=PackedStringArray("health_component")]
 script = ExtResource("4_hitbox")
 health_component = NodePath("../../../../HealthComponent")
-damage_multiplier = 0.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EyePivot/Visuals/HitboxContainer/SkinHitbox"]
 shape = SubResource("SphereShape3D_skin")
@@ -48,6 +47,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0.952)
 script = ExtResource("4_hitbox")
 health_component = NodePath("../../../../HealthComponent")
 instant_kill = true
+is_critical = true
 lethal_hit_effect = ExtResource("5_blood_spurt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="EyePivot/Visuals/HitboxContainer/IrisHitbox"]

@@ -51,7 +51,6 @@ bone_name = "Bone"
 [node name="SkinHitbox" type="Area3D" parent="Visuals/Armature_001/Skeleton3D/SkinAttachment" node_paths=PackedStringArray("health_component")]
 script = ExtResource("4_hitbox")
 health_component = NodePath("../../../../../HealthComponent")
-damage_multiplier = 0.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature_001/Skeleton3D/SkinAttachment/SkinHitbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.513, 0)
@@ -64,6 +63,7 @@ bone_name = "Bone.011"
 script = ExtResource("4_hitbox")
 health_component = NodePath("../../../../../HealthComponent")
 instant_kill = true
+is_critical = true
 lethal_hit_effect = ExtResource("5_blood_spurt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature_001/Skeleton3D/IrisAttachment/IrisHitbox"]

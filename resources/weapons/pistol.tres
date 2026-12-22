@@ -1,11 +1,14 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://resources/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol/pistol_icon.tscn" id="2_icon"]
 
 [resource]
 script = ExtResource("1_weapon_data")
 display_name = "Pistola"
 ammo_type = &"9mm"
+icon_model = ExtResource("2_icon")
+icon_angle_degrees = 70.0
 damage = 25.0
 fire_rate = 3.0
 max_range = 50.0

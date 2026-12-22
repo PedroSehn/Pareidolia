@@ -30,6 +30,15 @@ func apply_damage(amount: float, direction: Vector3 = Vector3.ZERO) -> void:
 		died.emit()
 
 
+## Recupera vida, até o máximo. Devolve false se não teve efeito (vida cheia ou entidade morta).
+func heal(amount: float) -> bool:
+	if is_dead or amount <= 0.0 or current_health >= max_health:
+		return false
+	current_health = minf(current_health + amount, max_health)
+	health_changed.emit(current_health, max_health)
+	return true
+
+
 ## Morte instantânea, independente da vida restante (ex.: tiro num ponto vital).
 func kill() -> void:
 	apply_damage(current_health)

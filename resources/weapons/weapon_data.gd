@@ -6,6 +6,9 @@ extends Resource
 ## Calibre usado. Liga a arma às caixas de munição (AmmoPickup.ammo_type).
 ## Valores em uso: &"9mm", &"38_special", &"12g".
 @export var ammo_type: StringName = &"9mm"
+## Modelo usado como ícone no inventário e o giro, em graus, que o deixa de frente.
+@export var icon_model: PackedScene
+@export var icon_angle_degrees: float = 0.0
 
 @export_group("Disparo")
 @export var damage: float = 25.0
@@ -13,6 +16,8 @@ extends Resource
 @export var fire_rate: float = 3.0
 ## Alcance máximo do disparo, em metros.
 @export var max_range: float = 50.0
+## Até esta distância (m) dos olhos, o tiro é à queima-roupa: bônus em regiões críticas (Hitbox).
+@export var point_blank_distance: float = 2.0
 ## Projéteis por disparo (1 = bala; espingarda > 1). O dano é por projétil.
 @export var pellet_count: int = 1
 ## Raio, em graus, em que os projéteis se espalham em volta do ponto sorteado na área de disparo.
@@ -22,6 +27,8 @@ extends Resource
 @export var magazine_size: int = 12
 ## Duração da recarga, em segundos.
 @export var reload_time: float = 1.6
+## Quantas vezes a recarga demora mais com instabilidade máxima (ex.: ansiedade em pânico).
+@export var instability_reload_multiplier: float = 1.75
 
 @export_group("Precisão")
 ## A área de disparo é um cone: base + movimento + instabilidade. Raios em graus.

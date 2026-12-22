@@ -31,6 +31,8 @@ O jogo começa com o cursor livre. Ele só é capturado após um clique na janel
 ## Interação
 
 - Alcance de 2 m, mirando no centro da tela. O HUD mostra `[E] <texto do objeto>`.
+- Alguns objetos, ao serem utilizados, exibem uma legenda, sobre um fundo preto translúcido, com o que o protagonista pensa ou fala. O jogo não para.
+- A legenda some sozinha, após um tempo proporcional ao texto. Apertar E no mesmo objeto passa para a próxima frase ou fecha a última.
 
 ## Armas
 
@@ -48,7 +50,7 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 | Pente | 12 |
 | Reserva inicial | 24 |
 | Cadência | 3 disparos/s, semiautomática |
-| Recarga | 1.6 s |
+| Recarga | 1.6 s (até 2.8 s em pânico) |
 | Área base sem mirar | 1.5° |
 | Área base mirando | 0.25° |
 | Extra em movimento (máximo, correndo) | +3.5° |
@@ -58,12 +60,15 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 
 - **Área de disparo**: o tiro não sai no centro exato. Cada disparo cai num ponto aleatório, distribuído de forma uniforme, dentro de um círculo. Sem mirar, o círculo fica no centro da tela e aparece no HUD no tamanho real. A área é base + movimento (proporcional à velocidade) + ansiedade, e cresce ou encolhe de forma suave.
 - **Mira de ferro**: segurando o botão direito, a arma sobe até os olhos em 0.18 s e a câmera aproxima (FOV 70 para 55). O círculo some e a área, menor e com penalidades reduzidas, passa a ficar centrada no topo da massa de mira.
+- **Queima-roupa**: a até 2 m, um tiro num ponto crítico (cabeça do Wrapper, íris do Vael e do VaelKor) causa 200% do dano normal daquela região. Se matar, jorra o dobro de sangue.
+- **Crítico fatal**: matar com um tiro num ponto crítico faz a visão avançar de repente sobre o alvo e tremer.
 - **Peso do tiro**: estampido grave com cauda, clarão no cano, ferrolho que recua, a arma sobe e recua na mão, a visão sobe cerca de 2° com um pequeno desvio lateral e a câmera treme. A visão volta sozinha, então disparar de novo antes disso exige corrigir a mira.
 - **Impacto no cenário**: o tiro solta poeira e lascas, com um som próprio, e deixa um buraco. Concreto e metal também dão um clarão curto e faíscas (muitas no metal). Madeira solta farpas; terra e grama, torrões.
 - **Pente vazio**: o ferrolho trava aberto e atirar produz só um clique seco. A recarga com o ferrolho travado inclui o som de soltar o ferrolho.
 - **Sons**: tiro, clique seco, sacar, começar a mirar e recarga em três partes, sincronizadas com a mão.
 - **Mãos**: a pistola é segurada pela mão direita, com animações de saque, passo, corrida, tiro, clique seco e recarga.
 - **Recarga**: a mão esquerda troca o pente, e não é possível mirar durante a recarga. Com o pente vazio, a animação inclui soltar o ferrolho. A duração é a mesma.
+- **Recarga sob ansiedade**: a partir de 60% de ansiedade, a recarga demora mais conforme o nível: 1.6 s em 60%, 2.2 s em 80%, 2.8 s em 100%. Vale o nível no momento em que ela começa.
 - **Balanço**: a arma atrasa levemente ao girar a câmera e balança ao caminhar (bem menos mirando). Mirando, esse atraso também desvia o tiro, já que a área acompanha as miras.
 
 ## Lanterna
@@ -83,9 +88,9 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - Repousa no chão, olhando ao redor. Parado, só enxerga dentro de um cone à frente: dá para se aproximar por trás.
 - Ao ver o jogador (ou levar um tiro), levanta voo e passa a se esquivar em volta dele, com deslocamentos rápidos e pausas curtas, sempre encarando-o.
 - Enquanto mantém o jogador no campo de visão, a ansiedade aumenta (0.12/s), as bordas da tela ficam vermelhas e pulsam, e um som constante "dentro da cabeça" toca (zumbido, sussurros, coração). Quando ele perde o jogador de vista, o efeito some aos poucos.
-- **Só morre com um tiro no centro da íris.** Tiros na pele não causam dano, mas o empurram, o fazem piscar e o levam a mudar de posição.
+- **Um tiro no centro da íris mata na hora.** Tiros no resto do olho causam o dano normal da arma (quatro tiros de pistola matam), o empurram, o fazem piscar e o levam a mudar de posição.
 - Ao morrer, fecha o olho e cai.
-- O tiro fatal na íris provoca um **jorro de sangue** em três pulsos. As gotas sujam o chão, as paredes e o que mais atingirem.
+- O tiro fatal na íris provoca um **jorro de sangue** (ver Sangue).
 - Se perder o jogador de vista por 8 s, pousa e volta a repousar.
 - Não ataca fisicamente.
 
@@ -96,7 +101,7 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - Se perder o jogador de vista, vai à última posição conhecida e vasculha o ambiente, preferindo lugares atrás de obstáculos e ainda não visitados.
 - Após cerca de 12 s escondido sem ver o jogador, também sai à caça.
 - Enquanto vê o jogador: ansiedade (0.1/s) e aviso de "sendo observado".
-- **Tiro na íris mata** (com jorro de sangue): tomba para trás com o impacto, cai de pernas para cima como uma aranha morta, recolhe as pernas e tem espasmos por 1 s antes de ficar imóvel. **Tiro numa perna** o faz cambalear e o deixa mais lento por 4 s. Tiros no corpo não causam dano.
+- **Tiro na íris mata** (com jorro de sangue): tomba para trás com o impacto, cai de pernas para cima como uma aranha morta, recolhe as pernas e tem espasmos por 1 s antes de ficar imóvel. **Tiro numa perna** o faz cambalear e o deixa mais lento por 4 s. Tiros no resto do olho causam o dano normal da arma (quatro tiros de pistola matam); nas pernas, não há dano.
 
 ### The Wrapper (humanoide de braços presos)
 - Vaga nervoso perto de onde começou, com paradas curtas.
@@ -104,31 +109,52 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - Ao notar o jogador, **caminha** até ele (1.3 m/s, mais lento que o jogador andando). Se o perde, vai até o último ponto conhecido, procura por 5 s e volta a vagar.
 - **Estática**: enquanto o jogador **olha** para ele, a visão ganha um chuvisco suave, mais intenso quanto mais perto (começa a 11 m, máximo a 1.5 m). Desviar o olhar ou ter uma parede no meio o faz sumir em menos de 1 s.
 - De perto (1.7 m), dá um bote com o corpo: dano 25 e ansiedade +0.25. Recuar a tempo evita o golpe.
-- Enquanto vê o jogador: ansiedade (0.1/s) e aviso de "sendo observado".
+- Enquanto vê o jogador: ansiedade (0.1/s). Não dispara o aviso de "sendo observado" (bordas vermelhas e som), exclusivo do Vael e do VaelKor.
+- **Respiração**: ouvida a até 16 m, vinda da direção dele, mais alta quanto mais perto. Para quando ele morre.
 - Todo tiro solta sangue, o empurra cerca de 0.4 m, o faz parar por 0.45 s e dobra a região atingida: a cabeça chicoteia, ou o tronco arqueia e torce.
 - Ao morrer, tomba para longe do jogador, a cabeça bate no chão, o corpo tem espasmos por pouco mais de 1 s e fica imóvel.
-- **Dano** (100 de vida): 2 tiros na cabeça ou 4 no tronco. As pernas recebem metade, mas um tiro nelas enquanto ele se aproxima o derruba por cerca de 2 s.
+- **Dano** (100 de vida): 2 tiros na cabeça (1 à queima-roupa) ou 4 no tronco. As pernas recebem metade, mas um tiro nelas enquanto ele se aproxima o derruba por cerca de 2 s.
+
+### Sangue
+- **Todo tiro que fere** solta uma pequena nuvem e gotas para os dois lados. Ainda sem som.
+- **Morte por tiro num ponto crítico**: nuvem, pedaços de carne que ficam no chão, sangue que atravessa o corpo e suja o que estiver atrás, e um jato em cinco pulsos que acompanha o corpo caindo. Nas paredes o sangue escorre, e uma poça cresce sob o ferimento.
 
 ## Vida do jogador
 
 - Vida 100. O valor nunca aparece na tela: a condição só é vista no inventário, pelo monitor de batimentos ao lado do retrato.
 - **Verde** acima de 2/3 da vida; **amarelo** entre 1/3 e 2/3; **vermelho** até 1/3. O pulso também fica mais rápido e fraco conforme piora.
 - **Golpe recebido**: a câmera é jogada no sentido do golpe (para trás, para a frente ou tombando para o lado), treme e se recompõe em cerca de 1 s. A força acompanha o dano.
-- Ao morrer, a cena reinicia (provisório). Ainda não há cura.
+- Ao morrer, a cena reinicia (provisório).
+- A vida só é recuperada com itens de cura.
 
 ## Inventário
 
-- Pausa o jogo. Mostra o retrato, o monitor de batimentos, as armas com a munição no pente e a munição reserva por calibre.
-- Por enquanto é só consulta: não dá para selecionar, usar ou combinar itens.
+- Pausa o jogo. A grade central mostra armas (com a munição no pente), munição reserva por calibre e itens de cura, cada um com seu modelo 3D. O retrato e o monitor de batimentos ficam no canto superior esquerdo.
+- W/A/S/D (ou setas) movem o seletor. O item selecionado gira no próprio eixo e tem nome e descrição abaixo da grade.
+- Itens de cura: E (ou Enter) usa. O monitor muda na hora.
+- Há sons para abrir, fechar, mover o seletor, usar um item e ter o uso recusado. No mundo, itens de cura têm um som ao serem pegos; munição e armas, outro.
+- Com a vida cheia, o item não é gasto ("Não estou ferido.").
+- Armas e munição aparecem só para consulta. Ainda não dá para combinar itens.
+
+### Itens de cura
+
+| Item | Vida recuperada |
+|---|---|
+| Frasco de cura (verde) | 35 |
+| Kit médico (vermelho) | 100 (toda a vida) |
+
+- Encontrados no mapa e pegos com E. Vão para o inventário, sem limite de quantidade.
 
 ## Ansiedade
 
 - Nível de 0 (calmo) a 1 (pânico). Cai sozinho 0.08/s depois de 2 s sem estímulos.
 - Fontes implementadas: `AnxietyZone`, área que aumenta 0.15/s enquanto o jogador está dentro; olhar do Vael (0.12/s), do VaelKor e do Wrapper (0.1/s); botes do VaelKor (+0.35) e do Wrapper (+0.25).
 - Consequências implementadas: área de disparo maior (até +4°) e tremor da arma (até 3°). Mirando, as miras tremem e o tiro acompanha.
+- Recarga mais lenta a partir de 60% (ver Pistola).
 - A lanterna também treme e falha (ver Lanterna).
+- **Coração**: sempre audível, baixo e calmo (60 bpm). Acelera até 150 bpm e fica mais alto conforme a ansiedade sobe.
 - O HUD mostra uma barra de ansiedade **provisória**, apenas para testes.
 
 ## Ainda não implementado
 
-Cura, morte definitiva, uso de itens no inventário, gárgula e espantalho, outras fontes e efeitos de ansiedade (respiração, áudio, câmera), bateria da lanterna, ambientes e estética PSX.
+Morte definitiva, combinar itens no inventário, gárgula e espantalho, outras fontes e efeitos de ansiedade (respiração, câmera, percepção), bateria da lanterna, ambientes e estética PSX.

@@ -407,3 +407,86 @@
 - **Correção**: a recarga continuaria correndo com o jogo pausado; os timers do `Firearm` agora respeitam a pausa.
 - **Verificado em teste** por script, numa cópia do projeto: quatro direções de golpe, golpes reais do Wrapper e do VaelKor, três cores, pausa, recarga interrompida pela pausa e carga das cenas de teste. Capturas conferidas.
 - **Pendente**: retrato definitivo (o atual é provisório, gerado por script), itens de cura, som do monitor e do golpe, avaliar a força do impacto jogando.
+
+## 2026-12-22 — Aviso de "sendo observado" só nos olhos
+
+- **Decisão do usuário**: as bordas vermelhas e o som ao ser visto são exclusivos do Vael e do VaelKor. Nenhuma criatura nova deve ter esse efeito.
+- Removido do Wrapper, que mantém a ansiedade e a estática.
+
+## 2026-12-22 — Itens de cura
+
+- Pacote adicionado pelo usuário: PSXHealingItems. **Decisão do usuário**: usar só o frasco verde e o kit médico vermelho, encontrados no mapa e usados pelo inventário.
+- `HealingItemData`, `ItemInventory`, `HealingPickup`, `HealthComponent.heal()` e seleção de itens no `InventoryScreen`. Itens colocados em `foundation_test`, `wrapper_test` e `vael_kor_test`.
+- **Decisão**: `ItemInventory` cuida só dos itens de cura. Chaves e objetos de puzzle ficam para quando existirem.
+- **Não definido pelo usuário, fácil de mudar**: frasco cura 35 e kit cura tudo (nos `.tres`), quantidade sem limite, teclas W/S e E.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: pegar nas três cenas, empilhar, usar, recusar com vida cheia, limite de vida, seleção ao acabar um item.
+- **Pendente**: sons de pegar e de usar; confirmar a licença do pacote (não veio arquivo de licença).
+
+## 2026-12-22 — Coração, respiração ofegante e respiração do Wrapper
+
+- Pedido do usuário, com três gravações dele: coração sempre presente, baixo e calmo, que acelera e aumenta com a ansiedade; respiração ofegante a partir de 70%; respiração do Wrapper.
+- `AnxietyAudio` no jogador e `BreathAudio` no Wrapper. Os sons usados são cortes: uma batida, uma puxada de ar e o trecho do Wrapper sem o silêncio das pontas, com o volume ajustado (o do Wrapper era muito baixo, +23 dB).
+- As gravações originais foram movidas para `assets/audio/sfx/source/`, ignorada pelo Godot.
+- **Verificado em teste** por script, medindo o áudio gravado: 60, 102, 120 e 150 bpm em 0, 50, 70 e 100%; respiração ausente em 69% e presente em 70%; sem saturação; o som do Wrapper para na morte.
+- **Pendente**: avaliar volumes e timbre de ouvido. O som de "sendo observado" (Vael e VaelKor) já traz um coração próprio, em ritmo fixo, que se soma ao novo.
+
+## 2026-12-22 — Respiração ofegante removida
+
+- **Decisão do usuário**: o resultado ficou ruim. Era uma única puxada de ar de 0,8 s repetida com tom alternado.
+- Saíram o som cortado e o código no `AnxietyAudio`, que agora cuida só do coração. A gravação original continua em `assets/audio/sfx/source/`.
+
+## 2026-12-22 — Recarga mais lenta com ansiedade
+
+- Pedido do usuário: a partir de 60% de ansiedade, o tempo de recarga sobe conforme o nível.
+- **Não definido pelo usuário, fácil de mudar**: o máximo de 1.75x (`WeaponData.instability_reload_multiplier`) e valer o nível do início da recarga.
+- **Verificado em teste** por script: duração real da recarga em seis níveis, com o pente parcial e vazio.
+
+## 2026-12-22 — Tiro à queima-roupa em pontos críticos
+
+- Pedido do usuário: 200% do dano em lugares críticos à queima-roupa e, se matar, o dobro de sangue.
+- **Interpretação**: os 200% valem sobre o dano que a região já recebe. Na cabeça do Wrapper (que já dobrava), 25 vira 100: um tiro mata. A íris já matava com um tiro, então ali só muda o sangue.
+- **Não definido pelo usuário, fácil de mudar**: a distância de 2 m (`WeaponData.point_blank_distance`).
+- **Verificado em teste** por script, com a pistola real: dano e sangue dentro e fora dos 2 m, na cabeça, no tronco e nas íris.
+
+## 2026-12-22 — Mais gore e retorno no crítico fatal
+
+- **Problema relatado pelo usuário**: faltava gore e retorno ao jogador. O jorro eram poucas gotas soltas.
+- `BloodSpurt` refeito: jato contínuo, nuvem, saída do tiro, pedaços de carne, sangue escorrendo, poça e som. Novo `CriticalKillFeedback` (câmera lenta e respingos na tela) e avanço da câmera no `CameraEffects`.
+- **Verificado em teste** por script e capturas: Wrapper e VaelKor, perto e colados na parede; tempo restaurado ao fim do efeito, com pausa e com recarga da cena; seis jorros dobrados ao mesmo tempo em 3.8 ms por quadro.
+- **Pendente**: sons de carne provisórios, gerados por script e não avaliados de ouvido; sentir a câmera lenta jogando.
+
+## 2026-12-22 — Câmera lenta, sangue na tela e sons de carne removidos
+
+- **Decisão do usuário**: remover os três. Saíram `CriticalKillFeedback`, as texturas `blood_lens_*` e os sons gerados por script. O avanço da câmera e o jorro continuam.
+- **Pendente**: o usuário vai trazer um som melhor. Entra no `stream` do nó `Sound` de `blood_spurt.tscn` (fatal) e `blood_hit.tscn` (acerto comum).
+
+## 2026-12-22 — Legendas do protagonista e fonte do jogo
+
+- Pedido do usuário: objetos que, ao serem utilizados, mostram o pensamento ou a fala do personagem, com a fonte fornecida por ele (Gravewire).
+- **Decisão**: a fala é um componente à parte (`PlayerThought`), e não um campo do `Interactable`, para que o contrato de interação continue sem conhecer a legenda. A legenda fica no jogador, então funciona em qualquer cena.
+- A fonte é o tema padrão do projeto, então vale também para HUD e inventário, cujos tamanhos foram ajustados à grade da fonte.
+- **Não definido pelo usuário, fácil de mudar**: a legenda não trava o jogador, some sozinha, e pensamento e fala têm a mesma aparência.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: sequência, avanço com E, tempo, pausa, troca de fala, item que some ao ser pego, 1152x648 e 1920x1080.
+- **Pendente**: as frases da cena de teste são provisórias. Em escalas não inteiras (como 1920x1080), os pixels da fonte ficam levemente irregulares.
+
+## 2026-12-22 — Dano normal na parte branca do olho
+
+- Pedido do usuário: no Vael e no VaelKor, a parte branca do olho passa a receber o dano normal da arma. Antes, não recebia dano. A íris continua sendo o ponto crítico, com a mesma área.
+- A `SkinHitbox` é uma esfera única em volta do olho, então a parte de trás também recebe dano. As pernas do VaelKor continuam sem dano.
+
+## 2026-12-22 — Inventário em grade com modelos 3D
+
+- Pedido do usuário: retrato e monitor de batimentos menores, no canto superior esquerdo; itens como parte principal, no estilo dos jogos de PS1, com o modelo 3D como ícone, girando quando selecionado.
+- Novo `ItemSlot`; `InventoryScreen` passou de lista para grade de 4 colunas, e o seletor agora passa também por armas e munição.
+- **Não definido pelo usuário, fácil de mudar**: 8 espaços visíveis (não é um limite), velocidade do giro (`ItemSlot.TURNS_PER_SECOND`) e resolução dos ícones (`stretch_shrink` em `item_slot.tscn`).
+- **Verificado em teste** por script e capturas, numa cópia do projeto: giro, navegação, usar, recusar com vida cheia, item que acaba, inventário vazio, 1152x648 e 1920x1080.
+- **Pendente**: armas e munição são só para consulta; equipar pelo inventário não foi implementado.
+
+## 2026-12-22 — Sons do inventário e de pegar itens
+
+- Pedido do usuário: sons no menu e ao pegar itens, criados no estilo dos Resident Evil antigos.
+- Sete sons originais, gerados por síntese (script fora do projeto): 22 kHz, mono, com reverberação curta. Nenhum trecho dos jogos foi usado.
+- `ItemInventory.item_added` e `WeaponInventory.pickup_received` acionam os sons de pegar. As armas iniciais não emitem o sinal, para não soar ao carregar a cena.
+- **Verificado em teste** por script, numa cópia do projeto: cada ação toca o som certo, inclusive com o jogo pausado, e nada toca ao iniciar.
+- **Pendente**: timbre e volume ainda não avaliados de ouvido.
+- **Ajuste pedido pelo usuário**: som de mover o seletor mais grave, próximo da vogal "U" (ressonâncias em cerca de 300 e 700 Hz).

@@ -2,7 +2,8 @@ class_name WatchedComponent
 extends Node
 ## Estado "estou sendo observado": guarda quais criaturas têm a entidade no campo de visão.
 ##
-## Criaturas avisam com set_watcher(); efeitos (tela, som) reagem ao sinal watched_changed,
+## Exclusivo do Vael e do VaelKor: as demais criaturas não devem usá-lo.
+## Eles avisam com set_watcher(); efeitos (tela, som) reagem ao sinal watched_changed,
 ## sem conhecer as criaturas. Para ser encontrado, deve ser filho direto do corpo da entidade.
 
 signal watched_changed(is_watched: bool)

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/viewmodels/pistol_arms.glb" id="1_model"]
+
+[node name="PistolIcon" instance=ExtResource("1_model")]
+
+[node name="Arms" parent="Armature/Skeleton3D" index="0"]
+visible = false

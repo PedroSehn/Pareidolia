@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/interactables/pickups/healing_pickup.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Resource" path="res://resources/items/first_aid_kit.tres" id="3_item"]
+[ext_resource type="PackedScene" path="res://assets/models/props/healing_items/first_aid_kit/first_aid_kit.fbx" id="4_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pickup"]
+size = Vector3(0.28, 0.21, 0.09)
+
+[node name="FirstAidKit" type="StaticBody3D"]
+script = ExtResource("1_pickup")
+item = ExtResource("3_item")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105, 0)
+shape = SubResource("BoxShape3D_pickup")
+
+[node name="Model" parent="." instance=ExtResource("4_model")]
+transform = Transform3D(0, 0, -0.08, 0, 0.08, 0, 0.08, 0, 0, 0.1208, -0.002, 0.0183)
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2_interactable")
+prompt_text = "Pegar kit médico"

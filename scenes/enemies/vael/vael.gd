@@ -8,8 +8,8 @@ extends CharacterBody3D
 ##   sempre encarando-o. Isso dificulta acertar a íris.
 ## - Enquanto mantém o jogador no campo de visão, aumenta a ansiedade dele e o avisa
 ##   pelo WatchedComponent (o jogador reage com efeitos de tela e som).
-## - Só morre com um tiro no centro da íris (IrisHitbox, morte instantânea). Tiros na
-##   pele (SkinHitbox) não causam dano, apenas o empurram e o fazem piscar.
+## - Um tiro no centro da íris (IrisHitbox) mata na hora. Tiros no resto do olho
+##   (SkinHitbox) causam o dano normal da arma, o empurram e o fazem piscar.
 ## - Se perder o jogador de vista por um tempo, pousa e volta a repousar.
 
 enum State { RESTING, FLYING, LANDING, DEAD }

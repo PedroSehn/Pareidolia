@@ -28,10 +28,18 @@ const SHAKE_DECAY_PER_SECOND: float = 3.5
 ## Distância entre amostras de ruído, para eixos independentes.
 const SHAKE_NOISE_OFFSET: float = 1000.0
 
+# Acerto crítico fatal: a visão avança de repente sobre o alvo e volta.
+const CRITICAL_KILL_FOV_PUNCH: float = 9.0
+const CRITICAL_KILL_FOV_RETURN_SPEED: float = 6.0
+const CRITICAL_KILL_SHAKE: float = 1.0
+
 @export var fov_change_speed: float = 10.0
 
 var _default_fov: float = 0.0
 var _target_fov: float = 0.0
+## FOV do zoom, sem o avanço do acerto crítico.
+var _zoom_fov: float = 0.0
+var _fov_punch: float = 0.0
 ## x = pitch, y = yaw, em graus.
 var _kick: Vector2 = Vector2.ZERO
 var _kick_target: Vector2 = Vector2.ZERO
@@ -47,6 +55,7 @@ var _shake_noise: FastNoiseLite = FastNoiseLite.new()
 func _ready() -> void:
 	_default_fov = fov
 	_target_fov = fov
+	_zoom_fov = fov
 	_shake_noise.frequency = 1.0
 
 
@@ -71,12 +80,20 @@ func add_hit(damage: float, direction: Vector3) -> void:
 	_hit_shake = minf(strength, 1.0)
 
 
+## Chamado pelo sinal weapon_critical_kill.
+func add_critical_kill() -> void:
+	_fov_punch = CRITICAL_KILL_FOV_PUNCH
+	_shake = CRITICAL_KILL_SHAKE
+
+
 func set_zoom(enabled: bool, zoom_fov: float) -> void:
 	_target_fov = zoom_fov if enabled else _default_fov
 
 
 func _process(delta: float) -> void:
-	fov = lerpf(fov, _target_fov, 1.0 - exp(-fov_change_speed * delta))
+	_zoom_fov = lerpf(_zoom_fov, _target_fov, 1.0 - exp(-fov_change_speed * delta))
+	_fov_punch = lerpf(_fov_punch, 0.0, 1.0 - exp(-CRITICAL_KILL_FOV_RETURN_SPEED * delta))
+	fov = _zoom_fov - _fov_punch
 
 	_kick_target = _kick_target.lerp(Vector2.ZERO, 1.0 - exp(-KICK_RETURN_SPEED * delta))
 	_kick = _kick.lerp(_kick_target, 1.0 - exp(-KICK_RISE_SPEED * delta))

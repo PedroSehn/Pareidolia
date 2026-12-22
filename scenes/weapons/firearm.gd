@@ -28,6 +28,8 @@ signal reload_started
 signal reload_finished
 ## Emitido por projétil que acerta algo. Ainda sem receptor.
 signal target_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, damage: float)
+## Um tiro num ponto crítico matou.
+signal critical_kill
 
 # Tremor (instabilidade da mira)
 ## Desvio máximo da mira com instabilidade 1.0.
@@ -68,6 +70,8 @@ const SPREAD_CHANGE_SPEED: float = 8.0
 const RELOAD_POSE_SPEED: float = 5.0
 const RELOAD_TILT_RADIANS: float = 0.7
 const RELOAD_LOWER: float = 0.06
+## Instabilidade a partir da qual a recarga fica mais lenta.
+const RELOAD_SLOWDOWN_THRESHOLD: float = 0.6
 
 # Sacar a arma: ela sobe de baixo da tela e só atira depois de levantada.
 const EQUIP_TIME: float = 0.3
@@ -101,7 +105,7 @@ const DEFAULT_IMPACT: PackedScene = preload("res://scenes/effects/bullet_impact/
 @export var arms: FirstPersonArms
 
 @export_group("Recarga")
-## Momentos da recarga, em fração de WeaponData.reload_time: x = início (tirar o pente),
+## Momentos da recarga, em fração da duração da recarga: x = início (tirar o pente),
 ## y = inserção (a munição entra), z = fim (soltar o ferrolho).
 @export var reload_moments: Vector3 = Vector3(0.12, 0.6, 0.85)
 ## O mesmo, recarregando com o mecanismo travado aberto (outro clipe dos braços).
@@ -296,33 +300,41 @@ func reload() -> void:
 	is_reloading = true
 	reload_started.emit()
 	var tree: SceneTree = get_tree()
+	# Definida no início: mudar a duração no meio tiraria a animação de sincronia com os sons.
+	var duration: float = _reload_duration()
 	# Os timers usam process_always = false: a recarga para junto com o jogo (inventário aberto).
 	var moments: Vector3 = locked_reload_moments if _action_locked else reload_moments
 	if arms:
 		# O clipe já começa com o ferrolho aberto e o solta no momento certo.
 		arms.is_action_locked = false
-		arms.play_for(&"ReloadEmpty" if _action_locked else &"Reload", data.reload_time)
+		arms.play_for(&"ReloadEmpty" if _action_locked else &"Reload", duration)
 
-	await tree.create_timer(data.reload_time * moments.x, false).timeout
+	await tree.create_timer(duration * moments.x, false).timeout
 	_play_mechanism_sound(reload_start_sound)
 
-	await tree.create_timer(data.reload_time * (moments.y - moments.x), false).timeout
+	await tree.create_timer(duration * (moments.y - moments.x), false).timeout
 	_play_mechanism_sound(reload_insert_sound)
 	var loaded: int = mini(data.magazine_size - magazine_ammo, reserve_ammo)
 	magazine_ammo += loaded
 	reserve_ammo -= loaded
 
-	await tree.create_timer(data.reload_time * (moments.z - moments.y), false).timeout
+	await tree.create_timer(duration * (moments.z - moments.y), false).timeout
 	if _action_locked or not action_locks_when_empty:
 		_play_mechanism_sound(reload_end_sound)
 	if _action_locked:
 		_action_locked = false
 		_action_time = -1.0
 
-	await tree.create_timer(data.reload_time * (1.0 - moments.z), false).timeout
+	await tree.create_timer(duration * (1.0 - moments.z), false).timeout
 	is_reloading = false
 	reload_finished.emit()
 	ammo_changed.emit(magazine_ammo, reserve_ammo)
+
+
+## Abaixo do limiar, o tempo normal; acima, cresce até o máximo com instabilidade 1.0.
+func _reload_duration() -> float:
+	var slowdown: float = clampf(inverse_lerp(RELOAD_SLOWDOWN_THRESHOLD, 1.0, aim_instability), 0.0, 1.0)
+	return data.reload_time * lerpf(1.0, data.instability_reload_multiplier, slowdown)
 
 
 func _update_aim(delta: float) -> void:
@@ -449,7 +461,12 @@ func _cast_projectile(direction: Vector3) -> void:
 	if result.is_empty():
 		return
 	if result.collider is Hitbox:
-		(result.collider as Hitbox).receive_hit(data.damage, result.position, result.normal)
+		var distance: float = origin.distance_to(result.position)
+		var was_critical_kill: bool = (result.collider as Hitbox).receive_hit(
+			data.damage, result.position, result.normal, distance <= data.point_blank_distance
+		)
+		if was_critical_kill:
+			critical_kill.emit()
 	else:
 		# Sem marca em criaturas: ela ficaria flutuando quando o alvo se movesse.
 		_spawn_impact(result.collider, result.position, result.normal)

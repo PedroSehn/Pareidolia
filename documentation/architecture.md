@@ -10,16 +10,20 @@ res://
 │   ├── weapons/                   # Sons da pistola, cortados do pacote Firearm FX, de JDSherbert
 │   ├── equipment/                 # Clique provisório da lanterna
 │   ├── impacts/                   # Tiro em concreto, metal, madeira e terra (provisórios, gerados por script)
-│   └── creatures/                 # watched_loop.wav (som de "sendo observado", loop)
+│   ├── player/                    # Uma batida do coração
+│   ├── source/                    # Gravações originais, ignoradas pelo Godot (.gdignore)
+│   └── creatures/                 # watched_loop.wav (som de "sendo observado", loop), wrapper_breath.ogg (loop)
 ├── assets/textures/effects/       # Geradas por script: blood_splat_1..4 (cor vem do material), bullet_hole_*, dust_puff, impact_flash
 ├── assets/shaders/psx/            # Shaders PSX (pack CC0 de addons/psx_shader): psx*.gdshader (material) e psx_screen.gdshader (tela)
 ├── assets/materials/              # psx_screen_horror.tres (preset "Horror" do efeito de tela)
 ├── assets/audio/sfx/footsteps/    # Passos por superfície, uma pasta para cada
 ├── assets/materials/floors/       # Materiais de chão, já ligados à superfície (metadado "surface")
 ├── assets/textures/               # wood/, industrial/ (pacotes), ground/ (provisórias, geradas), effects/
+├── assets/fonts/gravewire/        # Fonte do jogo (Gravewire, de LESED) e sua licença
 ├── assets/textures/ui/            # protagonist_portrait.png (retrato provisório, gerado por script)
 ├── assets/models/viewmodels/      # Braços em primeira pessoa com pistola e lanterna (PSX Horror FPS Kit)
 ├── assets/models/props/ammo_boxes/ # Caixas de munição: pistol_9mm/, revolver_38_special/, shotgun_12g/
+├── assets/models/props/healing_items/ # health_bottle/ (frasco verde), first_aid_kit/ (kit vermelho); pacote PSXHealingItems
 ├── assets/models/characters/      # Modelos de criaturas (pasta source/ de cada uma é ignorada pelo Godot)
 │   ├── vael/                      # vael.glb, vael_kor.glb, texturas
 │   ├── wrapper/                   # wrapper.glb (exportado do FBX sem as malhas de controle do rig)
@@ -28,6 +32,9 @@ res://
 ├── resources/surfaces/
 │   ├── surface_data.gd            # Som e impacto de tiro de uma superfície, e como achá-la (class_name SurfaceData)
 │   └── wood.tres, concrete.tres, metal.tres, stone.tres, gravel.tres, dirt.tres, grass.tres, stairs.tres
+├── resources/items/
+│   ├── healing_item_data.gd       # Dados de item de cura (class_name HealingItemData)
+│   └── health_bottle.tres, first_aid_kit.tres
 ├── resources/weapons/
 │   ├── weapon_data.gd             # Dados de arma (class_name WeaponData)
 │   ├── pistol.tres                # Valores da pistola (9mm)
@@ -38,6 +45,7 @@ res://
 │   │   ├── camera_effects.gd      # Coice, tremor e zoom da câmera (class_name CameraEffects)
 │   │   ├── watched_feedback.gd    # Bordas vermelhas + som ao ser observado (class_name WatchedFeedback)
 │   │   ├── watched_feedback.gdshader
+│   │   ├── anxiety_audio.gd       # Coração conforme a ansiedade (class_name AnxietyAudio)
 │   │   ├── static_feedback.gd     # Estática na visão perto de criaturas (class_name StaticFeedback)
 │   │   └── static_feedback.gdshader
 │   ├── equipment/flashlight/
@@ -64,6 +72,8 @@ res://
 │   ├── interactables/pickups/
 │   │   ├── weapon_pickup.gd       # Arma no mundo (class_name WeaponPickup)
 │   │   ├── ammo_pickup.gd         # Caixa de munição no mundo (class_name AmmoPickup)
+│   │   ├── healing_pickup.gd      # Item de cura no mundo (class_name HealingPickup)
+│   │   ├── health_bottle.tscn, first_aid_kit.tscn
 │   │   └── ammo_box_9mm.tscn, ammo_box_38_special.tscn, ammo_box_12g.tscn
 │   └── test/
 │       ├── foundation_test.tscn   # Teste de movimento e interação (cena principal)
@@ -88,9 +98,12 @@ res://
 │   │   └── first_person_arms.gd   # Braços animados com um item na mão (class_name FirstPersonArms)
 │   ├── weapons/
 │   │   └── weapon_inventory.gd    # Armas carregadas, troca e munição sem arma (class_name WeaponInventory)
+│   ├── items/
+│   │   └── item_inventory.gd      # Itens de cura carregados e seu uso (class_name ItemInventory)
 │   ├── interaction/
 │   │   ├── interactable.gd        # Contrato de objeto interativo (class_name Interactable)
-│   │   └── interaction_ray.gd     # Detecção e acionamento (class_name InteractionRay)
+│   │   ├── interaction_ray.gd     # Detecção e acionamento (class_name InteractionRay)
+│   │   └── player_thought.gd      # Falas do protagonista ao usar um objeto (class_name PlayerThought)
 │   ├── perception/
 │   │   ├── noise_emitter.gd       # Ruído do jogador: tiros e corrida (class_name NoiseEmitter)
 │   │   └── watched_component.gd   # Estado "sendo observado" (class_name WatchedComponent)
@@ -101,13 +114,17 @@ res://
 │   └── anxiety/
 │       ├── anxiety_component.gd   # Estado de ansiedade (class_name AnxietyComponent)
 │       └── anxiety_zone.gd        # Fonte de ansiedade por área (class_name AnxietyZone)
+├── ui/game_theme.tres             # Tema padrão do projeto: fonte e tamanho 22
+├── ui/subtitles/
+│   └── subtitles.tscn, subtitles.gd # Legenda do protagonista (class_name Subtitles)
 ├── ui/hud/
 │   ├── hud.tscn                   # Mira, interação, munição, ansiedade (provisório)
 │   ├── hud.gd                     # (class_name HUD)
 │   └── spread_reticle.gd          # Círculo da área de disparo (class_name SpreadReticle)
 ├── ui/inventory/
-│   ├── inventory_screen.tscn      # Retrato, monitor de batimentos e lista de itens
-│   ├── inventory_screen.gd        # Abre, pausa o jogo e lista os itens (class_name InventoryScreen)
+│   ├── inventory_screen.tscn      # Grade de itens; retrato e monitor de batimentos no canto
+│   ├── inventory_screen.gd        # Abre, pausa o jogo, monta a grade e usa os itens de cura (class_name InventoryScreen)
+│   ├── item_slot.tscn / .gd       # Espaço da grade: modelo 3D como ícone (class_name ItemSlot)
 │   └── heart_monitor.gd           # Desenha os batimentos conforme a vida (class_name HeartMonitor)
 └── documentation/
 ```
@@ -123,13 +140,16 @@ Player (CharacterBody3D) — PlayerController
 │       ├── WeaponHolder (Node3D, na origem da câmera) — armas instanciadas pelo WeaponInventory
 │       └── Flashlight (instância, na origem da câmera; o LightPivot fica um pouco abaixo e à esquerda dos olhos)
 ├── WeaponInventory (starting_weapons = pistola)
+├── ItemInventory (itens de cura)
 ├── AnxietyComponent
 ├── HealthComponent (dano → impacto na câmera; morte → reinicia a cena, provisório)
 ├── WatchedComponent
 ├── Footsteps (default_surface = concreto) — Audio
 ├── WatchedFeedback (CanvasLayer, layer 0) — ScreenEffect (ColorRect + shader), Audio (loop)
 ├── NoiseEmitter
+├── AnxietyAudio — Heartbeat (ligado a anxiety_changed)
 ├── StaticFeedback (CanvasLayer, layer 0) — ScreenEffect (ColorRect + shader)
+├── Subtitles (instância, CanvasLayer, layer 1: abaixo do inventário)
 ├── InventoryScreen (instância, CanvasLayer, layer 2: acima do HUD; roda com o jogo pausado)
 └── PsxScreen (CanvasLayer, layer 0, último dos efeitos de tela: aplicado depois dos outros efeitos e abaixo do HUD)
     └── ScreenEffect (ColorRect com psx_screen_horror.tres)
@@ -167,7 +187,7 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 - Modelos em `assets/models/viewmodels/` (pistola na mão direita, lanterna na esquerda), do PSX Horror FPS Kit Free Sampler (bitkiln; licença na pasta). Cada `.glb` traz braços, item e clipes, no espaço da câmera.
 - `FirstPersonArms` escolhe sozinho entre Idle, Walk e Run pela própria velocidade. Os outros clipes são pedidos com `play()` por `Firearm` (exportação opcional `arms`) e `Flashlight`.
 - **Pistola**: `Model` tem a origem na arma, e `Arms` tem o deslocamento inverso. Por isso `hip_position`/`hip_rotation_degrees` reproduzem a pose original do kit, e rotação zero alinha as miras. Mirando, `is_steady` congela o Idle. Com `arms`, o balanço do passo, o saque e a pose de recarga feitos por código são desligados.
-- **Sincronia da recarga**: `reload_moments` e `locked_reload_moments` (frações de `reload_time`) seguem os eventos dos clipes `Reload` e `ReloadEmpty`. O clipe é ajustado para durar `reload_time`.
+- **Sincronia da recarga**: `reload_moments` e `locked_reload_moments` (frações da duração da recarga) seguem os eventos dos clipes `Reload` e `ReloadEmpty`. O clipe é ajustado para essa duração: `reload_time`, multiplicado por até `instability_reload_multiplier` conforme a instabilidade passa de 0.6. Ela é fixada no início da recarga.
 - **Ferrolho travado**: os clipes de repouso o fecham, então `is_action_locked` reabre o osso `Slide` depois de cada quadro da animação.
 - **Mão esquerda**: na recarga de qualquer arma, `weapon_reloading_changed` chama `Flashlight.set_lowered`. Mirando, `weapon_aim_changed` chama `Flashlight.set_aiming`, que afasta a mão da arma.
 - **Luz**: os braços ficam na camada visual 2, ignorada pelos dois feixes da lanterna (`light_cull_mask`), que os estourariam. Recebem a luz rebatida, o clarão e a do ambiente.
@@ -180,12 +200,20 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 - **Munição**: cada arma guarda a própria reserva (`Firearm.reserve_ammo`). `add_ammo(ammo_type, amount)` soma na arma do mesmo calibre; se o jogador ainda não tem essa arma, a munição fica guardada no inventário e passa para ela quando for obtida.
 - **Itens no mundo**: `WeaponPickup` e `AmmoPickup` são `StaticBody3D` com um `Interactable`. Ao interagir, encontram o `WeaponInventory` entre os filhos de quem interagiu (`WeaponInventory.find_on`), entregam a arma ou a munição e somem. Pegar uma arma que o jogador já tem dá um pente de munição dela.
 
+## Itens de cura (ItemInventory)
+
+- `HealingItemData` (`.tres`) guarda nome, descrição e vida recuperada. O mesmo recurso identifica o item no mundo e no inventário.
+- `HealingPickup` segue o padrão do `AmmoPickup`: acha o `ItemInventory` de quem interagiu, entrega o item e some.
+- `InventoryScreen` cuida da seleção e chama `ItemInventory.use_item(item)`, que chama `HealthComponent.heal()` e só gasta a unidade se a cura teve efeito.
+- **Item de cura novo**: criar o `.tres` (com `icon_model`, o ícone do inventário) e uma cena com `HealingPickup`, como `health_bottle.tscn`.
+
 ## Vida e dano localizado
 
-- `HealthComponent`: vida atual e máxima; `apply_damage(amount, direction)`, `kill()`; sinais `health_changed(current, maximum)`, `damaged(amount, direction)` (só ao sofrer dano) e `died`. `direction` é o sentido do golpe no mundo, opcional; as criaturas o informam ao acertar o jogador. Não conhece regiões do corpo, interface nem animações.
+- `HealthComponent`: vida atual e máxima; `apply_damage(amount, direction)`, `heal(amount)` (devolve se teve efeito), `kill()`; sinais `health_changed(current, maximum)`, `damaged(amount, direction)` (só ao sofrer dano) e `died`. `direction` é o sentido do golpe no mundo, opcional; as criaturas o informam ao acertar o jogador. Não conhece regiões do corpo, interface nem animações.
 - `Hitbox` (Area3D): região atingível de uma criatura. Define `damage_multiplier` e `instant_kill`, aplica o resultado no `HealthComponent` indicado e emite `hit_received(hitbox, damage, position, normal)` para a criatura reagir.
 - Cada projétil é um raio que também detecta áreas e ignora a camada `creatures` (os corpos): o corpo pode envolver as hitboxes e pararia o tiro. **Toda criatura precisa de hitboxes para ser atingida.** Se atingir uma `Hitbox`, chama `receive_hit(dano_base, ...)`; caso contrário, cria um `BulletImpact` (ver Impacto de tiro).
 - `Hitbox.lethal_hit_effect` (PackedScene, opcional): criado no ponto do impacto quando um acerto naquela região mata. É adicionado à cena (e não à hitbox, para não herdar a escala do modelo), apontado para a normal do impacto e, se tiver a propriedade `anchor`, acompanha a hitbox.
+- **Queima-roupa**: o `Firearm` compara a distância do impacto com `WeaponData.point_blank_distance` e informa a `Hitbox`. Se ela for `is_critical`, dobra o dano e, num acerto fatal, passa `amount_multiplier = 2` ao efeito, se ele tiver essa propriedade (`BloodSpurt`: gotas e névoa). **Criatura nova**: marcar `is_critical` nos pontos vitais.
 - `Hitbox.hit_effect` (opcional): o mesmo, para acertos com dano que não matam. O Wrapper usa `blood_hit.tscn`.
 - Áreas que não são hitboxes (detecção, zonas de ansiedade) ficam sem camada de colisão (`collision_layer = 0`), para não bloquear tiros.
 - **Cadáveres**: ao morrer, cada criatura chama `CorpseCollision.disable(self)` (`scripts/utilities/corpse_collision.gd`). O corpo sai de todas as camadas (não bloqueia jogador, criaturas, tiros nem raios de interação) e a máscara fica só com `world`: continua apoiado no chão, mas não colide com o jogador nem com criaturas (com a máscara antiga, o próprio cadáver se afastava ao ser sobreposto, como se fosse empurrado). Todas as `Area3D` da criatura (hitboxes, `DetectionArea` e qualquer outro gatilho) ficam sem `monitoring`, sem `monitorable` e sem camada. Tudo é deferido, porque a morte acontece durante a consulta de física do tiro.
@@ -199,7 +227,7 @@ Vael (CharacterBody3D) — vael.gd
 │   └── Visuals (vael.glb, escala 0.6, girado 180° porque o modelo olha para +Z)
 │       ├── Armature/Skeleton3D, AnimationPlayer (do modelo)
 │       └── HitboxContainer
-│           ├── SkinHitbox (esfera, damage_multiplier 0)
+│           ├── SkinHitbox (esfera do olho inteiro, dano normal)
 │           └── IrisHitbox (esfera pequena sobre a íris, instant_kill) — segue o osso Bone.011
 ├── HealthComponent
 └── DetectionArea (esfera 14 m, sem camada) — encontra o jogador pelo AnxietyComponent
@@ -214,6 +242,7 @@ Vael (CharacterBody3D) — vael.gd
 
 ## Sendo observado
 
+- **Exclusivo do Vael e do VaelKor.** O Wrapper e as próximas criaturas não devem chamar `WatchedComponent.set_watcher`.
 - `WatchedComponent` (no jogador): lista de criaturas que o observam. Emite `watched_changed(is_watched)` quando a lista passa de vazia para não vazia, e vice-versa. Remove sozinho observadores que saíram da cena.
 - `WatchedFeedback` reage ao sinal: a intensidade sobe em cerca de 0.5 s e desce em cerca de 1.2 s.
   - **Tela**: bordas vermelhas com granulado, pulsando numa batida dupla.
@@ -230,7 +259,7 @@ VaelKor (CharacterBody3D) — vael_kor.gd; gira o corpo inteiro para olhar
 ├── Visuals (vael_kor.glb, escala 0.6, girado 180°; filhos editáveis)
 │   ├── Armature (cópia duplicada do olho que veio no arquivo) — oculta
 │   └── Armature_001/Skeleton3D
-│       ├── SkinAttachment (BoneAttachment3D "Bone") / SkinHitbox (dano 0)
+│       ├── SkinAttachment (BoneAttachment3D "Bone") / SkinHitbox (dano normal)
 │       ├── IrisAttachment ("Bone.011") / IrisHitbox (instant_kill + jorro de sangue)
 │       └── 8 x Leg*Attachment / Leg*Hitbox (coxa e canela de cada perna; dano 0)
 ├── NavigationAgent3D (raio 0.5)
@@ -253,11 +282,12 @@ VaelKor (CharacterBody3D) — vael_kor.gd; gira o corpo inteiro para olhar
 Wrapper (CharacterBody3D) — wrapper.gd
 ├── CollisionShape3D (cápsula 0.3 x 1.65)
 ├── EyePoint (Marker3D) — origem da visão
+│   └── BreathAudio (AudioStreamPlayer3D, loop)
 ├── Visuals (wrapper.glb, girado 180°; filhos editáveis)
 │   └── Armature/Skeleton3D
 │       ├── HitReaction (SkeletonModifier3D) — WrapperHitReaction
 │       ├── DeathPose (SkeletonModifier3D) — WrapperDeathPose
-│       ├── HeadAttachment / HeadHitbox (dano x2, jorro de sangue)
+│       ├── HeadAttachment / HeadHitbox (dano x2, crítica, jorro de sangue)
 │       ├── TorsoAttachment / TorsoHitbox (dano x1)
 │       └── 4 x Leg*Hitbox (coxa e canela; dano x0.5)
 ├── NavigationAgent3D
@@ -273,6 +303,11 @@ Wrapper (CharacterBody3D) — wrapper.gd
 - **Morte**: sem animação própria. O `wrapper.gd` tomba `Visuals` em torno dos pés, para longe do jogador, e avisa o `WrapperDeathPose` (`collapse` no início, `land` na batida). Este aponta cada osso para uma pose esparramada (`LIMP_POSE`): a cabeça bate no chão e quica, vêm os espasmos (até ~1.6 s depois da batida) e a cabeça tomba para o lado.
 - Ossos com ponto no nome (`thigh.L`): um `bone_name` errado no `BoneAttachment3D` não gera erro, e a hitbox fica parada na origem.
 
+## Coração (AnxietyAudio)
+
+- Recebe o nível pelo sinal `anxiety_changed` e o segue aos poucos (0.5/s). O `AnxietyComponent` não o conhece.
+- Dispara cada batida separadamente, no ritmo do nível atual, em vez de acelerar uma gravação. Ritmos e volumes são constantes no topo do script.
+
 ## Ruído (NoiseEmitter)
 
 - Componente do jogador. Tiro (30 m) pelo sinal `weapon_fired`; corrida (9 m) pela velocidade do corpo. Andar é silencioso. Paredes não abafam.
@@ -286,11 +321,18 @@ Wrapper (CharacterBody3D) — wrapper.gd
 
 ## Jorro de sangue (BloodSpurt)
 
-- `blood_spurt.tscn` (fatal): três pulsos que enfraquecem (1.0, 0.65, 0.35), a cada 0.32 s, na direção -Z do nó. `blood_hit.tscn` (acerto comum): um pulso, com menos gotas.
-- Cada pulso reinicia a névoa (`Mist`, CPUParticles3D, só visual) e solta gotas (`drops_per_pulse`, 12 no fatal) simuladas pelo próprio script (gravidade + resistência do ar), desenhadas num `MultiMeshInstance3D`.
-- Cada gota faz um raio do ponto anterior ao novo a cada quadro. Ao atingir uma superfície, cria uma mancha: `MeshInstance3D` com `QuadMesh`, textura aleatória, alpha scissor e iluminação normal (fica escura no escuro). A mancha é esticada na direção da gota quando o impacto é de raspão. Corpos `CharacterBody3D` não recebem manchas.
+- `blood_spurt.tscn` (fatal): cinco pulsos, 0.32 s entre eles. `blood_hit.tscn` (acerto comum): cena herdada, um pulso, sem pedaços de carne nem poça.
+- **No impacto**: nuvem (`Cloud`), som (nó `Sound`, ainda sem `stream` nas duas cenas), pedaços de carne e a saída do tiro (`exit_drops`), no sentido contrário ao do jato.
+- **Jato**: gotas contínuas na direção -Z do nó, que segue a posição e a rotação da hitbox. Quanto mais o corpo gira desde o impacto, mais o jato é desviado para cima; senão ele ficaria escondido atrás do corpo. O ferimento não atravessa paredes.
+- **Gotas** simuladas pelo script e desenhadas num `MultiMeshInstance3D`. Cada uma faz um raio por quadro de física e, ao atingir uma superfície, vira mancha (`QuadMesh` com textura). Manchas maiores em paredes soltam um filete que escorre. Corpos `CharacterBody3D` não recebem manchas.
+- **Poça** (`pool_size`): cresce por 5 s no chão sob o ferimento, depois do último pulso.
+- `amount_multiplier` multiplica gotas, pedaços, nuvem e a área da poça.
 - **Sem `Decal`**: o renderer Compatibility não suporta decals.
-- No máximo 200 manchas na cena (lista estática); as mais antigas são removidas. O jorro se remove sozinho ao terminar; as manchas ficam.
+- No máximo 450 manchas, pedaços e poças na cena (lista estática); as mais antigas são removidas. O jorro se remove sozinho ao terminar; as manchas ficam.
+
+## Crítico fatal
+
+- `Hitbox.receive_hit()` devolve `true` num acerto crítico fatal. O `Firearm` emite `critical_kill`, repassado como `WeaponInventory.weapon_critical_kill` ao `CameraEffects` (avanço do FOV e tremor).
 
 ## Impacto de tiro (BulletImpact)
 
@@ -324,8 +366,11 @@ Flashlight (Node3D)
 
 | Origem | Sinal | Destino |
 |---|---|---|
+| `ItemInventory` | `item_added` | `ItemInventory/PickupAudio.play` |
+| `WeaponInventory` | `pickup_received` | `WeaponInventory/PickupAudio.play` |
 | `InteractionRay` | `target_changed(target)` | `HUD` |
 | `Interactable` | `interacted(interactor)` | Script do objeto |
+| `Interactable` | `interacted(interactor)` | `PlayerThought` (chama `Subtitles.say`) |
 | `Firearm` | `fired`, `aim_changed` | `WeaponInventory` (repassa como `weapon_fired`, `weapon_aim_changed`) |
 | `WeaponInventory` | `weapon_fired(view_kick, view_shake)` | `CameraEffects.add_recoil` |
 | `WeaponInventory` | `weapon_fired` | `NoiseEmitter.emit_gunshot` (unbinds=2) |
@@ -345,10 +390,25 @@ Flashlight (Node3D)
 - As armas não conhecem a ansiedade: recebe apenas uma "instabilidade" de 0 a 1.
 - `AnxietyZone` não tem camada de colisão (só máscara), para não bloquear raios de interação ou de tiro.
 
+## Legendas do protagonista (PlayerThought e Subtitles)
+
+- `PlayerThought` guarda as frases (`lines`) e fica ao lado do `Interactable`, no mesmo objeto. Ao ser utilizado, acha a legenda do jogador com `Subtitles.find_on(interactor)` e chama `say(lines, self)`.
+- `Subtitles` exibe as frases em sequência. O tempo de cada uma depende do tamanho (`minimum_duration`, `seconds_per_character`) e para durante a pausa. O fundo (preto, 50%) é o estilo `normal` do Label e acompanha o tamanho do texto, até `max_text_width`.
+- Usar o mesmo objeto durante a fala passa para a próxima frase; usar outro objeto com fala substitui a atual.
+- **Objeto que só se observa**: um `StaticBody3D` com `CollisionShape3D`, `Interactable` e `PlayerThought`, sem script próprio. **Objeto que já faz algo** (item, porta): basta adicionar o `PlayerThought`. Exemplos em `foundation_test.tscn` (`Examinable` e `FirstAidKit`).
+
+## Fonte e tema
+
+- `ui/game_theme.tres` é o tema do projeto (`gui/theme/custom`): toda interface usa a Gravewire sem configurar nada na cena.
+- A fonte é desenhada numa grade de 11 px: usar só tamanhos 22, 33, 44...
+
 ## Inventário (InventoryScreen)
 
 - Fica em `player.tscn`, então funciona em qualquer cena com o jogador. Lê `WeaponInventory` e `HealthComponent` ao abrir; com o jogo pausado, nada muda enquanto está aberta. Não altera nenhum dos dois.
 - Abrir pausa a árvore (`get_tree().paused`). **Timers de gameplay devem usar `create_timer(tempo, false)`**, ou continuam correndo durante a pausa (como fazia a recarga do `Firearm`).
+- `ItemSlot` desenha o modelo num `SubViewport` próprio, com metade da resolução do espaço, e o ajusta ao tamanho do ícone. Só o selecionado é redesenhado a cada quadro. Não conhece armas nem itens: recebe tudo por `show_item()`.
+- **Ícones**: `icon_model` e `icon_angle_degrees` no `WeaponData` e no `HealingItemData`; os da munição ficam em `InventoryScreen.AMMO_MODELS`. O da pistola é `pistol_icon.tscn`, o modelo em primeira pessoa com os braços ocultos.
+- **Sons**: ficam em `assets/audio/sfx/ui/`. Os do menu são exportados pelo `InventoryScreen` e tocam no nó `Audio`, que funciona com o jogo pausado. Os de pegar tocam no jogador, porque o item some ao ser pego.
 - `HeartMonitor` recebe só a fração de vida (`set_health_ratio`) e escolhe cor, ritmo e altura do traçado.
 - Trocar o retrato: substituir `assets/textures/ui/protagonist_portrait.png` (proporção 4:5).
 
