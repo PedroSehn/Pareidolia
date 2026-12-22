@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
+[ext_resource type="Resource" path="res://resources/surfaces/stairs.tres" id="stairs"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_boards.tres" id="wood_boards"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_worn.tres" id="wood_worn"]
+[ext_resource type="Material" path="res://assets/materials/floors/concrete.tres" id="concrete"]
+[ext_resource type="Material" path="res://assets/materials/floors/metal_grate.tres" id="metal_grate"]
+[ext_resource type="Material" path="res://assets/materials/floors/stone.tres" id="stone"]
+[ext_resource type="Material" path="res://assets/materials/floors/gravel.tres" id="gravel"]
+[ext_resource type="Material" path="res://assets/materials/floors/dirt.tres" id="dirt"]
+[ext_resource type="Material" path="res://assets/materials/floors/grass.tres" id="grass"]
+
+[sub_resource type="Environment" id="Environment_room"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.72, 0.8, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Material_wall"]
+albedo_color = Color(0.4, 0.4, 0.42, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_ramp"]
+size = Vector3(2.5, 0.2, 3.3541)
+
+[node name="FootstepsTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_room")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8253356, -0.44229966, 0.3509874, 0, 0.62161, 0.7833269, -0.5646425, -0.6465076, 0.51303685, 0, 0, 0)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="WoodBoards" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.1, 2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("wood_boards")
+
+[node name="WoodWorn" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.1, 2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("wood_worn")
+
+[node name="Concrete" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.1, 2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("concrete")
+
+[node name="MetalGrate" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.1, 2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("metal_grate")
+
+[node name="Stone" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.1, -2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("stone")
+
+[node name="Gravel" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.1, -2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("gravel")
+
+[node name="Dirt" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.1, -2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("dirt")
+
+[node name="Grass" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.1, -2.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("grass")
+
+[node name="StartFloor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 8)
+use_collision = true
+size = Vector3(20, 0.2, 6)
+material = ExtResource("concrete")
+
+[node name="NorthWall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5.1)
+use_collision = true
+size = Vector3(20.4, 4, 0.2)
+material = SubResource("Material_wall")
+
+[node name="SouthWall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 11.1)
+use_collision = true
+size = Vector3(20.4, 4, 0.2)
+material = SubResource("Material_wall")
+
+[node name="WestWall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 2, 3)
+use_collision = true
+size = Vector3(0.2, 4, 16)
+material = SubResource("Material_wall")
+
+[node name="EastWall" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 2, 3)
+use_collision = true
+size = Vector3(0.2, 4, 16)
+material = SubResource("Material_wall")
+
+[node name="Stairs" type="Node3D" parent="Geometry"]
+
+[node name="Step1" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.125, 6.25)
+size = Vector3(2.5, 0.25, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step2" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.25, 6.75)
+size = Vector3(2.5, 0.5, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step3" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.375, 7.25)
+size = Vector3(2.5, 0.75, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step4" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.5, 7.75)
+size = Vector3(2.5, 1, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step5" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.625, 8.25)
+size = Vector3(2.5, 1.25, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step6" type="CSGBox3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.75, 8.75)
+size = Vector3(2.5, 1.5, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Ramp" type="StaticBody3D" parent="Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, 0.447214, 0, -0.447214, 0.894427, 7.5, 0.6606, 7.5447)
+metadata/surface = ExtResource("stairs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/Stairs/Ramp"]
+shape = SubResource("Shape_ramp")
+
+[node name="Platform" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.75, 10)
+use_collision = true
+size = Vector3(2.5, 1.5, 2)
+material = ExtResource("metal_grate")
+
+[node name="Labels" type="Node3D" parent="."]
+
+[node name="WoodBoardsLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.9, 0.3)
+pixel_size = 0.011
+billboard = 2
+text = "Madeira"
+font_size = 64
+outline_size = 20
+
+[node name="WoodWornLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.9, 0.3)
+pixel_size = 0.011
+billboard = 2
+text = "Madeira gasta"
+font_size = 64
+outline_size = 20
+
+[node name="ConcreteLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.9, 0.3)
+pixel_size = 0.011
+billboard = 2
+text = "Concreto"
+font_size = 64
+outline_size = 20
+
+[node name="MetalGrateLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.9, 0.3)
+pixel_size = 0.011
+billboard = 2
+text = "Metal"
+font_size = 64
+outline_size = 20
+
+[node name="StoneLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 3.1, -4.7)
+pixel_size = 0.011
+billboard = 2
+text = "Pedra"
+font_size = 64
+outline_size = 20
+
+[node name="GravelLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.1, -4.7)
+pixel_size = 0.011
+billboard = 2
+text = "Cascalho"
+font_size = 64
+outline_size = 20
+
+[node name="DirtLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.1, -4.7)
+pixel_size = 0.011
+billboard = 2
+text = "Terra"
+font_size = 64
+outline_size = 20
+
+[node name="GrassLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.1, -4.7)
+pixel_size = 0.011
+billboard = 2
+text = "Grama"
+font_size = 64
+outline_size = 20
+
+[node name="StairsLabel" type="Label3D" parent="Labels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.6, 6.5)
+pixel_size = 0.011
+billboard = 2
+text = "Escada"
+font_size = 64
+outline_size = 20
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 8.5)
+
+[node name="HUD" parent="." node_paths=PackedStringArray("interaction_ray", "weapon_inventory", "anxiety_component") instance=ExtResource("hud")]
+interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
+weapon_inventory = NodePath("../Player/WeaponInventory")
+anxiety_component = NodePath("../Player/AnxietyComponent")

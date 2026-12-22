@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/bullet_impact/bullet_impact.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/bullet_hole_dirt.png" id="hole"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/bullet_dirt_1.wav" id="sound_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/bullet_dirt_2.wav" id="sound_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/bullet_dirt_3.wav" id="sound_3"]
+
+[sub_resource type="AudioStreamRandomizer" id="Sounds"]
+random_pitch = 1.1
+random_volume_offset_db = 1.5
+streams_count = 3
+stream_0/stream = ExtResource("sound_1")
+stream_1/stream = ExtResource("sound_2")
+stream_2/stream = ExtResource("sound_3")
+
+[sub_resource type="StandardMaterial3D" id="Material_mark"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_texture = ExtResource("hole")
+texture_filter = 0
+
+[node name="BulletImpactDirt" instance=ExtResource("base")]
+
+[node name="Mark" parent="." index="0"]
+material_override = SubResource("Material_mark")
+
+[node name="Flash" parent="Effects" index="0"]
+visible = false
+
+[node name="Dust" parent="Effects" index="1"]
+color = Color(0.21, 0.16, 0.11, 1)
+
+[node name="Chips" parent="Effects" index="2"]
+amount = 24
+spread = 35.0
+color = Color(0.22, 0.16, 0.11, 1)
+
+[node name="Sparks" parent="Effects" index="3"]
+visible = false
+
+[node name="Sound" parent="Effects" index="4"]
+stream = SubResource("Sounds")

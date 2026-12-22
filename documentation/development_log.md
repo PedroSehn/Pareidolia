@@ -1,0 +1,409 @@
+# Registro de desenvolvimento
+
+## 2026-12-21 — Fase 1: Fundação
+
+### Concluído
+- Protótipo anterior (labirinto gerado por código, fora da arquitetura do `CLAUDE.md`) removido.
+- Renderer alterado para Compatibility.
+- Ações de entrada configuradas: movimento, corrida e interação.
+- `PlayerController`: movimentação em primeira pessoa com aceleração, corrida e câmera por mouse.
+- Contrato de interação: `Interactable` + `InteractionRay`.
+- HUD com mira e indicação de interação.
+- Cena de teste `scenes/test/foundation_test.tscn`, com paredes, rampa, plataforma e dois objetos interativos de teste.
+
+### Decisões
+- **Interação por componente filho**: um nó `Interactable` filho do colisor, em vez de herança ou grupos. Assim qualquer corpo (porta, gaveta, item) se torna interativo sem mudar sua classe base, e o comportamento fica no próprio objeto, via sinal.
+- **HUD desacoplado**: recebe o `InteractionRay` por `@export` e só reage ao sinal `target_changed`.
+- **Ações de entrada por `keycode`** (tecla lógica), e não por tecla física.
+
+### Problemas conhecidos
+- A troca de renderer só tem efeito depois de reiniciar o editor Godot.
+- O texto do HUD usa a dica fixa `[E]`. Se a tecla de interação for remapeada, o texto não acompanha.
+
+## 2026-12-21 — Mudança na ordem do roadmap
+
+### Decisão
+- As mecânicas de jogo vêm primeiro. Mapas (incluindo a casa) e estética PSX ficam para depois que as mecânicas estiverem prontas.
+- Até lá, as mecânicas são validadas em cenas de teste com geometria simples (`scenes/test/`), sem trabalho visual.
+- A Fase 2 do `CLAUDE.md` (primeiro ambiente) está adiada. A próxima etapa é a Fase 3 (sistemas de combate).
+
+### Próximas tarefas (Fase 3 — Sistemas de combate)
+- Componente de vida (`HealthComponent`).
+- Pistola: disparo, cadência, munição e recarga.
+- Hitboxes e dano localizado.
+
+## 2026-12-21 — Pistola e ansiedade
+
+### Concluído
+- `WeaponData` (Resource) + `pistol.tres`: dados da arma separados do comportamento.
+- Pistola: disparo hitscan, cadência, pente e reserva, recarga com sons sincronizados, ferrolho que trava aberto sem munição, clique seco, marcas de impacto.
+- Mira de ferro (botão direito): alça de mira com dois postes e massa de mira com pontos brancos; zoom de FOV; dispersão menor; velocidade e sensibilidade reduzidas.
+- Peso do tiro: coice visual do modelo, coice e tremor da câmera (`CameraEffects`), clarão no cano, estampido.
+- Balanço da arma com o mouse e com o passo.
+- `AnxietyComponent` e `AnxietyZone`. Ansiedade gera tremor na arma.
+- HUD: munição, ocultação do ponto central ao mirar, barra provisória de ansiedade.
+- Cena de teste `scenes/test/weapon_anxiety_test.tscn`.
+
+### Decisões
+- **Tiro a partir dos olhos, na direção do `SwayPivot`**: o pivô gira em torno dos olhos, então o que o jogador vê (tremor, atraso, mira de ferro) é exatamente para onde o tiro vai.
+- **Coice em duas camadas**: o coice do modelo é só visual. O coice da câmera muda de fato a mira e volta sozinho. A câmera reage por sinal (`fired`), sem a arma conhecer a câmera.
+- **Instabilidade genérica na arma**: `set_aim_instability(0..1)`. A arma não conhece a ansiedade.
+- **Sons provisórios gerados por síntese** (script fora do projeto). Devem ser substituídos por sons definitivos.
+- **Reserva de munição na arma**, temporariamente, até existir inventário.
+
+### Problemas conhecidos
+- A arma atravessa paredes quando o jogador encosta nelas (o modelo é renderizado no mundo). Solução futura: renderizar a arma em camada própria ou recolhê-la perto de paredes.
+- Não há animação de recarga com o carregador: apenas uma pose da arma abaixada com sons.
+- `target_hit` ainda não tem receptor (falta vida e dano localizado).
+- A dica `[E]` no HUD é fixa.
+
+### Próximas tarefas
+- Ajuste fino da sensação da arma após testes do usuário.
+- `HealthComponent` e dano localizado (hitboxes), consumindo `target_hit`.
+
+## 2026-12-21 — Área de disparo
+
+### Concluído
+- O ponto central foi trocado por um círculo (`SpreadReticle`) que representa a área real de disparo.
+- Os tiros caem em um ponto aleatório, distribuído de forma uniforme, dentro da área.
+- A área cresce com o movimento (proporcional à velocidade) e com a ansiedade. Mirando, a base é menor e as penalidades caem para 40%.
+- `WeaponData`: `movement_spread_degrees`, `instability_spread_degrees` e `aim_penalty_multiplier`. A base sem mirar passou de 2.5° para 1.5°.
+
+### Decisões
+- **Sem mirar, o centro da área é o centro da tela**, e não para onde o modelo aponta: o círculo mostrado sempre corresponde aos tiros possíveis. Mirando, o centro passa a ser a mira de ferro (que treme com a ansiedade).
+- **Círculo escondido durante a mira**, para não cobrir a mira de ferro. Fácil de reverter se for preferível exibi-lo.
+- O ponto central simples continua existindo apenas quando não há arma.
+
+## 2026-12-21 — Lanterna
+
+### Concluído
+- `Flashlight` (`scenes/equipment/flashlight/`): feixe em duas camadas (núcleo + halo), luz rebatida simulada com cor da superfície, compensação de intensidade perto de superfícies, atraso ao seguir o olhar, clique de liga/desliga.
+- `DarkAdaptation`: adaptação dos olhos ao escuro como efeito de tela (ganho, perda de cor e tom azulado).
+- Pistola: materiais menos metálicos e modelos sem sombra projetada.
+- Cena de teste `scenes/test/flashlight_test.tscn`.
+
+### Decisões
+- **Objetivo**: evitar o padrão "tudo preto fora do cone". O ambiente responde à lanterna (luz rebatida) e aos olhos (adaptação).
+- **Luz rebatida falsa, com uma única OmniLight sem sombras**: barata e compatível com o renderer Compatibility. A luz fica afastada da superfície, porque colada nela criava um ponto quente estourado (verificado em teste).
+- **Queda linear da luz rebatida**: ajuste perceptivo; a queda quadrática a tornava invisível a mais de 4 m.
+- **Compensação perto de superfícies com o quadrado da distância**: a compensação linear não evitava o estouro a 2 m (verificado em teste).
+- **Adaptação por shader de tela**: a exposição da câmera não funciona no Compatibility (verificado em teste). Ela fica num componente próprio, e não na `CameraEffects`, porque é um efeito de tela e não de câmera.
+- **Lanterna na mão esquerda**, sem modelo. Luz deslocada dos olhos para que as sombras deem profundidade.
+
+### Problemas conhecidos
+- A luz rebatida não tem sombras: pode vazar por paredes finas se o ponto atingido estiver perto de uma.
+- A cor da superfície ignora texturas (usa apenas `albedo_color`).
+- A adaptação amplifica a imagem já processada; tons muito escuros podem apresentar faixas (banding).
+- Sem bateria (não definida no `CLAUDE.md`).
+- A arma fica escura em ambientes sem luz de frente para ela.
+
+## 2026-12-21 — Correções: linhas nas paredes e captura do cursor
+
+### Linhas pretas em paredes distantes
+- **Causa**: *shadow acne* do halo da lanterna (`SpillBeam`). Com a luz em ângulo rasante, cada texel do mapa de sombra cobre um trecho grande da parede, que passa a sombrear a si mesma em faixas. O ângulo largo do halo (42°) e o desfoque alto (`shadow_blur = 3.0`) agravavam o problema.
+- **Correção**: `shadow_bias` de 0.03 para 0.08, `shadow_normal_bias` de 2.5 para 3.0 e `shadow_blur` de 3.0 para 1.0. Verificado em teste: as faixas sumiram.
+- **Regra para futuras luzes**: quanto maior o desfoque da sombra, maior precisa ser o bias.
+
+### Captura do cursor
+- O `PlayerController` não captura mais o cursor ao iniciar, só após um clique na janela.
+- Ao perder o foco, o cursor é liberado explicitamente, o que impede o Godot de recapturá-lo sozinho.
+
+### Linhas diagonais em superfícies distantes (feixe central)
+- **Sintoma**: faixas diagonais a cerca de 14 m, em superfícies de frente para a luz, dentro do círculo do feixe central.
+- **Causa**: o atlas de sombras de luzes spot e omni usava profundidade de 16 bits (padrão do Godot). Com alcance de 25 m, a precisão não basta para separar a superfície da própria sombra.
+- **Correção**: `rendering/lights_and_shadows/positional_shadow/atlas_16_bits = false` (32 bits). Além disso, no `CoreBeam`, `shadow_bias` de 0.03 para 0.06 e `shadow_blur` de 1.5 para 1.0. Verificado em teste na mesma situação: as faixas sumiram.
+
+### Transição da luz rebatida ao trocar de alvo
+- **Sintoma**: ao apontar de uma parede distante para um pilar próximo, a luz atravessava o espaço até o novo alvo.
+- **Causa**: a posição, a cor e a intensidade da `BounceLight` eram suavizadas (`lerp`) ao longo de cerca de 0.1 s.
+- **Correção**: as três passaram a ser atualizadas de forma instantânea, a cada quadro. O único atraso que restou é o do feixe acompanhando o olhar (`FOLLOW_SPEED`), que simula a mão.
+
+### Luz rebatida amostrando a área do feixe
+- **Sintoma**: a luz rebatida parecia um objeto, iluminando uma face de cada vez.
+- **Causa**: ela era calculada por um único raio e ficava a 1 m da face atingida, com alcance curto.
+- **Correção**: 9 raios amostram a área do feixe. A luz fica na frente da média ponderada dos pontos, recuada até 1.5 m em direção à lanterna, com alcance de 9 m e atenuação de 0.3.
+- **Cor**: a tonalidade das superfícies é aplicada só em 30% (`BOUNCE_COLOR_STRENGTH`); com a cor pura, o ambiente ficava tingido demais.
+
+## 2026-12-21 — Vida, dano localizado e primeira criatura (Vael)
+
+### Concluído
+- Assets de criaturas reorganizados em `assets/models/characters/` (`vael/`, `vilewing/`, `straw_reaper/`), com nomes em snake_case. Os FBX duplicados ficam em `source/` com `.gdignore` (usamos os GLB).
+- `HealthComponent` e `Hitbox` (dano localizado com multiplicador e morte instantânea).
+- A pistola passa a detectar hitboxes e repassa o dano. Criaturas não recebem marca de impacto.
+- Vael: repouso no chão, visão em cone, decolagem, esquiva evasiva, ansiedade pelo olhar, morte só pela íris, pouso após perder o jogador.
+- Cena de teste `scenes/test/vael_test.tscn`.
+- Aviso de sombreamento corrigido em `flashlight.gd` (`basis` → `beam_basis`).
+
+### Decisões
+- **Vael primeiro** (decisão do usuário), mesmo sem animações de ataque, dano e morte: reação e morte feitas por código.
+- **Escala 0.6** (olho com cerca de 1.1 m): no tamanho original (1.84 m), ele não passaria por portas.
+- **Íris localizada pelas coordenadas de textura** dos vértices, com o modelo na pose de repouso. A `IrisHitbox` acompanha o osso `Bone.011`, porque as animações movem a íris.
+- **"Manter no campo de visão"** foi interpretado como: o Vael tem linha de visão até o jogador.
+- **Jogador identificado pelo `AnxietyComponent`**, como na `AnxietyZone`, sem grupos nem referências globais.
+
+### Verificado em teste
+- Carrega sem erros, decola ao ver o jogador, encara-o, abre e fecha o olho, esquiva lateralmente e mantém distância. A ansiedade sobe enquanto ele vê o jogador.
+- Bug corrigido: o modo de movimento "flutuante" do `CharacterBody3D` nunca detecta o chão (o pouso não terminaria). Trocado para o modo normal.
+
+### Pendente de teste (exige o cursor capturado)
+- Tiro na íris (morte) e na pele (empurrão e piscar). Pouso após 8 s sem ver o jogador.
+
+### Problemas conhecidos
+- Com o olho fechado (piscando), a íris continua atingível.
+- Com esquivas sucessivas, ele pode contornar o jogador e ficar atrás dele.
+- O FBX do espantalho referencia texturas de outro modelo do autor (inexistentes) e uma textura fora da pasta `texture/`; isso gera avisos na importação.
+
+## 2026-12-21 — Jorro de sangue
+
+### Concluído
+- `BloodSpurt` (`scenes/effects/blood/`): jorro em três pulsos, com névoa e gotas balísticas que deixam manchas nas superfícies atingidas.
+- `Hitbox.lethal_hit_effect`: efeito disparado quando o acerto na região mata. A `IrisHitbox` do Vael usa o jorro.
+- Texturas `assets/textures/effects/blood_splat_1..4.png`, geradas por script Python (contornos irregulares com gotas satélites).
+- Cena de teste `scenes/test/blood_spurt_test.tscn` (câmera fixa, sem entrada do jogador).
+
+### Decisões
+- **Manchas em quadrados com textura**, e não em `Decal`: o renderer Compatibility não suporta decals.
+- **Gotas simuladas pelo script**, e não por partículas com colisão: só assim cada impacto pode gerar uma mancha no ponto e na orientação certos.
+- **O efeito é responsabilidade da hitbox**, que sabe se o acerto foi fatal; a criatura não precisa conhecê-lo, e o efeito serve para qualquer ponto vital.
+
+### Verificado em teste
+- Jorros contra a parede, em diagonal e para o alto: manchas no chão e nas duas paredes, sem erros. A névoa precisou de partículas redondas e escuras (antes eram quadrados rosados).
+
+### Pendente de teste
+- Disparo pelo tiro fatal na íris do Vael (exige o cursor capturado).
+
+### Problemas conhecidos
+- Manchas perto de quinas podem ultrapassar a borda da superfície (o quadrado não é recortado).
+
+## 2026-12-21 — Aviso de "sendo observado"
+
+### Concluído
+- `WatchedComponent` (`scripts/components/perception/`): estado de ser observado, com suporte a vários observadores.
+- `WatchedFeedback` (no jogador): bordas vermelhas pulsantes com granulado e um som contínuo em loop, com entrada e saída suaves. A pulsação da tela é sincronizada com o coração do áudio.
+- O Vael avisa o componente ao ganhar ou perder linha de visão e ao morrer.
+- Som provisório `assets/audio/sfx/creatures/watched_loop.wav`, gerado por síntese, com loop sem emenda (componentes periódicos + crossfade). O loop está configurado na importação.
+
+### Decisões
+- **Componente separado da ansiedade**: a ansiedade é o estado psicológico; "ser observado" é um fato do mundo que os efeitos comunicam. O `CLAUDE.md` pede que efeitos reajam a estados por sinais, sem que a fonte os controle.
+- **Efeito no jogador, e não na criatura**: qualquer criatura futura que observe o jogador ativa o mesmo aviso só chamando `set_watcher`.
+
+### Verificado em teste
+- Ao ser visto pelo Vael, as bordas ficam vermelhas e o som toca em loop, sem erros. O alcance das bordas foi reduzido depois do primeiro teste (cobria quase metade da tela).
+
+### Pendente de teste
+- A saída suave do efeito ao se esconder atrás de um pilar.
+
+## 2026-12-21 — VaelKor (caçador furtivo) e vida provisória do jogador
+
+### Concluído
+- `VaelKor` (`scenes/enemies/vael_kor/`): investiga olhando ao redor, esconde-se ao ver o jogador, embosca com bote, caça vasculhando lugares atrás de obstáculos, aviso de "sendo observado" e ansiedade, morte pela íris (jorro de sangue), cambaleio e lentidão com tiro na perna.
+- Hitboxes presas aos ossos com `BoneAttachment3D`: íris, pele e duas por perna.
+- Jogador: `HealthComponent` (100). Dano → tranco de câmera, pela conexão de sinal com `add_recoil` e argumentos fixos. Morte → `PlayerController.die()`, que reinicia a cena (provisório, como pedido: "da maneira mais simples possível").
+- Cena de teste `scenes/test/vael_kor_test.tscn`, com malha de navegação gerada ao iniciar.
+
+### Decisões
+- Comportamento definido pelo usuário: esconder-se ao ver o jogador, atacar quando ele se aproxima, sair à caça depois de um tempo e vasculhar atrás de obstáculos.
+- **Arquivo com olho duplicado**: o `vael_kor.glb` traz uma cópia do olho sozinho (`Armature`), sobreposta à do VaelKor. A cópia fica oculta. A animação "blinking" só move a cópia, por isso não é usada.
+- **Mesma escala do Vael (0.6)**: cerca de 1.5 m de altura.
+- **Malha de navegação gerada em tempo de execução, só nas cenas de teste**: a ferramenta do editor não aceita CSG. A geração lê a geometria visual dos CSG e emite um aviso de desempenho, aceitável em teste.
+- Raio do agente e altura de subida em múltiplos da resolução da malha (0.25 m), para evitar avisos de precisão.
+
+### Verificado em teste
+- Sem erros. Anda pelo ambiente, vê o jogador e se esconde atrás de uma caixa. Ao ser abordado, dá o bote e recua para outro esconderijo. O aviso vermelho acompanha a linha de visão.
+- Corrigido: a consulta à navegação antes da primeira sincronização do mapa gerava erro.
+
+### Pendente de teste
+- Tiro na íris e nas pernas (exige o cursor capturado). Posição das hitboxes das pernas durante a animação de andar. Morte do jogador após três botes.
+
+## 2026-12-21 — VaelKor: ataque implacável e íris maior
+
+### Problemas relatados
+- **"Não ataca"**: na emboscada, ele só atacava com o jogador a ≤ 4 m e na linha de visão. De mais longe, apenas observava. Depois do bote, voltava a se esconder.
+- **"Imortal"**: a hitbox da íris tinha cerca de 10 cm de raio, menor que a íris visível. Num teste com a dispersão real da pistola a 7 m, só cerca de 10% dos tiros mirados na íris a acertavam. Ao fugir para se esconder, ele também vira a íris para longe do jogador. O caminho de dano (pistola → hitbox → morte → sangue) foi verificado por código e funciona.
+
+### Mudanças
+- Pedido do usuário: esconde-se só na primeira vez e, a partir da próxima, ataca sem dó. Novo estado `CHASING` e marca `_aggressive`, ativada ao entrar em emboscada.
+- O bote corrige a direção durante o avanço, para não errar se o jogador der um passo para o lado.
+- Pausa de 1.2 s entre botes. Com 0.5 s, matava o jogador em menos de 3 s de contato.
+- Raio da hitbox da íris: 0.105 → 0.16, igual à íris visível.
+
+### Verificado em teste
+- Por simulação, com registro de estados: primeiro avistamento → alerta → esconderijo → emboscada; segundo avistamento → perseguição → botes seguidos, com dano a cada ~1.6 s.
+
+## 2026-12-21 — VaelKor: morte de aranha
+
+- Pedido do usuário: ao morrer, virar de pernas para cima como uma aranha e ter espasmos nas pernas por 1 s antes de parar.
+- Feito por código (o modelo não tem animação de morte): virada de 0.5 s em torno do centro do olho, com pulo; pernas recolhidas pelos ossos; espasmos que somem em 1 s.
+- **Problema encontrado**: a constante `Array[PackedStringArray]` criada a partir de listas literais chegava vazia ao script, e as pernas não se moviam. Uma consulta de teste que a acessava derrubou o jogo (signal 11, no `godot.log` do app_userdata). Trocada por `Array[Array]`, e `PackedFloat32Array` por `Array[float]`. **Evitar constantes tipadas com arrays empacotados.**
+- **Verificado em teste**: 16 ossos animados. As pontas das pernas se recolhem para o centro (distância ao eixo do corpo de 0.94 → 0.32–0.55). Nas capturas, ele aparece de pernas para cima com as pernas sobre a barriga, tremendo e depois imóvel. O jogo não cai depois da morte.
+- Ajuste pedido pelo usuário: a virada de lado parecia artificial. Agora ele tomba para trás, cedendo ao impacto (recua 0.45 m), e a virada levou de 0.5 s para 0.3 s, começando rápida.
+
+## 2026-12-21 — Cadáveres sem colisão
+
+- Pedido do usuário: ao morrer, o inimigo perde a colisão e desativa todos os gatilhos.
+- `CorpseCollision.disable(body)` (`scripts/utilities/`), chamado no `_die` do Vael e do VaelKor. Substitui o código que cada um tinha para desligar só as hitboxes.
+- **Decisão**: não desligar a `CollisionShape3D`, senão o cadáver atravessaria o chão (a gravidade continua sendo aplicada).
+- **Problema relatado pelo usuário**: o jogador ainda empurrava os cadáveres. Causa: tudo estava na camada 1 e o cadáver manteve a máscara 1. No `move_and_slide` do cadáver, ao ser sobreposto pelo jogador, ele se separava dele, parecendo ser empurrado.
+- **Correção — camadas de física**: 1 `world`, 2 `player`, 3 `creatures` (ver `architecture.md`). O cadáver fica com máscara só `world`. `DetectionArea` e a `AnxietyZone` de teste passaram a usar máscara 2; o `collision_layer = 0` das `DetectionArea` saiu dos scripts e foi para as cenas.
+- Os nomes das camadas não foram gravados em `project.godot`: o editor recusa mudanças de configuração com o jogo rodando. **Pendente**: nomeá-las.
+- **Pendente**: teste em jogo matando as duas criaturas (o editor estava com um jogo em execução, então não rodei).
+
+## 2026-12-21 — Efeito de tela PSX (preset "Horror")
+
+- Pack de shaders PSX (CC0) adicionado pelo usuário em `addons/psx_shader/`. Não é plugin: são só shaders.
+- Shaders movidos para `assets/shaders/psx/` (com os `.uid`). `psx_material.tres` e `example/demo.gd` do pack foram atualizados para o novo caminho; a cena de exemplo continua carregando.
+- `assets/materials/psx_screen_horror.tres`: preset "Horror fog" do exemplo, só a parte de tela (4 bits por canal, dither, `grain` 0.04, `vignette` 0.5, `screen_pixel_size` 3).
+- `Player/PsxScreen` (CanvasLayer, layer 0), último filho do jogador: quantiza a imagem depois de `DarkAdaptation` e `WatchedFeedback`. O HUD (layer 1) fica fora do efeito, para continuar legível.
+- **Decisão**: por enquanto só o efeito de tela. O material `psx.gdshader` (neblina por vértice, snapping, affine) não foi aplicado às superfícies: a luz dele é por vértice e precisa ser avaliada com a lanterna em paredes subdivididas.
+- **Verificado**: o projeto importa e as cenas `foundation_test` e `example` rodam em modo headless sem erros.
+- **Pendente**: avaliação visual em jogo.
+
+## 2026-12-21 — Revólver, espingarda e caixas de munição
+
+- O usuário adicionou três pacotes PSX: revólveres, espingardas e caixas de munição. Os modelos (FBX) e as texturas foram extraídos para `assets/models/weapons/<arma>/` e `assets/models/props/ammo_boxes/<calibre>/`. Ficaram de fora as imagens de divulgação, os OBJ duplicados e as texturas em alta resolução não usadas pelos modelos.
+- **Decisões do usuário**: revólver .38 Special e espingarda pump jogáveis; armas pegas no mundo (sem inventário completo); caixas coletáveis de 9mm, .38 e 12g.
+- **Decisão — `Pistol` virou `Firearm`** (`scenes/weapons/firearm.gd`): as três armas compartilham o comportamento. Foram generalizados o ferrolho (agora `action_part`, peça de mecanismo configurável) e os sons de recarga (início, inserção e fim). Também foram acrescentados projéteis múltiplos (`pellet_count`, `pellet_spread_degrees`), calibre (`ammo_type`), sacar e guardar (`set_active`) e `add_reserve_ammo`. A pistola manteve o comportamento.
+- **Decisão — `WeaponInventory`** (componente do jogador, provisório): instancia as armas, troca a equipada e repassa os sinais dela. Câmera, `PlayerController` e HUD deixaram de se ligar diretamente à pistola. Munição sem arma correspondente fica guardada no inventário.
+- `WeaponPickup` e `AmmoPickup`, com cenas para revólver, espingarda e as três caixas. Há uma mesa com esses itens na `weapon_anxiety_test`.
+- Novas ações: `weapon_slot_1..3` (1, 2, 3), `weapon_next` e `weapon_previous` (roda do mouse).
+- As armas na mão não projetam mais sombra.
+- Cartuchos soltos e o segundo tambor dos arquivos de modelo foram removidos na importação (`_subresources` no `.import`).
+- **Verificado em teste**: teste por script na `weapon_anxiety_test`, com 18 verificações, todas aprovadas. Os itens são pegos; a munição .38 fica guardada até o revólver ser pego; a troca e o HUD acompanham a arma; não se atira enquanto a arma é sacada; 8 projéteis com 8 marcas na parede; o pump se move; a recarga da espingarda é 5/4; o revólver esvazia em 6 tiros. Capturas de tela da posição baixa e da mira das três armas foram conferidas, e as posições de mira foram afastadas do rosto depois da primeira captura.
+- **Problemas conhecidos**: os sons do revólver e da espingarda são os da pistola em tom mais grave.
+- **Próximo**: aprofundar as mecânicas de armas (recarga bala a bala do revólver e da espingarda, giro do tambor, sons próprios etc.).
+
+## 2026-12-21 — Limpeza dos pacotes e estande de tiro
+
+- A pedido do usuário, foram apagados os zips e os modelos não usados: os outros revólveres e espingardas, as versões de cano serrado e as caixas 50AE, automática, grande, rifle e 12g verde. Ficaram duas texturas pequenas (`shotgunShellTexture.jpg`, `revolverAmmo.jpg`) que os FBX em uso ainda referenciam, para a importação não acusar falta.
+- `scenes/test/weapons_range_test.tscn`: estande de tiro. Duas mesas com os itens (esquerda: revólver, 4 caixas .38 e 3 de 9mm; direita: espingarda e 5 caixas 12g), uma linha de tiro e alvos a 5, 10, 20 e 30 m. Há também um painel de 2 × 2 m a 6 m para ver o espalhamento da espingarda. As placas de texto (`Label3D`) usam letras grandes para continuarem legíveis com a pixelização PSX.
+- **Verificado**: a cena carrega sem erros; capturas da visão inicial e das mesas conferidas.
+
+## 2026-12-21 — Armas maiores na mão e nos itens
+
+- **Problema relatado pelo usuário**: as armas pareciam pequenas demais, pouco parecidas com armas de verdade, tanto na mão quanto nas mesas.
+- **Na mão**: o nó `Model` de cada arma foi aumentado (pistola 1.3×, revólver 1.4×, espingarda 1.25×), com a altura da mira (`aim_position.y`) escalada junto. As armas ficaram mais altas e mais à direita.
+- Novo `Firearm.hip_rotation_degrees`: com a arma baixa, ela gira alguns graus para o centro e mostra a lateral; mirando, a rotação volta a zero. Antes, o revólver e a espingarda apareciam quase de trás, como uma linha fina.
+- **Itens no mundo**: revólver e caixas 1.6×, espingarda 1.35×, com as caixas de colisão acompanhando. A espingarda fica deitada ao longo da mesa nos dois mapas.
+- **Verificado**: capturas na mão e nas mesas; o teste por script continua sem falhas.
+
+## 2026-12-21 — Braços em primeira pessoa (tentativa desfeita)
+
+- Houve uma tentativa de usar o pacote WRAD ARMS (CC0, sem animações). As mãos eram levadas por IK (`TwoBoneIK3D`) até pontos de pega nas armas e na lanterna, com os dedos fechados por código.
+- **Resultado reprovado pelo usuário** ("ficou terrível") e tudo foi removido. Armas, lanterna e player voltaram ao estado anterior; o teste das armas continua passando.
+- **Lições para uma próxima tentativa**: sem animações feitas à mão, a pose por IK fica artificial (dedos, polegar e torção do antebraço). As armas aumentadas exigiram braços fora de escala para alcançá-las. A lanterna ficava fora da tela.
+
+## 2026-12-21 — Braços animados LESED (removidos)
+
+- O pacote LESED PSX Survivor Hands (22 animações: lanterna, isqueiro, celular, porta, bilhete, susto, morte) foi importado com um mapa de teste e depois **removido a pedido do usuário**.
+- Motivo técnico relevante: o pacote não tem nenhuma animação segurando arma.
+
+## 2026-12-21 — Braços em primeira pessoa (PSX Horror FPS Kit)
+
+- O usuário adicionou o PSX Horror FPS Kit Free Sampler (bitkiln). Ao contrário dos dois pacotes anteriores, ele tem animações segurando arma. Usados só os `.glb` da pistola e da lanterna; scripts, monstros, cenários e demonstração do kit ficaram de fora.
+- Novo `FirstPersonArms`, usado por `Firearm` (opcional) e `Flashlight`. A pistola de caixas foi substituída pela do kit. Ver `architecture.md`.
+- **Decisão**: sem a segunda câmera/SubViewport do kit. Os braços são desenhados pela câmera do jogador e recebem o efeito PSX.
+- **Mudança de gameplay**: recarregar abaixa a lanterna, e o feixe vai para o chão.
+- Coice do modelo da pistola reduzido (`recoil_kick_degrees` 10 → 3, `recoil_push_back` 0.07 → 0.02), porque o clipe `Fire` já tem coice. O coice da câmera não mudou.
+- **Verificado em teste**: por script, numa cópia do projeto: clipes de repouso, passo e corrida; miras centradas; ferrolho travado; as duas recargas; lanterna abaixando e voltando; troca, tiro e recarga das três armas. Capturas conferidas, inclusive no escuro. A mira foi forçada por código, sem capturar o cursor.
+
+## 2026-12-21 — Revólver e espingarda removidos
+
+- Pedido do usuário: ficar só com armas que tenham braços do kit. Ele vai adquirir o kit completo.
+- Removidos as cenas, os dados, os modelos e os itens de pegar do revólver .38 e da espingarda pump. As caixas .38 e 12g saíram dos mapas de teste.
+- **Mantido para o kit completo** (que tem revólver e espingarda de cano duplo): `WeaponPickup`, os projéteis múltiplos e o mecanismo do `Firearm`, a troca de armas e as cenas das caixas .38 e 12g.
+- **Próximo**: integrar as armas do kit completo com `FirstPersonArms`.
+
+## 2026-12-22 — The Wrapper (terceira criatura)
+
+### Concluído
+- `Wrapper` (`scenes/enemies/wrapper/`), `NoiseEmitter` e `StaticFeedback` (no jogador) e a cena `scenes/test/wrapper_test.tscn`. Ver `architecture.md`.
+
+### Decisões
+- **Do usuário**: vaga nervoso; ao ver o jogador, caminha até ele; estática conforme a proximidade; visão e audição; cabeça com dano crítico.
+- **Não definidas pelo usuário, fáceis de mudar**: bote de perto (dano 25); só tiros e corrida fazem ruído; estática através de paredes; estática só visual, sem som.
+- **GLB exportado pelo Blender**: o FBX original traz cerca de 30 malhas de controle do rig (`WGT_*`). FBX, `.blend` e textura originais em `source/`.
+- Animações do modelo sem uso: `Run_Frantic` e `Scream`.
+
+### Verificado em teste
+- Por script, numa cópia do projeto: visão, audição, aproximação, estática, bote, dano por região, queda, morte e retorno a vagar. Capturas conferidas. As outras cenas de teste carregam sem erros novos.
+- **Para testes futuros**: com `--fixed-fps` sem janela, a navegação gerada ao iniciar não sincroniza a tempo e as criaturas não andam. Gerar a malha de novo no teste, ou rodar em tempo real.
+
+### Pendente de teste
+- Combate com o mouse, para avaliar dificuldade e legibilidade da mira sob a estática.
+
+## 2026-12-22 — Wrapper imortal: correção
+
+- **Problema relatado pelo usuário**: o Wrapper não morria nem reagia aos tiros.
+- **Causa**: o raio da pistola batia na cápsula de colisão do corpo, que envolve as hitboxes do tronco e das pernas. O teste anterior não pegou o erro porque seu raio excluía o corpo da criatura.
+- **Correção**: os projéteis do `Firearm` ignoram a camada `creatures`. Vale para todas as criaturas.
+- Nova reação a qualquer tiro: para por um instante e o corpo cede ao impacto.
+- **Verificado em teste** com `Firearm.try_fire`, antes e depois, no Wrapper, no VaelKor e no Vael. **Testes de dano devem usar a arma real.**
+
+## 2026-12-22 — Wrapper: impacto dos tiros
+
+- **Problema relatado pelo usuário**: os tiros davam dano, mas o modelo não parecia reagir. A reação anterior (inclinar o corpo inteiro 12° por 0.3 s) sumia sob a estática.
+- `WrapperHitReaction` (ossos da região atingida), empurrão, parada mais longa e sangue em todo acerto (`Hitbox.hit_effect`, `blood_hit.tscn`). Substitui a inclinação anterior.
+- O `MultiMesh` do `BloodSpurt` passou a ser próprio de cada instância: compartilhado, dois jorros simultâneos se atrapalhariam.
+- **Verificado em teste** com a arma real e por capturas de frente e de lado. **Pendente**: som de impacto no corpo.
+
+## 2026-12-22 — Wrapper: morte com espasmo
+
+- **Problema relatado pelo usuário**: morto, ele ficava com a cabeça erguida. O corpo tombava rígido, na pose curvada de quem está de pé.
+- `WrapperDeathPose` amolece o corpo na queda, derruba a cabeça e faz os espasmos.
+- **Verificado em teste** medindo a altura da malha até o chão e por capturas, nas quedas de costas, de bruços e a partir do chão (derrubado).
+- **Limitação**: a pose supõe chão plano; em escadas ou junto a paredes, o corpo pode atravessar o cenário.
+
+## 2026-12-22 — Lanterna: guardar, tremor e falhas
+
+- Pedido do usuário: F guarda a lanterna; a mão e a luz tremem conforme a ansiedade.
+- **Decisão**: F deixou de ligar e desligar. Guardada fica apagada; sacada, acesa. O clipe `Toggle` do kit ficou sem uso.
+- **Interpretação**: "tremular" virou duas coisas, o feixe tremer com a mão e a intensidade oscilar, com falhas curtas. As constantes ficam no topo do `flashlight.gd`.
+- **Verificado em teste** por script e capturas: guardar, sacar, recarga nos dois sentidos, adaptação ao escuro, tremor e falhas em três níveis de ansiedade.
+
+## 2026-12-22 — Adaptação ao escuro removida
+
+- **Problema relatado pelo usuário**: com a lanterna guardada, a tela ficava esbranquiçada. O efeito clareava a imagem em até 2.6× sem verificar se o lugar já era claro.
+- **Decisão do usuário**: remover o efeito, em vez de corrigi-lo. Saíram `DarkAdaptation`, o shader e o sinal `Flashlight.toggled`, que só servia a ele.
+- **Consequência**: sem a lanterna, a visão depende só da luz do ambiente. A claridade mínima de cada cenário passa a ser definida na iluminação da cena.
+
+## 2026-12-22 — Estática mais suave e só ao olhar
+
+- Pedido do usuário: a estática estava forte demais e deve aparecer só quando o jogador olha para o Wrapper, crescendo com a proximidade.
+- Opacidade máxima de 60% para 30%, menos pontos na tela e crescimento quadrático com a proximidade. Deixou de atravessar paredes (substitui a decisão anterior).
+
+## 2026-12-22 — Sons novos da pistola
+
+- Pacote adicionado pelo usuário: JDSherbert, Firearm FX (Walther P38). Substitui os sons sintetizados da pistola e acrescenta os de sacar e de mirar (`Firearm.draw_sound`, `aim_sound`).
+- Usados os WAV de 44.1 kHz. O silêncio inicial de sacar e mirar foi aparado; a recarga (um arquivo só) foi cortada em três para seguir os momentos da animação.
+- `ShotAudio` de -3 para +1 dB: o tiro novo é cerca de 7 dB mais baixo que o anterior.
+- A pasta original do pacote foi removida a pedido do usuário, por não ser usada. Para refazer os cortes, é preciso baixá-lo de novo.
+- **Pendente**: confirmar a licença do pacote (não veio arquivo de licença). O som da lanterna continua provisório.
+
+## 2026-12-22 — Sons de passos por superfície
+
+- Pacotes adicionados pelo usuário: "40 Free PSX Footsteps" e duas pastas de texturas. Arquivos movidos para `assets/audio/sfx/footsteps/`, `assets/textures/wood/` e `assets/textures/industrial/`, com nomes em snake_case.
+- `SurfaceData`, `Footsteps`, oito materiais de chão e a cena `scenes/test/footsteps_test.tscn`. Ver `architecture.md`.
+- **Decisão**: a superfície fica no material, para que todo chão com aquele material já soe certo.
+- Os pacotes não têm texturas de pedra, cascalho, terra e grama. As de `assets/textures/ground/` são **provisórias**, geradas por script.
+- Os volumes de cada superfície foram equilibrados pela medição das gravações (metal e cascalho são bem mais baixos).
+- A busca do material de um colisor saiu do `Flashlight` para `ColliderMaterial`, usada pelos dois.
+- Os mapas de normal vieram nos pacotes, mas não são usados.
+- **Verificado em teste** por script: superfície certa nos oito pisos e na escada, ritmo ao andar e correr, silêncio parado e contra a parede.
+- Volume geral reduzido em 40% (-4.4 dB) a pedido do usuário, nas constantes `SLOW_VOLUME_DB` e `FAST_VOLUME_DB` do `Footsteps`.
+- **Pendente**: ajustar volumes de ouvido; confirmar a licença dos pacotes.
+
+## 2026-12-22 — Impacto dos tiros no cenário
+
+- **Problema relatado pelo usuário**: só um buraquinho na parede não dava retorno suficiente do tiro.
+- `BulletImpact` (clarão, poeira, lascas, faíscas, som e marca maior), com variações para metal, madeira e terra ligadas em `SurfaceData.bullet_impact`. A marca saiu do `Firearm`.
+- **Verificado em teste** por script e capturas, com a pistola real: efeito certo em concreto, metal, madeira, terra e parede sem superfície; remoção dos efeitos; limite de marcas; recarga da cena.
+- **Pendente**: sons provisórios, gerados por script e ainda não avaliados de ouvido.
+
+## 2026-12-22 — Vida do protagonista e tela de inventário
+
+- Pedido do usuário: vida no estilo Silent Hill, sem HP na tela; no inventário, retrato e monitor de batimentos em verde, amarelo e vermelho; impacto na câmera ao ser atingido.
+- `InventoryScreen` e `HeartMonitor` (Tab). O tranco fixo da câmera deu lugar a `CameraEffects.add_hit`, que segue a direção e a força do golpe. Novo sinal `HealthComponent.damaged`: `health_changed` também serviria à cura, que não deve sacudir a câmera.
+- **Não definido pelo usuário, fácil de mudar**: a tecla Tab, a pausa do jogo e as faixas em terços (com faixas menores, os golpes de 34 do VaelKor pulariam o vermelho).
+- **Correção**: a recarga continuaria correndo com o jogo pausado; os timers do `Firearm` agora respeitam a pausa.
+- **Verificado em teste** por script, numa cópia do projeto: quatro direções de golpe, golpes reais do Wrapper e do VaelKor, três cores, pausa, recarga interrompida pela pausa e carga das cenas de teste. Capturas conferidas.
+- **Pendente**: retrato definitivo (o atual é provisório, gerado por script), itens de cura, som do monitor e do golpe, avaliar a força do impacto jogando.

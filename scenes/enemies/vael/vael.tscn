@@ -1,0 +1,65 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/vael/vael.gd" id="1_vael"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/vael/vael.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/components/health/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/components/damage/hitbox.gd" id="4_hitbox"]
+[ext_resource type="PackedScene" path="res://scenes/effects/blood/blood_spurt.tscn" id="5_blood_spurt"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_body"]
+radius = 0.5
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_skin"]
+radius = 0.95
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_iris"]
+radius = 0.16
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_detection"]
+radius = 14.0
+
+[node name="Vael" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_vael")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("SphereShape3D_body")
+
+[node name="EyePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="Visuals" parent="EyePivot" instance=ExtResource("2_model")]
+transform = Transform3D(-0.6, 0, 0, 0, 0.6, 0, 0, 0, -0.6, 0, 0, 0)
+
+[node name="HitboxContainer" type="Node3D" parent="EyePivot/Visuals"]
+
+[node name="SkinHitbox" type="Area3D" parent="EyePivot/Visuals/HitboxContainer" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../HealthComponent")
+damage_multiplier = 0.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EyePivot/Visuals/HitboxContainer/SkinHitbox"]
+shape = SubResource("SphereShape3D_skin")
+
+[node name="IrisHitbox" type="Area3D" parent="EyePivot/Visuals/HitboxContainer" node_paths=PackedStringArray("health_component")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0.952)
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../HealthComponent")
+instant_kill = true
+lethal_hit_effect = ExtResource("5_blood_spurt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EyePivot/Visuals/HitboxContainer/IrisHitbox"]
+shape = SubResource("SphereShape3D_iris")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+
+[node name="DetectionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionArea"]
+shape = SubResource("SphereShape3D_detection")

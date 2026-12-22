@@ -1,0 +1,148 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/player_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interaction_ray.gd" id="2_interaction_ray"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol/pistol.tscn" id="3_pistol"]
+[ext_resource type="Script" path="res://scripts/components/anxiety/anxiety_component.gd" id="4_anxiety"]
+[ext_resource type="Script" path="res://scenes/player/camera_effects.gd" id="5_camera_effects"]
+[ext_resource type="PackedScene" path="res://scenes/equipment/flashlight/flashlight.tscn" id="6_flashlight"]
+[ext_resource type="Script" path="res://scripts/components/perception/watched_component.gd" id="9_watched"]
+[ext_resource type="Script" path="res://scenes/player/watched_feedback.gd" id="10_watched_feedback"]
+[ext_resource type="Shader" path="res://scenes/player/watched_feedback.gdshader" id="11_watched_shader"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/creatures/watched_loop.wav" id="12_watched_loop"]
+[ext_resource type="Script" path="res://scripts/components/health/health_component.gd" id="13_health"]
+[ext_resource type="Material" path="res://assets/materials/psx_screen_horror.tres" id="14_psx_screen"]
+[ext_resource type="Script" path="res://scripts/components/weapons/weapon_inventory.gd" id="15_weapon_inventory"]
+[ext_resource type="Script" path="res://scripts/components/perception/noise_emitter.gd" id="16_noise"]
+[ext_resource type="Script" path="res://scenes/player/static_feedback.gd" id="17_static_feedback"]
+[ext_resource type="Shader" path="res://scenes/player/static_feedback.gdshader" id="18_static_shader"]
+[ext_resource type="Script" path="res://scripts/components/audio/footsteps.gd" id="19_footsteps"]
+[ext_resource type="Resource" path="res://resources/surfaces/concrete.tres" id="20_default_surface"]
+[ext_resource type="PackedScene" path="res://ui/inventory/inventory_screen.tscn" id="21_inventory_screen"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.35
+height = 1.75
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_watched"]
+shader = ExtResource("11_watched_shader")
+shader_parameter/intensity = 0.0
+shader_parameter/beat_phase = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_static"]
+shader = ExtResource("18_static_shader")
+shader_parameter/intensity = 0.0
+shader_parameter/grain_size = 3.0
+shader_parameter/max_opacity = 0.3
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+current = true
+fov = 70.0
+near = 0.02
+script = ExtResource("5_camera_effects")
+
+[node name="InteractionRay" type="RayCast3D" parent="CameraPivot/Camera3D" node_paths=PackedStringArray("interactor_body")]
+target_position = Vector3(0, 0, -2)
+collide_with_areas = true
+script = ExtResource("2_interaction_ray")
+interactor_body = NodePath("../../..")
+
+[node name="WeaponHolder" type="Node3D" parent="CameraPivot/Camera3D"]
+
+[node name="Flashlight" parent="CameraPivot/Camera3D" instance=ExtResource("6_flashlight")]
+
+
+[node name="WeaponInventory" type="Node" parent="." node_paths=PackedStringArray("weapon_holder")]
+script = ExtResource("15_weapon_inventory")
+weapon_holder = NodePath("../CameraPivot/Camera3D/WeaponHolder")
+starting_weapons = Array[PackedScene]([ExtResource("3_pistol")])
+
+[node name="AnxietyComponent" type="Node" parent="."]
+script = ExtResource("4_anxiety")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("13_health")
+
+[node name="WatchedComponent" type="Node" parent="."]
+script = ExtResource("9_watched")
+
+[node name="WatchedFeedback" type="CanvasLayer" parent="."]
+layer = 0
+script = ExtResource("10_watched_feedback")
+
+[node name="ScreenEffect" type="ColorRect" parent="WatchedFeedback"]
+visible = false
+material = SubResource("ShaderMaterial_watched")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Audio" type="AudioStreamPlayer" parent="WatchedFeedback"]
+stream = ExtResource("12_watched_loop")
+volume_db = -60.0
+
+[node name="NoiseEmitter" type="Node" parent="."]
+script = ExtResource("16_noise")
+
+[node name="Footsteps" type="Node" parent="."]
+script = ExtResource("19_footsteps")
+default_surface = ExtResource("20_default_surface")
+
+[node name="Audio" type="AudioStreamPlayer" parent="Footsteps"]
+
+[node name="StaticFeedback" type="CanvasLayer" parent="."]
+layer = 0
+script = ExtResource("17_static_feedback")
+
+[node name="ScreenEffect" type="ColorRect" parent="StaticFeedback"]
+visible = false
+material = SubResource("ShaderMaterial_static")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PsxScreen" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="ScreenEffect" type="ColorRect" parent="PsxScreen"]
+material = ExtResource("14_psx_screen")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="InventoryScreen" parent="." node_paths=PackedStringArray("weapon_inventory", "health_component") instance=ExtResource("21_inventory_screen")]
+weapon_inventory = NodePath("../WeaponInventory")
+health_component = NodePath("../HealthComponent")
+
+[connection signal="anxiety_changed" from="AnxietyComponent" to="WeaponInventory" method="set_aim_instability"]
+[connection signal="anxiety_changed" from="AnxietyComponent" to="CameraPivot/Camera3D/Flashlight" method="set_instability"]
+[connection signal="weapon_fired" from="WeaponInventory" to="CameraPivot/Camera3D" method="add_recoil"]
+[connection signal="weapon_aim_changed" from="WeaponInventory" to="CameraPivot/Camera3D" method="set_zoom"]
+[connection signal="weapon_aim_changed" from="WeaponInventory" to="." method="set_aiming" unbinds=1]
+[connection signal="weapon_aim_changed" from="WeaponInventory" to="CameraPivot/Camera3D/Flashlight" method="set_aiming" unbinds=1]
+[connection signal="weapon_fired" from="WeaponInventory" to="NoiseEmitter" method="emit_gunshot" unbinds=2]
+[connection signal="weapon_reloading_changed" from="WeaponInventory" to="CameraPivot/Camera3D/Flashlight" method="set_lowered"]
+[connection signal="watched_changed" from="WatchedComponent" to="WatchedFeedback" method="set_watched"]
+[connection signal="damaged" from="HealthComponent" to="CameraPivot/Camera3D" method="add_hit"]
+[connection signal="died" from="HealthComponent" to="." method="die"]

@@ -1,0 +1,52 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/equipment/flashlight/flashlight.gd" id="1_flashlight"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/equipment/flashlight_toggle.wav" id="2_toggle"]
+[ext_resource type="Script" path="res://scripts/components/arms/first_person_arms.gd" id="3_arms"]
+[ext_resource type="PackedScene" path="res://assets/models/viewmodels/flashlight_arms.glb" id="4_arms_model"]
+
+[node name="Flashlight" type="Node3D"]
+script = ExtResource("1_flashlight")
+toggle_sound = ExtResource("2_toggle")
+
+[node name="Arms" type="Node3D" parent="."]
+script = ExtResource("3_arms")
+
+[node name="Model" parent="Arms" instance=ExtResource("4_arms_model")]
+
+[node name="LightPivot" type="Node3D" parent="."]
+position = Vector3(-0.2, -0.15, -0.05)
+
+[node name="CoreBeam" type="SpotLight3D" parent="LightPivot"]
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 2.4
+light_cull_mask = 4294967293
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_normal_bias = 2.5
+shadow_blur = 1.0
+spot_range = 25.0
+spot_attenuation = 1.2
+spot_angle = 16.0
+spot_angle_attenuation = 1.6
+
+[node name="SpillBeam" type="SpotLight3D" parent="LightPivot"]
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.2
+light_cull_mask = 4294967293
+shadow_enabled = true
+shadow_bias = 0.08
+shadow_normal_bias = 3.0
+shadow_blur = 1.0
+spot_range = 14.0
+spot_attenuation = 1.2
+spot_angle = 42.0
+spot_angle_attenuation = 1.8
+
+[node name="BounceLight" type="OmniLight3D" parent="."]
+light_energy = 0.0
+omni_range = 9.0
+omni_attenuation = 0.3
+
+[node name="ToggleAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0

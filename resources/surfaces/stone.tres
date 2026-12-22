@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SurfaceData" format=3]
+
+[ext_resource type="Script" path="res://resources/surfaces/surface_data.gd" id="1_surface"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/stone/footstep_stone_1.ogg" id="step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/stone/footstep_stone_2.ogg" id="step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/stone/footstep_stone_3.ogg" id="step_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footsteps/stone/footstep_stone_4.ogg" id="step_4"]
+
+[sub_resource type="AudioStreamRandomizer" id="Footsteps"]
+random_pitch = 1.06
+random_volume_offset_db = 1.5
+streams_count = 4
+stream_0/stream = ExtResource("step_1")
+stream_1/stream = ExtResource("step_2")
+stream_2/stream = ExtResource("step_3")
+stream_3/stream = ExtResource("step_4")
+
+[resource]
+script = ExtResource("1_surface")
+footsteps = SubResource("Footsteps")
+footstep_volume_db = 1.0

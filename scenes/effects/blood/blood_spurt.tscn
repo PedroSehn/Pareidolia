@@ -1,0 +1,84 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/blood/blood_spurt.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/blood_splat_1.png" id="2_splat1"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/blood_splat_2.png" id="3_splat2"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/blood_splat_3.png" id="4_splat3"]
+[ext_resource type="Texture2D" path="res://assets/textures/effects/blood_splat_4.png" id="5_splat4"]
+
+[sub_resource type="Gradient" id="Gradient_mist_shape"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mist_shape"]
+gradient = SubResource("Gradient_mist_shape")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mist"]
+transparency = 1
+albedo_texture = SubResource("GradientTexture2D_mist_shape")
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_mist"]
+material = SubResource("StandardMaterial3D_mist")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="Gradient" id="Gradient_mist"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.3, 0.01, 0.01, 1, 0.24, 0.005, 0.005, 0.9, 0.18, 0.0, 0.0, 0)
+
+[sub_resource type="Curve" id="Curve_mist_scale"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(1, 1.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop"]
+albedo_color = Color(0.32, 0.01, 0.01, 1)
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_drop"]
+material = SubResource("StandardMaterial3D_drop")
+radius = 0.014
+height = 0.028
+radial_segments = 6
+rings = 3
+
+[sub_resource type="MultiMesh" id="MultiMesh_drops"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("SphereMesh_drop")
+
+[node name="BloodSpurt" type="Node3D"]
+script = ExtResource("1_script")
+stain_textures = Array[Texture2D]([ExtResource("2_splat1"), ExtResource("3_splat2"), ExtResource("4_splat3"), ExtResource("5_splat4")])
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 40
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.85
+local_coords = false
+mesh = SubResource("QuadMesh_mist")
+direction = Vector3(0, 0, -1)
+spread = 28.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.5
+damping_min = 1.0
+damping_max = 2.5
+scale_amount_curve = SubResource("Curve_mist_scale")
+color_ramp = SubResource("Gradient_mist")
+
+[node name="Drops" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_drops")

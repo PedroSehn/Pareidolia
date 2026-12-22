@@ -1,0 +1,41 @@
+# Godot: cache e importação, refeitos ao abrir o projeto.
+# Os arquivos *.import e *.uid NÃO devem ser ignorados: guardam configurações e referências.
+.godot/
+.import/
+*.translation
+
+# Exportação
+/android/
+/build/
+/builds/
+/export/
+*.pck
+# Senhas e chaves de exportação
+export_credentials.cfg
+*.keystore
+*.jks
+
+# Backups de atualização do plugin godot_ai (o plugin em si é versionado)
+/addons/.godot_ai_update/
+
+# Temporários
+*.tmp
+*.log
+*.bak
+*~
+
+# Backups automáticos do Blender (os .blend são versionados)
+*.blend[0-9]*
+
+# Configurações locais
+.env
+.env.*
+.claude/settings.local.json
+CLAUDE.local.md
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini

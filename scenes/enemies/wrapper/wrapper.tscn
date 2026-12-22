@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/wrapper/wrapper.gd" id="1_wrapper"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/wrapper/wrapper.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/components/health/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/components/damage/hitbox.gd" id="4_hitbox"]
+[ext_resource type="PackedScene" path="res://scenes/effects/blood/blood_spurt.tscn" id="5_blood_spurt"]
+[ext_resource type="PackedScene" path="res://scenes/effects/blood/blood_hit.tscn" id="6_blood_hit"]
+[ext_resource type="Script" path="res://scenes/enemies/wrapper/wrapper_hit_reaction.gd" id="7_hit_reaction"]
+[ext_resource type="Script" path="res://scenes/enemies/wrapper/wrapper_death_pose.gd" id="8_death_pose"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.65
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_head"]
+radius = 0.14
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_torso"]
+radius = 0.21
+height = 0.62
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_leg_upper"]
+radius = 0.09
+height = 0.44
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_leg_lower"]
+radius = 0.075
+height = 0.46
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_detection"]
+radius = 14.0
+
+[node name="Wrapper" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_wrapper")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="EyePoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="Visuals" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.3)
+
+[node name="HitReaction" type="SkeletonModifier3D" parent="Visuals/Armature/Skeleton3D"]
+script = ExtResource("7_hit_reaction")
+
+[node name="DeathPose" type="SkeletonModifier3D" parent="Visuals/Armature/Skeleton3D"]
+script = ExtResource("8_death_pose")
+
+[node name="HeadAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "head"
+
+[node name="HeadHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/HeadAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+damage_multiplier = 2.0
+lethal_hit_effect = ExtResource("5_blood_spurt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/HeadAttachment/HeadHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+shape = SubResource("SphereShape3D_head")
+
+[node name="TorsoAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "spine"
+
+[node name="TorsoHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/TorsoAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/TorsoAttachment/TorsoHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+shape = SubResource("CapsuleShape3D_torso")
+
+[node name="LeftThighAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "thigh.L"
+
+[node name="LegLeftUpperHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/LeftThighAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+damage_multiplier = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/LeftThighAttachment/LegLeftUpperHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("CapsuleShape3D_leg_upper")
+
+[node name="LeftShinAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "shin.L"
+
+[node name="LegLeftLowerHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/LeftShinAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+damage_multiplier = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/LeftShinAttachment/LegLeftLowerHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("CapsuleShape3D_leg_lower")
+
+[node name="RightThighAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "thigh.R"
+
+[node name="LegRightUpperHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/RightThighAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+damage_multiplier = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/RightThighAttachment/LegRightUpperHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("CapsuleShape3D_leg_upper")
+
+[node name="RightShinAttachment" type="BoneAttachment3D" parent="Visuals/Armature/Skeleton3D"]
+bone_name = "shin.R"
+
+[node name="LegRightLowerHitbox" type="Area3D" parent="Visuals/Armature/Skeleton3D/RightShinAttachment" node_paths=PackedStringArray("health_component")]
+script = ExtResource("4_hitbox")
+health_component = NodePath("../../../../../HealthComponent")
+hit_effect = ExtResource("6_blood_hit")
+damage_multiplier = 0.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visuals/Armature/Skeleton3D/RightShinAttachment/LegRightLowerHitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("CapsuleShape3D_leg_lower")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.5
+height = 1.65
+radius = 0.5
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+
+[node name="DetectionArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DetectionArea"]
+shape = SubResource("SphereShape3D_detection")
+
+[editable path="Visuals"]

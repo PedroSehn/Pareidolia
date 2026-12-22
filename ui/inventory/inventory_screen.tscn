@@ -1,0 +1,69 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/inventory/inventory_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://ui/inventory/heart_monitor.gd" id="2_monitor"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/protagonist_portrait.png" id="3_portrait"]
+
+[sub_resource type="Theme" id="Theme_inventory"]
+default_font_size = 20
+Label/colors/font_color = Color(0.78, 0.78, 0.72, 1)
+
+[node name="InventoryScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 2
+visible = false
+script = ExtResource("1_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.024, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_inventory")
+
+[node name="Columns" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Portrait" type="TextureRect" parent="Center/Columns"]
+texture_filter = 1
+custom_minimum_size = Vector2(192, 240)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("3_portrait")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeartMonitor" type="Control" parent="Center/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(336, 240)
+layout_mode = 2
+size_flags_vertical = 0
+script = ExtResource("2_monitor")
+
+[node name="Items" type="VBoxContainer" parent="Center/Columns"]
+custom_minimum_size = Vector2(360, 240)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Columns/Items"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ITENS"
+
+[node name="Separator" type="HSeparator" parent="Center/Columns/Items"]
+layout_mode = 2
+
+[node name="ItemList" type="VBoxContainer" parent="Center/Columns/Items"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8

@@ -1,0 +1,87 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" uid="uid://b2fhrjdhycnkx" path="res://scenes/weapons/firearm.gd" id="1_firearm"]
+[ext_resource type="Resource" path="res://resources/weapons/pistol.tres" id="2_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_shot.wav" id="3_shot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_dry_fire.wav" id="4_dry_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_mag_out.wav" id="5_mag_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_mag_in.wav" id="6_mag_in"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_slide_release.wav" id="7_slide_release"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_draw.wav" id="12_draw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapons/pistol_aim.wav" id="13_aim"]
+[ext_resource type="Script" path="res://scripts/components/arms/first_person_arms.gd" id="8_arms"]
+[ext_resource type="PackedScene" path="res://assets/models/viewmodels/pistol_arms.glb" id="9_arms_model"]
+
+[sub_resource type="Gradient" id="Gradient_flash"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.95, 0.8, 1, 1, 0.6, 0.15, 0.8, 1, 0.3, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_flash"]
+gradient = SubResource("Gradient_flash")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_flash")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_flash"]
+material = SubResource("StandardMaterial3D_flash")
+size = Vector2(0.14, 0.14)
+
+[node name="Pistol" type="Node3D" node_paths=PackedStringArray("arms")]
+script = ExtResource("1_firearm")
+data = ExtResource("2_data")
+reserve_ammo = 24
+hip_position = Vector3(0.0612, -0.074, -0.2345)
+hip_rotation_degrees = Vector3(0.341, 15.473, 6.012)
+aim_position = Vector3(0, -0.0352, -0.25)
+arms = NodePath("SwayPivot/Model/Arms")
+reload_moments = Vector3(0.14, 0.45, 0.81)
+locked_reload_moments = Vector3(0.11, 0.36, 0.655)
+action_locks_when_empty = true
+shot_sound = ExtResource("3_shot")
+dry_fire_sound = ExtResource("4_dry_fire")
+draw_sound = ExtResource("12_draw")
+aim_sound = ExtResource("13_aim")
+reload_start_sound = ExtResource("5_mag_out")
+reload_insert_sound = ExtResource("6_mag_in")
+reload_end_sound = ExtResource("7_slide_release")
+
+[node name="SwayPivot" type="Node3D" parent="."]
+
+[node name="Model" type="Node3D" parent="SwayPivot"]
+
+[node name="Arms" type="Node3D" parent="SwayPivot/Model"]
+transform = Transform3D(0.9586226, 0.10473412, -0.26471385, -0.09935879, 0.99448234, 0.03365393, 0.26677796, -0.005959769, 0.96373945, -0.11300071, 0.08756531, 0.20925798)
+script = ExtResource("8_arms")
+action_bone = &"Slide"
+action_locked_offset = Vector3(0, -0.03, 0)
+
+[node name="Model" parent="SwayPivot/Model/Arms" instance=ExtResource("9_arms_model")]
+
+[node name="Muzzle" type="Marker3D" parent="SwayPivot/Model"]
+position = Vector3(0, 0.019, -0.16)
+
+[node name="FlashLight" type="OmniLight3D" parent="SwayPivot/Model/Muzzle"]
+light_color = Color(1, 0.75, 0.4, 1)
+light_energy = 4.0
+omni_range = 5.0
+
+[node name="FlashSprite" type="MeshInstance3D" parent="SwayPivot/Model/Muzzle"]
+cast_shadow = 0
+position = Vector3(0, 0, -0.03)
+mesh = SubResource("QuadMesh_flash")
+
+[node name="ShotAudio" type="AudioStreamPlayer" parent="."]
+volume_db = 1.0
+max_polyphony = 4
+
+[node name="MechanismAudio" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0

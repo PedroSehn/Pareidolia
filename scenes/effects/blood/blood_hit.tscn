@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/blood/blood_spurt.tscn" id="1_spurt"]
+
+[node name="BloodHit" instance=ExtResource("1_spurt")]
+pulse_strengths = Array[float]([0.7])
+drops_per_pulse = 8

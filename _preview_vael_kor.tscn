@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bfk7bufpapl8u"]
+
+[ext_resource type="PackedScene" uid="uid://dyw1xf7v650b7" path="res://assets/models/characters/vael/vael_kor.glb" id="1"]
+
+[node name="Preview" type="Node3D" unique_id=1501587975]
+
+[node name="VaelKor" parent="." unique_id=1956019208 instance=ExtResource("1")]
