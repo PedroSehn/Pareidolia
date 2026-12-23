@@ -1,28 +1,16 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://csjy4esyhoawu"]
 
-[ext_resource type="Script" path="res://resources/weapons/weapon_data.gd" id="1_weapon_data"]
+[ext_resource type="Script" uid="uid://cdelmm35nypdn" path="res://resources/weapons/weapon_data.gd" id="1_weapon_data"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/pistol/pistol_icon.tscn" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="3_ammo"]
 
 [resource]
 script = ExtResource("1_weapon_data")
-display_name = "Pistola"
-ammo_type = &"9mm"
-icon_model = ExtResource("2_icon")
-icon_angle_degrees = 70.0
-damage = 25.0
-fire_rate = 3.0
-max_range = 50.0
-magazine_size = 12
-reload_time = 1.6
-hip_spread_degrees = 1.5
-aim_spread_degrees = 0.25
-movement_spread_degrees = 3.5
-instability_spread_degrees = 4.0
-aim_penalty_multiplier = 0.4
-aim_fov = 55.0
-aim_time = 0.18
+ammo = ExtResource("3_ammo")
 recoil_kick_degrees = 3.0
 recoil_push_back = 0.02
-view_kick_degrees = 2.2
-view_kick_yaw_degrees = 0.6
-view_shake = 0.35
+display_name = "Pistola"
+icon_model = ExtResource("2_icon")
+icon_angle_degrees = 70.0
+grid_size = Vector2i(3, 2)
+pickup_scene_path = "res://scenes/interactables/pickups/pistol_pickup.tscn"

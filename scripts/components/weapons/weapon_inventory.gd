@@ -1,9 +1,9 @@
 class_name WeaponInventory
 extends Node
-## Armas que o jogador carrega: guarda as armas obtidas, troca a arma equipada e
-## guarda a munição de calibres ainda sem arma.
+## Armas que o jogador carrega: instancia as obtidas, troca a equipada e informa a cada uma a
+## munição que há para ela no ItemInventory, onde armas e munição ocupam espaço.
 ##
-## Provisório até existir o inventário completo. Só a arma equipada fica ativa.
+## Só a arma equipada fica ativa.
 ## Quem reage à arma (câmera, HUD, PlayerController) ouve os sinais repassados aqui,
 ## em vez de se ligar a uma arma específica.
 
@@ -12,13 +12,14 @@ signal weapon_changed(weapon: Firearm)
 signal weapon_fired(view_kick: Vector2, view_shake: float)
 signal weapon_aim_changed(is_aiming: bool, aim_fov: float)
 signal weapon_critical_kill
-## Arma ou munição obtida no mundo. As armas iniciais não contam.
+## Arma obtida no mundo. As armas iniciais não contam.
 signal pickup_received
 ## A recarga ocupa a mão esquerda (a da lanterna) enquanto for true.
 signal weapon_reloading_changed(is_reloading: bool)
 
 ## Nó, preso à câmera, onde as armas são instanciadas.
 @export var weapon_holder: Node3D
+@export var item_inventory: ItemInventory
 ## Armas com que o jogador começa. A primeira já vem equipada.
 @export var starting_weapons: Array[PackedScene] = []
 
@@ -26,8 +27,6 @@ var weapons: Array[Firearm] = []
 var current_weapon: Firearm = null
 
 var _aim_instability: float = 0.0
-## Munição de calibres sem arma correspondente; vai para a arma quando ela for obtida.
-var _loose_ammo: Dictionary[StringName, int] = {}
 
 
 ## Procura o WeaponInventory entre os filhos de quem interagiu (o corpo do jogador).
@@ -41,6 +40,7 @@ static func find_on(body: Node) -> WeaponInventory:
 
 
 func _ready() -> void:
+	item_inventory.contents_changed.connect(_update_reserves)
 	for weapon_scene: PackedScene in starting_weapons:
 		_add_weapon(weapon_scene)
 
@@ -63,21 +63,55 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Adiciona a arma ao jogador. Se ele já tem essa arma, recebe um carregamento de munição.
-## A primeira arma obtida é equipada; as outras ficam guardadas.
-func acquire_weapon(weapon_scene: PackedScene) -> void:
-	_add_weapon(weapon_scene)
-	pickup_received.emit()
-
-
-func _add_weapon(weapon_scene: PackedScene) -> void:
+## Adiciona a arma ao jogador, com magazine_ammo balas no pente (-1 = cheio). Se ele já tem essa
+## arma, recebe só as balas. A primeira arma obtida é equipada; as outras ficam guardadas.
+## Devolve false se não há espaço no inventário.
+func acquire_weapon(weapon_scene: PackedScene, magazine_ammo: int = -1) -> bool:
 	var owned: Firearm = _find_weapon_from_scene(weapon_scene)
 	if owned:
-		owned.add_reserve_ammo(owned.data.magazine_size)
-		return
+		var bullets: int = magazine_ammo if magazine_ammo >= 0 else owned.data.magazine_size
+		return bullets == 0 or item_inventory.add_item(owned.data.ammo, bullets) < bullets
+	if not _add_weapon(weapon_scene, magazine_ammo):
+		return false
+	pickup_received.emit()
+	return true
 
+
+## Tira a arma do jogador (solta no mundo). Se era a equipada, saca a próxima, se houver.
+func remove_weapon(weapon: Firearm) -> void:
+	weapons.erase(weapon)
+	weapon.set_active(false)
+	if weapon == current_weapon:
+		current_weapon = null
+		if weapons.is_empty():
+			weapon_changed.emit(null)
+		else:
+			_set_current(weapons[0])
+	weapon.queue_free()
+
+
+## Completa o pente da arma com esta pilha de munição, na hora e sem animação.
+## Devolve false se a munição não é dessa arma, se o pente está cheio ou se ela está recarregando.
+func load_weapon(weapon: Firearm, entry: InventoryEntry) -> bool:
+	if weapon.data.ammo != entry.item or weapon.is_reloading:
+		return false
+	var amount: int = mini(weapon.data.magazine_size - weapon.magazine_ammo, entry.amount)
+	if amount <= 0:
+		return false
+	weapon.load_instantly(amount)
+	# Atualiza também a reserva da arma e, com ela, o HUD.
+	item_inventory.spend(entry, amount)
+	return true
+
+
+func _add_weapon(weapon_scene: PackedScene, magazine_ammo: int = -1) -> bool:
 	var weapon: Firearm = weapon_scene.instantiate() as Firearm
+	if not item_inventory.add_weapon(weapon):
+		weapon.free()
+		return false
 	weapon_holder.add_child(weapon)
+	if magazine_ammo >= 0:
+		weapon.magazine_ammo = magazine_ammo
 	weapons.append(weapon)
 	weapon.set_aim_instability(_aim_instability)
 	weapon.fired.connect(weapon_fired.emit)
@@ -85,33 +119,21 @@ func _add_weapon(weapon_scene: PackedScene) -> void:
 	weapon.critical_kill.connect(weapon_critical_kill.emit)
 	weapon.reload_started.connect(weapon_reloading_changed.emit.bind(true))
 	weapon.reload_finished.connect(weapon_reloading_changed.emit.bind(false))
-	var loose: int = _loose_ammo.get(weapon.data.ammo_type, 0)
-	if loose > 0:
-		_loose_ammo.erase(weapon.data.ammo_type)
-		weapon.add_reserve_ammo(loose)
+	weapon.reserve_spent.connect(
+		func(amount: int) -> void: item_inventory.take(weapon.data.ammo, amount)
+	)
+	weapon.set_reserve_ammo(item_inventory.get_amount(weapon.data.ammo))
 
 	if current_weapon == null:
 		_set_current(weapon)
 	else:
 		weapon.set_active(false)
+	return true
 
 
-func add_ammo(ammo_type: StringName, amount: int) -> void:
-	pickup_received.emit()
+func _update_reserves() -> void:
 	for weapon: Firearm in weapons:
-		if weapon.data.ammo_type == ammo_type:
-			weapon.add_reserve_ammo(amount)
-			return
-	_loose_ammo[ammo_type] = _loose_ammo.get(ammo_type, 0) + amount
-
-
-## Munição fora dos pentes, por calibre: a reserva das armas e a que ainda não tem arma.
-func get_carried_ammo() -> Dictionary[StringName, int]:
-	var ammo: Dictionary[StringName, int] = _loose_ammo.duplicate()
-	for weapon: Firearm in weapons:
-		if weapon.reserve_ammo > 0:
-			ammo[weapon.data.ammo_type] = ammo.get(weapon.data.ammo_type, 0) + weapon.reserve_ammo
-	return ammo
+		weapon.set_reserve_ammo(item_inventory.get_amount(weapon.data.ammo))
 
 
 ## Equipa a arma da posição index (ordem em que foram obtidas).

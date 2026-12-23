@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://b1lrv7xh7t7dl"]
+
+[ext_resource type="Script" path="res://scenes/test/inventory_grid_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://deear2detfhkg" path="res://ui/inventory/inventory_grid.gd" id="2_grid"]
+
+[node name="InventoryGridTest" type="CanvasLayer" unique_id=1743439715]
+script = ExtResource("1_test")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1759688373]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.02, 0.024, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=378798311]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Center" unique_id=2010058598]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="InventoryGrid" type="Control" parent="Center/Rows" unique_id=858373155]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+script = ExtResource("2_grid")
+
+[node name="Legend" type="GridContainer" parent="Center/Rows" unique_id=134386267]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 32
+columns = 3
+
+[node name="Total" type="Label" parent="Center/Rows" unique_id=282298321]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.45, 1)

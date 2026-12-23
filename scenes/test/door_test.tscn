@@ -1,0 +1,290 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/door.tscn" id="1_door"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3_hud"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_boards.tres" id="4_floor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/fridge.tscn" id="fridge"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/cabinet.tscn" id="cabinet"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/drawer_unit.tscn" id="drawer_unit"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_9mm.tscn" id="ammo_box_9mm"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_38_special.tscn" id="ammo_box_38_special"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_12g.tscn" id="ammo_box_12g"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/health_bottle.tscn" id="health_bottle"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/first_aid_kit.tscn" id="first_aid_kit"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/canned_beans.tscn" id="canned_beans"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/bread.tscn" id="bread"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/apple.tscn" id="apple"]
+[ext_resource type="Script" path="res://scenes/test/hunger_test_panel.gd" id="hunger_panel"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.47, 0.55, 1)
+ambient_light_energy = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.62, 0.59, 0.52, 1)
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="ButtonMesh"]
+size = Vector3(0.3, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="ButtonShape"]
+size = Vector3(0.3, 1, 0.3)
+
+[node name="DoorTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="NorthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -5)
+material = SubResource("Wall")
+size = Vector3(12.15, 2.7, 0.15)
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1)
+material = SubResource("Wall")
+size = Vector3(12.15, 2.7, 0.15)
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 1)
+material = SubResource("Wall")
+size = Vector3(12.15, 2.7, 0.15)
+
+[node name="SouthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 5)
+material = SubResource("Wall")
+size = Vector3(12.15, 2.7, 0.15)
+
+[node name="WestWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.35, 0)
+material = SubResource("Wall")
+size = Vector3(0.15, 2.7, 10.15)
+
+[node name="EastWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.35, 0)
+material = SubResource("Wall")
+size = Vector3(0.15, 2.7, 10.15)
+
+[node name="RoomWallA" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.35, -3)
+material = SubResource("Wall")
+size = Vector3(0.15, 2.7, 4.15)
+
+[node name="RoomWallB" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.35, -3)
+material = SubResource("Wall")
+size = Vector3(0.15, 2.7, 4.15)
+
+[node name="RoomAOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.95, -1)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.9, 2.3, 0.4)
+
+[node name="RoomBOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -1)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.9, 2.3, 0.4)
+
+[node name="RoomCOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.95, -1)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.9, 2.3, 0.4)
+
+[node name="LargeRoomWestOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.95, 1)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.9, 2.3, 0.4)
+
+[node name="LargeRoomEastOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.95, 1)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.9, 2.3, 0.4)
+
+[node name="RoomABOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.95, -3)
+operation = 2
+material = SubResource("Wall")
+size = Vector3(0.4, 2.3, 0.9)
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+use_collision = true
+material = ExtResource("4_floor")
+size = Vector3(12.15, 0.2, 10.15)
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+use_collision = true
+material = SubResource("Wall")
+size = Vector3(12.15, 0.2, 10.15)
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="RoomADoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -1)
+
+[node name="RoomBDoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+
+[node name="RoomCDoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -1)
+
+[node name="LargeRoomWestDoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, 1)
+
+[node name="LargeRoomEastDoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 1)
+
+[node name="RoomABDoor" parent="Doors" instance=ExtResource("1_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, -3)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Fridge" parent="Furniture" instance=ExtResource("fridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 4.6)
+
+[node name="HealthBottle1" parent="Furniture/Fridge" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.85, -0.1)
+
+[node name="HealthBottle2" parent="Furniture/Fridge" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.85, -0.05)
+
+[node name="FirstAidKit" parent="Furniture/Fridge" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+
+[node name="AmmoBox12g" parent="Furniture/Fridge" instance=ExtResource("ammo_box_12g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.08, -0.05)
+
+[node name="AmmoBox9mm" parent="Furniture/Fridge" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, -0.1)
+
+[node name="Cabinet" parent="Furniture" instance=ExtResource("cabinet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.7)
+
+[node name="FirstAidKit" parent="Furniture/Cabinet" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.35, 0)
+
+[node name="AmmoBox12g" parent="Furniture/Cabinet" instance=ExtResource("ammo_box_12g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.35, 0)
+
+[node name="AmmoBox9mm" parent="Furniture/Cabinet" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.93, -0.03)
+
+[node name="AmmoBox38Special" parent="Furniture/Cabinet" instance=ExtResource("ammo_box_38_special")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.93, -0.03)
+
+[node name="HealthBottle" parent="Furniture/Cabinet" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.51, -0.03)
+
+[node name="DrawerUnit" parent="Furniture" instance=ExtResource("drawer_unit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, 4.66)
+
+[node name="AmmoBox9mm" parent="Furniture/DrawerUnit/TopDrawer" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.02, -0.03)
+
+[node name="HealthBottle" parent="Furniture/DrawerUnit/TopDrawer" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.17, 0.065, -0.02)
+
+[node name="FirstAidKit" parent="Furniture/DrawerUnit/MiddleDrawer" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.065, -0.1)
+
+[node name="Apple1" parent="Furniture/Fridge" instance=ExtResource("apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.85, -0.12)
+
+[node name="Apple2" parent="Furniture/Fridge" instance=ExtResource("apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.85, -0.04)
+
+[node name="CannedBeans1" parent="Furniture/Cabinet" instance=ExtResource("canned_beans")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.51, -0.03)
+
+[node name="CannedBeans2" parent="Furniture/Cabinet" instance=ExtResource("canned_beans")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.51, -0.03)
+
+[node name="Bread" parent="Furniture/DrawerUnit/BottomDrawer" instance=ExtResource("bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.1)
+
+[node name="HungerTestPanel" type="StaticBody3D" parent="." node_paths=PackedStringArray("hunger_component", "health_component")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 4.7)
+script = ExtResource("hunger_panel")
+hunger_component = NodePath("../Player/HungerComponent")
+health_component = NodePath("../Player/HealthComponent")
+
+[node name="Mesh" type="MeshInstance3D" parent="HungerTestPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("ButtonMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HungerTestPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("ButtonShape")
+
+[node name="Label" type="Label3D" parent="HungerTestPanel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+billboard = 1
+pixel_size = 0.003
+
+[node name="Interactable" type="Node" parent="HungerTestPanel"]
+script = ExtResource("interactable")
+prompt_text = "Aumentar fome (+20)"
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="CorridorWestLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.4, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+shadow_enabled = true
+omni_range = 5
+
+[node name="CorridorEastLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.4, 0)
+light_color = Color(1, 0.86, 0.68, 1)
+shadow_enabled = true
+omni_range = 5
+
+[node name="RoomALight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.4, -3)
+light_color = Color(1, 0.55, 0.45, 1)
+shadow_enabled = true
+omni_range = 5
+
+[node name="RoomBLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -3)
+light_color = Color(0.55, 0.75, 1, 1)
+shadow_enabled = true
+omni_range = 5
+
+[node name="RoomCLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.4, -3)
+light_color = Color(0.6, 1, 0.65, 1)
+shadow_enabled = true
+omni_range = 5
+
+[node name="LargeRoomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 3)
+light_color = Color(1, 0.86, 0.68, 1)
+shadow_enabled = true
+omni_range = 7
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.3, 0.1, 0)
+
+[node name="HUD" parent="." node_paths=PackedStringArray("interaction_ray", "weapon_inventory", "hunger_component") instance=ExtResource("3_hud")]
+interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
+weapon_inventory = NodePath("../Player/WeaponInventory")
+hunger_component = NodePath("../Player/HungerComponent")
+
+[connection signal="interacted" from="HungerTestPanel/Interactable" to="HungerTestPanel" method="_on_interactable_interacted"]
+
+[editable path="Furniture/DrawerUnit"]

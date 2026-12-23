@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+albedo_color = Color(0.55, 0.56, 0.55, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.5, 0.12, 0.08, 1)
+metallic_specular = 0.1
+
+[sub_resource type="CylinderMesh" id="CanMesh"]
+material = SubResource("Metal")
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.11
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="LabelMesh"]
+material = SubResource("Paper")
+top_radius = 0.039
+bottom_radius = 0.039
+height = 0.08
+radial_segments = 10
+rings = 0
+cap_top = false
+cap_bottom = false
+
+[node name="CannedBeans" type="Node3D"]
+
+[node name="Can" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+mesh = SubResource("CanMesh")
+
+[node name="PaperLabel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+mesh = SubResource("LabelMesh")

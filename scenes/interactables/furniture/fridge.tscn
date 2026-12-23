@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interaction/openable_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Resource" path="res://resources/surfaces/metal.tres" id="surface_metal"]
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.5, 0.5, 0.46, 1)
+metallic_specular = 0.1
+metadata/surface = ExtResource("surface_metal")
+
+[sub_resource type="StandardMaterial3D" id="Inside"]
+albedo_color = Color(0.55, 0.57, 0.55, 1)
+metallic_specular = 0.1
+metadata/surface = ExtResource("surface_metal")
+
+[sub_resource type="StandardMaterial3D" id="Handle"]
+albedo_color = Color(0.55, 0.55, 0.52, 1)
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = SubResource("Enamel")
+size = Vector3(0.7, 1.2, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(0.7, 1.2, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = SubResource("Handle")
+size = Vector3(0.03, 0.4, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("Enamel")
+size = Vector3(0.7, 0.49, 0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(0.7, 0.49, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("Handle")
+size = Vector3(0.03, 0.2, 0.04)
+
+[node name="Fridge" type="Node3D"]
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="LeftSide" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.895, 0)
+use_collision = true
+size = Vector3(0.04, 1.71, 0.65)
+material = SubResource("Enamel")
+
+[node name="RightSide" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.895, 0)
+use_collision = true
+size = Vector3(0.04, 1.71, 0.65)
+material = SubResource("Enamel")
+
+[node name="Back" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.895, 0.305)
+use_collision = true
+size = Vector3(0.62, 1.71, 0.04)
+material = SubResource("Inside")
+
+[node name="Bottom" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.02)
+use_collision = true
+size = Vector3(0.62, 0.04, 0.61)
+material = SubResource("Inside")
+
+[node name="Divider" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.02)
+use_collision = true
+size = Vector3(0.62, 0.04, 0.61)
+material = SubResource("Inside")
+
+[node name="Top" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.73, -0.02)
+use_collision = true
+size = Vector3(0.62, 0.04, 0.61)
+material = SubResource("Enamel")
+
+[node name="LowerShelf" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.02)
+use_collision = true
+size = Vector3(0.62, 0.02, 0.53)
+material = SubResource("Inside")
+
+[node name="UpperShelf" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0.02)
+use_collision = true
+size = Vector3(0.62, 0.02, 0.53)
+material = SubResource("Inside")
+
+[node name="Door" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.35)
+sync_to_physics = false
+script = ExtResource("1_panel")
+open_angle_degrees = 100.0
+move_duration = 0.5
+
+[node name="Front" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.645, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.645, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Handle" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64, 0.95, -0.045)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Interactable" type="Node" parent="Door"]
+script = ExtResource("2_interactable")
+prompt_text = "Geladeira"
+
+[node name="FreezerDoor" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.35)
+sync_to_physics = false
+script = ExtResource("1_panel")
+open_angle_degrees = 100.0
+move_duration = 0.5
+
+[node name="Front" type="MeshInstance3D" parent="FreezerDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0)
+mesh = SubResource("BoxMesh_4")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="FreezerDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Handle" type="MeshInstance3D" parent="FreezerDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64, 1.42, -0.045)
+mesh = SubResource("BoxMesh_6")
+
+[node name="Interactable" type="Node" parent="FreezerDoor"]
+script = ExtResource("2_interactable")
+prompt_text = "Congelador"

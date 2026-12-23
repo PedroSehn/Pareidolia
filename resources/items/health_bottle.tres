@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="HealingItemData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="HealingItemData" format=3 uid="uid://bhm7e6cs8sjiw"]
 
-[ext_resource type="Script" path="res://resources/items/healing_item_data.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://assets/models/props/healing_items/health_bottle/health_bottle.fbx" id="2_icon"]
+[ext_resource type="Script" uid="uid://b4objbguu6ysv" path="res://resources/items/healing_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" uid="uid://fe0ofyppoi7h" path="res://assets/models/props/healing_items/health_bottle/health_bottle.fbx" id="2_icon"]
 
 [resource]
 script = ExtResource("1_data")
 display_name = "Frasco de cura"
 description = "Desinfetante. Alivia ferimentos leves."
-heal_amount = 35.0
 icon_model = ExtResource("2_icon")
 icon_angle_degrees = -90.0
+grid_size = Vector2i(1, 2)
+pickup_scene_path = "res://scenes/interactables/pickups/health_bottle.tscn"

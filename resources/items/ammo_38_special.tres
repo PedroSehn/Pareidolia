@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AmmoItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/items/ammo_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/props/ammo_boxes/revolver_38_special/ammo_box_38_special.fbx" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+max_stack = 30
+display_name = "Munição .38 Special"
+description = "Balas de revólver."
+icon_model = ExtResource("2_icon")
+icon_angle_degrees = 30.0
+grid_size = Vector2i(2, 1)
+pickup_scene_path = "res://scenes/interactables/pickups/ammo_box_38_special.tscn"

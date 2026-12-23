@@ -8,6 +8,8 @@ extends Node3D
 ## - Depois, um jato na direção -Z do nó, em pulsos que enfraquecem como batimentos. Ele
 ##   acompanha o ferimento, inclusive a rotação: um corpo que cai muda a direção do jato.
 ## - Gotas têm trajetória balística e mancham o que atingem; nas paredes, o sangue escorre.
+## - Manchas são recortadas no limite da superfície: nada fica no ar depois de uma quina.
+## - Manchas numa superfície que se move, como uma porta, são filhas dela e a acompanham.
 ## - No fim, uma poça cresce sob o ferimento.
 ##
 ## O renderer Compatibility não suporta Decal: as manchas são quadrados com textura,
@@ -47,6 +49,14 @@ const STAIN_MAX_STRETCH: float = 2.5
 ## Afastamento da superfície, contra z-fighting; varia por mancha para manchas sobrepostas.
 const STAIN_OFFSET_MIN: float = 0.003
 const STAIN_OFFSET_MAX: float = 0.008
+# Recorte das manchas em quinas
+## Distância (m) entre os pontos em que o apoio da mancha é verificado, e máximo de divisões por lado.
+const CLIP_CELL_SIZE: float = 0.1
+const CLIP_MAX_CELLS: int = 8
+## Desnível (m) da superfície ainda aceito como apoio.
+const SUPPORT_DEPTH: float = 0.03
+## Refinamentos da posição da borda: cada um reduz o erro à metade.
+const EDGE_SEARCH_STEPS: int = 4
 # Sangue que escorre das manchas maiores em paredes.
 const DRIP_MIN_STAIN_SIZE: float = 0.14
 const DRIP_WIDTH: float = 0.014
@@ -58,7 +68,7 @@ const POOL_TIME: float = 5.0
 const POOL_START_SCALE: float = 0.2
 ## Distância (m) abaixo do ferimento em que o chão é procurado.
 const POOL_FLOOR_RANGE: float = 2.5
-## Só cenário (camada 1, "world"): a poça não fica em cima do próprio corpo.
+## Só cenário (camada 1, "world"): criaturas e jogador não servem de apoio para manchas e poça.
 const WORLD_LAYER: int = 1
 ## O som sai pouco depois do disparo, que o encobriria (como no BulletImpact).
 const SOUND_DELAY: float = 0.05
@@ -270,7 +280,7 @@ func _simulate_drops(delta: float) -> void:
 		var landed: bool = not hit.is_empty()
 		if landed and not (hit.collider is CharacterBody3D):
 			# Corpos que se movem (jogador, criaturas) não recebem manchas: ficariam flutuando.
-			_land_drop(i, hit.position, hit.normal, velocity)
+			_land_drop(i, hit.collider, hit.position, hit.normal, velocity)
 		if landed or _drop_ages[i] > DROP_MAX_LIFETIME:
 			_drop_positions.remove_at(i)
 			_drop_velocities.remove_at(i)
@@ -310,15 +320,17 @@ func _chunk_basis(angle: float) -> Basis:
 
 # --- O que fica na cena ------------------------------------------------------
 
-func _land_drop(index: int, hit_position: Vector3, normal: Vector3, velocity: Vector3) -> void:
+func _land_drop(
+	index: int, surface: Object, hit_position: Vector3, normal: Vector3, velocity: Vector3
+) -> void:
 	if not _drop_is_chunk[index]:
-		_spawn_stain(hit_position, normal, velocity, _drop_sizes[index])
+		_spawn_stain(surface, hit_position, normal, velocity, _drop_sizes[index])
 		return
 	var radius: float = _drop_sizes[index]
-	_spawn_stain(hit_position, normal, velocity, radius * 6.0)
+	_spawn_stain(surface, hit_position, normal, velocity, radius * 6.0)
 	var chunk := MeshInstance3D.new()
 	chunk.mesh = drops_mesh.multimesh.mesh
-	_add_remains(chunk)
+	_add_remains(chunk, surface)
 	var mesh_radius: float = (chunk.mesh as SphereMesh).radius
 	chunk.global_transform = Transform3D(
 		_chunk_basis(randf() * TAU).scaled(Vector3.ONE * radius / mesh_radius),
@@ -326,7 +338,9 @@ func _land_drop(index: int, hit_position: Vector3, normal: Vector3, velocity: Ve
 	)
 
 
-func _spawn_stain(hit_position: Vector3, normal: Vector3, velocity: Vector3, size: float) -> void:
+func _spawn_stain(
+	surface: Object, hit_position: Vector3, normal: Vector3, velocity: Vector3, size: float
+) -> void:
 	if _stain_materials.is_empty():
 		return
 	# O eixo longo da mancha segue a direção da gota sobre a superfície.
@@ -339,29 +353,39 @@ func _spawn_stain(hit_position: Vector3, normal: Vector3, velocity: Vector3, siz
 	else:
 		along = normal.cross(Vector3.UP if absf(normal.y) < 0.99 else Vector3.RIGHT).normalized()
 		along = along.rotated(normal, randf() * TAU)
-	var stain: MeshInstance3D = _create_quad(_stain_materials.pick_random())
+	var stain: MeshInstance3D = _create_quad(_stain_materials.pick_random(), surface)
 	stain.global_transform = _quad_transform(hit_position, normal, along, Vector2(size, size * stretch))
+	stain.mesh = _clip_to_surface(stain.global_transform, surface)
 	if absf(normal.y) < 0.3 and size >= DRIP_MIN_STAIN_SIZE:
-		_spawn_drip(hit_position, normal)
+		_spawn_drip(surface, hit_position, normal)
 
 
-## Filete que desce pela parede, até no máximo o chão.
-func _spawn_drip(hit_position: Vector3, normal: Vector3) -> void:
+## Filete que desce pela parede, até no máximo o chão ou o fim da superfície.
+func _spawn_drip(surface: Object, hit_position: Vector3, normal: Vector3) -> void:
 	var length: float = randf_range(DRIP_LENGTH_MIN, DRIP_LENGTH_MAX)
-	var start: Vector3 = hit_position + normal * 0.02
-	var floor_hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(start, start + Vector3.DOWN * length, WORLD_LAYER)
-	)
-	if not floor_hit.is_empty():
-		length = start.distance_to(floor_hit.position)
 	var down: Vector3 = (Vector3.DOWN - normal * Vector3.DOWN.dot(normal)).normalized()
-	var drip: MeshInstance3D = _create_quad(_drip_material)
+	var supported_length: float = 0.0
+	while supported_length < length:
+		var next_length: float = minf(supported_length + CLIP_CELL_SIZE, length)
+		var from: Vector3 = hit_position + down * supported_length
+		var to: Vector3 = hit_position + down * next_length
+		if not _is_supported(to, hit_position, normal, surface):
+			length = hit_position.distance_to(_find_edge(from, to, hit_position, normal, surface))
+			break
+		supported_length = next_length
+	# Mancha bem na borda: não há por onde escorrer.
+	if length < DRIP_WIDTH:
+		return
+	var drip: MeshInstance3D = _create_quad(_drip_material, surface)
 	var full: Transform3D = _quad_transform(hit_position + down * length * 0.5, normal, down, Vector2(DRIP_WIDTH, length))
 	# Cresce a partir de cima: começa curto e centrado na mancha.
 	var start_basis: Basis = full.basis.scaled_local(Vector3(1.0, 0.02, 1.0))
+	drip.global_transform = full
+	# Transformação local: o filete continua no lugar se a superfície se mover enquanto ele cresce.
+	var full_local: Transform3D = drip.transform
 	drip.global_transform = Transform3D(start_basis, full.origin - down * length * 0.5)
 	var tween: Tween = drip.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(drip, "global_transform", full, DRIP_TIME * randf_range(0.7, 1.3))
+	tween.tween_property(drip, "transform", full_local, DRIP_TIME * randf_range(0.7, 1.3))
 
 
 func _spawn_pool() -> void:
@@ -372,21 +396,112 @@ func _spawn_pool() -> void:
 	))
 	if hit.is_empty():
 		return
-	var pool: MeshInstance3D = _create_quad(_stain_materials.pick_random())
+	var pool: MeshInstance3D = _create_quad(_stain_materials.pick_random(), hit.collider)
 	var along: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	pool.global_transform = _quad_transform(hit.position, hit.normal, along, Vector2.ONE * pool_size)
+	pool.mesh = _clip_to_surface(pool.global_transform, hit.collider)
 	var full_scale: Vector3 = pool.scale
 	pool.scale = Vector3(full_scale.x * POOL_START_SCALE, full_scale.y * POOL_START_SCALE, full_scale.z)
 	var tween: Tween = pool.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_property(pool, "scale", full_scale, POOL_TIME)
 
 
-func _create_quad(material: StandardMaterial3D) -> MeshInstance3D:
+func _create_quad(material: StandardMaterial3D, surface: Object) -> MeshInstance3D:
 	var quad := MeshInstance3D.new()
 	quad.mesh = _stain_mesh
 	quad.material_override = material
-	_add_remains(quad)
+	_add_remains(quad, surface)
 	return quad
+
+
+## Malha da mancha sem as partes que passariam de uma quina ou entrariam numa parede.
+## Divide o quadrado em células e corta as que cruzam a borda. Sem borda, usa a malha comum.
+func _clip_to_surface(quad: Transform3D, surface: Object) -> Mesh:
+	var normal: Vector3 = quad.basis.z.normalized()
+	var columns: int = clampi(ceili(quad.basis.x.length() / CLIP_CELL_SIZE), 1, CLIP_MAX_CELLS)
+	var rows: int = clampi(ceili(quad.basis.y.length() / CLIP_CELL_SIZE), 1, CLIP_MAX_CELLS)
+	# Pontos no espaço da QuadMesh, de -0.5 a 0.5.
+	var points: PackedVector3Array = []
+	var supported: Array[bool] = []
+	for row: int in rows + 1:
+		for column: int in columns + 1:
+			var point := Vector3(float(column) / columns - 0.5, float(row) / rows - 0.5, 0.0)
+			points.append(point)
+			supported.append(_is_supported(quad * point, quad.origin, normal, surface))
+	if not supported.has(false):
+		return _stain_mesh
+
+	var vertices: PackedVector3Array = []
+	for row: int in rows:
+		for column: int in columns:
+			var first: int = row * (columns + 1) + column
+			# Sentido horário, a face da frente no Godot.
+			var corners: Array[int] = [first, first + columns + 1, first + columns + 2, first + 1]
+			var polygon: PackedVector3Array = []
+			for i: int in corners.size():
+				var current: int = corners[i]
+				var next: int = corners[(i + 1) % corners.size()]
+				if supported[current]:
+					polygon.append(points[current])
+				if supported[current] != supported[next]:
+					var inside: int = current if supported[current] else next
+					var outside: int = next if supported[current] else current
+					var edge: Vector3 = _find_edge(
+						quad * points[inside], quad * points[outside], quad.origin, normal, surface
+					)
+					polygon.append(quad.affine_inverse() * edge)
+			for i: int in range(1, polygon.size() - 1):
+				vertices.append_array([polygon[0], polygon[i], polygon[i + 1]])
+	return _create_flat_mesh(vertices)
+
+
+## Triângulos no plano XY, com as mesmas normais e coordenadas de textura da QuadMesh.
+func _create_flat_mesh(vertices: PackedVector3Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	if vertices.is_empty():
+		return mesh
+	var normals: PackedVector3Array = []
+	var uvs: PackedVector2Array = []
+	for vertex: Vector3 in vertices:
+		normals.append(Vector3.BACK)
+		uvs.append(Vector2(vertex.x + 0.5, 0.5 - vertex.y))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## Há superfície sob o ponto, no mesmo plano da mancha e sem parede entre ele e o centro dela?
+func _is_supported(point: Vector3, center: Vector3, normal: Vector3, surface: Object) -> bool:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var lift: Vector3 = normal * SUPPORT_DEPTH
+	var hit: Dictionary = space.intersect_ray(
+		PhysicsRayQueryParameters3D.create(point + lift, point - lift, WORLD_LAYER)
+	)
+	if hit.is_empty() or normal.dot(hit.normal) < 0.9:
+		return false
+	# Parede e porta não dividem uma mancha: ela se partiria quando a porta se movesse.
+	if hit.collider != surface and (hit.collider is AnimatableBody3D or surface is AnimatableBody3D):
+		return false
+	return space.intersect_ray(
+		PhysicsRayQueryParameters3D.create(center + lift, point + lift, WORLD_LAYER)
+	).is_empty()
+
+
+## Último ponto com apoio entre um que tem (inside) e um que não tem (outside).
+func _find_edge(
+	inside: Vector3, outside: Vector3, center: Vector3, normal: Vector3, surface: Object
+) -> Vector3:
+	for step: int in EDGE_SEARCH_STEPS:
+		var middle: Vector3 = (inside + outside) * 0.5
+		if _is_supported(middle, center, normal, surface):
+			inside = middle
+		else:
+			outside = middle
+	return inside
 
 
 ## QuadMesh fica no plano XY, voltado para +Z: Z = normal, Y = along.
@@ -398,9 +513,10 @@ func _quad_transform(center: Vector3, normal: Vector3, along: Vector3, size: Vec
 
 
 ## Fica na cena depois que o jorro termina.
-func _add_remains(remains: MeshInstance3D) -> void:
+func _add_remains(remains: MeshInstance3D, surface: Object) -> void:
 	remains.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	get_tree().current_scene.add_child(remains)
+	var parent: Node = surface as Node if surface is AnimatableBody3D else get_tree().current_scene
+	parent.add_child(remains)
 	_stains.append(remains)
 	while _stains.size() > MAX_STAINS:
 		# Sem tipo: um nó já liberado (cena recarregada) não pode ser atribuído a Node3D.

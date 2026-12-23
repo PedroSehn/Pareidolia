@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/interactables/pickups/weapon_pickup.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol/pistol.tscn" id="3_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol/pistol_icon.tscn" id="4_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pickup"]
+size = Vector3(0.17, 0.06, 0.22)
+
+[node name="PistolPickup" type="StaticBody3D"]
+script = ExtResource("1_pickup")
+weapon_scene = ExtResource("3_weapon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("BoxShape3D_pickup")
+
+[node name="Model" parent="." instance=ExtResource("4_model")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.113, -0.044, 0.2925)
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2_interactable")
+prompt_text = "Pegar pistola"

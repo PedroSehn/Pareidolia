@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FoodItemData" format=3 uid="uid://dl1imxwkc2nd6"]
+
+[ext_resource type="Script" uid="uid://dm4ioof7jyvq5" path="res://resources/items/food_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/props/food/apple.tscn" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+hunger_reduction = 15.0
+display_name = "Maçã"
+description = "Engana a fome por um tempo."
+icon_model = ExtResource("2_icon")
+pickup_scene_path = "res://scenes/interactables/pickups/apple.tscn"

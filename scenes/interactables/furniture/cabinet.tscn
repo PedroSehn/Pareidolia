@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interaction/openable_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_pt_2.png" id="3_wood"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
+
+[sub_resource type="StandardMaterial3D" id="PanelWood"]
+albedo_color = Color(0.7, 0.55, 0.42, 1)
+albedo_texture = ExtResource("3_wood")
+uv1_triplanar = true
+texture_filter = 2
+metallic_specular = 0.1
+metadata/surface = ExtResource("surface_wood")
+
+[sub_resource type="StandardMaterial3D" id="BodyWood"]
+albedo_color = Color(0.5, 0.38, 0.3, 1)
+albedo_texture = ExtResource("3_wood")
+uv1_triplanar = true
+texture_filter = 2
+metallic_specular = 0.1
+metadata/surface = ExtResource("surface_wood")
+
+[sub_resource type="StandardMaterial3D" id="Handle"]
+albedo_color = Color(0.55, 0.55, 0.52, 1)
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+material = SubResource("PanelWood")
+size = Vector3(0.446, 1.78, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(0.446, 1.78, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+material = SubResource("Handle")
+size = Vector3(0.02, 0.16, 0.03)
+
+[node name="Cabinet" type="Node3D"]
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="LeftSide" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.435, 0.9, 0)
+use_collision = true
+size = Vector3(0.03, 1.8, 0.42)
+material = SubResource("BodyWood")
+
+[node name="RightSide" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.435, 0.9, 0)
+use_collision = true
+size = Vector3(0.03, 1.8, 0.42)
+material = SubResource("BodyWood")
+
+[node name="Back" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.2)
+use_collision = true
+size = Vector3(0.84, 1.8, 0.02)
+material = SubResource("BodyWood")
+
+[node name="Bottom" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.01)
+use_collision = true
+size = Vector3(0.84, 0.08, 0.4)
+material = SubResource("BodyWood")
+
+[node name="Top" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.785, -0.01)
+use_collision = true
+size = Vector3(0.84, 0.03, 0.4)
+material = SubResource("BodyWood")
+
+[node name="LowerShelf" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.01)
+use_collision = true
+size = Vector3(0.84, 0.02, 0.36)
+material = SubResource("BodyWood")
+
+[node name="MiddleShelf" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0.01)
+use_collision = true
+size = Vector3(0.84, 0.02, 0.36)
+material = SubResource("BodyWood")
+
+[node name="UpperShelf" type="CSGBox3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34, 0.01)
+use_collision = true
+size = Vector3(0.84, 0.02, 0.36)
+material = SubResource("BodyWood")
+
+[node name="LeftDoor" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, -0.225)
+sync_to_physics = false
+script = ExtResource("1_panel")
+open_angle_degrees = 100.0
+move_duration = 0.5
+
+[node name="Front" type="MeshInstance3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.224, 0.9, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.224, 0.9, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Handle" type="MeshInstance3D" parent="LeftDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.95, -0.03)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Interactable" type="Node" parent="LeftDoor"]
+script = ExtResource("2_interactable")
+prompt_text = "Armário"
+
+[node name="RightDoor" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -0.225)
+sync_to_physics = false
+script = ExtResource("1_panel")
+open_angle_degrees = -100.0
+move_duration = 0.5
+
+[node name="Front" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.224, 0.9, 0)
+mesh = SubResource("BoxMesh_1")
+
+[node name="FrontCollision" type="CollisionShape3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.224, 0.9, 0)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Handle" type="MeshInstance3D" parent="RightDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.95, -0.03)
+mesh = SubResource("BoxMesh_3")
+
+[node name="Interactable" type="Node" parent="RightDoor"]
+script = ExtResource("2_interactable")
+prompt_text = "Armário"

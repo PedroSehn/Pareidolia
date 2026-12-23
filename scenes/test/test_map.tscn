@@ -1,0 +1,1408 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/door.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vael/vael.tscn" id="vael"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vael_kor/vael_kor.tscn" id="vael_kor"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/wrapper/wrapper.tscn" id="wrapper"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/health_bottle.tscn" id="health_bottle"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/first_aid_kit.tscn" id="first_aid_kit"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_9mm.tscn" id="ammo_box_9mm"]
+[ext_resource type="PackedScene" path="res://scenes/effects/blood/blood_spurt.tscn" id="blood_spurt"]
+[ext_resource type="Script" path="res://scenes/test/navigation_bake_on_start.gd" id="bake"]
+[ext_resource type="Script" path="res://scenes/test/test_color_switch.gd" id="color_switch"]
+[ext_resource type="Script" path="res://scenes/test/blood_spurt_test_spawner.gd" id="spawner"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
+[ext_resource type="Script" path="res://scripts/components/anxiety/anxiety_zone.gd" id="anxiety_zone"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_boards.tres" id="wood_boards"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_worn.tres" id="wood_worn"]
+[ext_resource type="Material" path="res://assets/materials/floors/concrete.tres" id="concrete"]
+[ext_resource type="Material" path="res://assets/materials/floors/metal_grate.tres" id="metal_grate"]
+[ext_resource type="Material" path="res://assets/materials/floors/stone.tres" id="stone"]
+[ext_resource type="Material" path="res://assets/materials/floors/gravel.tres" id="gravel"]
+[ext_resource type="Material" path="res://assets/materials/floors/dirt.tres" id="dirt"]
+[ext_resource type="Material" path="res://assets/materials/floors/grass.tres" id="grass"]
+[ext_resource type="Resource" path="res://resources/surfaces/stairs.tres" id="stairs"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.62, 0.62, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="Crate"]
+albedo_color = Color(0.45, 0.33, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Target"]
+albedo_color = Color(0.85, 0.85, 0.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.65, 0.1, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Teal"]
+albedo_color = Color(0.1, 0.45, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="White"]
+albedo_color = Color(0.9, 0.9, 0.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="Line"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.6, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Zone"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.8, 0.1, 0.1, 0.15)
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.48, 0.6, 1)
+ambient_light_energy = 0.05
+
+[sub_resource type="BoxMesh" id="CubeMesh"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="CubeShape"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="ZoneShape"]
+size = Vector3(4, 3, 4)
+
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(2.5, 0.2, 3.3541)
+
+[sub_resource type="BoxMesh" id="ButtonMesh"]
+size = Vector3(0.3, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="ButtonShape"]
+size = Vector3(0.3, 1, 0.3)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_test"]
+geometry_parsed_geometry_type = 1
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[node name="TestMap" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="Corridor" type="Node3D" parent="."]
+
+[node name="Floor1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -0.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = ExtResource("concrete")
+
+[node name="Ceiling1" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = SubResource("Wall")
+
+[node name="Floor2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = ExtResource("concrete")
+
+[node name="Ceiling2" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = SubResource("Wall")
+
+[node name="Floor3" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = ExtResource("concrete")
+
+[node name="Ceiling3" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = SubResource("Wall")
+
+[node name="Floor4" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -0.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = ExtResource("concrete")
+
+[node name="Ceiling4" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.1, 0)
+use_collision = true
+size = Vector3(16, 0.2, 4)
+material = SubResource("Wall")
+
+[node name="WestWall" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.075, 1.5, 0)
+use_collision = true
+size = Vector3(0.15, 3, 4)
+material = SubResource("Wall")
+
+[node name="EastWall" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.075, 1.5, 0)
+use_collision = true
+size = Vector3(0.15, 3, 4)
+material = SubResource("Wall")
+
+[node name="SouthEastWall" type="CSGBox3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 1.5, 2.075)
+use_collision = true
+size = Vector3(6, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="Light1" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="Light2" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="Light3" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="Light4" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="Light5" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="Light6" type="OmniLight3D" parent="Corridor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 2.6, 0)
+light_energy = 1
+shadow_enabled = true
+omni_range = 8
+
+[node name="VaelKorRoom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -2)
+
+[node name="Geometry" type="NavigationRegion3D" parent="VaelKorRoom"]
+navigation_mesh = SubResource("NavigationMesh_test")
+script = ExtResource("bake")
+
+[node name="FrontWall" type="CSGCombiner3D" parent="VaelKorRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="VaelKorRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.075)
+size = Vector3(20, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="VaelKorRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19.925)
+use_collision = true
+size = Vector3(20, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.925, 1.5, -10)
+use_collision = true
+size = Vector3(0.15, 3, 20)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.925, 1.5, -10)
+use_collision = true
+size = Vector3(0.15, 3, 20)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -10)
+use_collision = true
+size = Vector3(20, 0.2, 20)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -10)
+use_collision = true
+size = Vector3(20, 0.2, 20)
+material = SubResource("Wall")
+
+[node name="Door" parent="VaelKorRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "VaelKor"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, -5)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light2" type="OmniLight3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, -5)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light3" type="OmniLight3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, -15)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light4" type="OmniLight3D" parent="VaelKorRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, -15)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="PartitionLeft" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.25, -11)
+use_collision = true
+size = Vector3(5, 2.5, 0.3)
+material = SubResource("Wall")
+
+[node name="PartitionRight" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.25, -14)
+use_collision = true
+size = Vector3(0.3, 2.5, 6)
+material = SubResource("Wall")
+
+[node name="Pillar" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
+use_collision = true
+size = Vector3(1.2, 3, 1.2)
+material = SubResource("Wall")
+
+[node name="CrateA" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.6, -6)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="CrateB" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.6, -5.7)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="CrateC" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.75, -7.5)
+use_collision = true
+size = Vector3(1.5, 1.5, 1.5)
+material = SubResource("Crate")
+
+[node name="CrateD" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.6, -16)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="ShelfBack" type="CSGBox3D" parent="VaelKorRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.1, -4)
+use_collision = true
+size = Vector3(3, 2.2, 0.6)
+material = SubResource("Crate")
+
+[node name="VaelKor" parent="VaelKorRoom" instance=ExtResource("vael_kor")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -17.5)
+
+[node name="HealthBottle" parent="VaelKorRoom" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.2, -5.4)
+
+[node name="FirstAidKit" parent="VaelKorRoom" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.2, -5.7)
+
+[node name="WrapperRoom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -2)
+
+[node name="Geometry" type="NavigationRegion3D" parent="WrapperRoom"]
+navigation_mesh = SubResource("NavigationMesh_test")
+script = ExtResource("bake")
+
+[node name="FrontWall" type="CSGCombiner3D" parent="WrapperRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="WrapperRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.075)
+size = Vector3(20, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="WrapperRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19.925)
+use_collision = true
+size = Vector3(20, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.925, 1.5, -10)
+use_collision = true
+size = Vector3(0.15, 3, 20)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.925, 1.5, -10)
+use_collision = true
+size = Vector3(0.15, 3, 20)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -10)
+use_collision = true
+size = Vector3(20, 0.2, 20)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -10)
+use_collision = true
+size = Vector3(20, 0.2, 20)
+material = SubResource("Wall")
+
+[node name="Door" parent="WrapperRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Wrapper"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, -5)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light2" type="OmniLight3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, -5)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light3" type="OmniLight3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.6, -15)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light4" type="OmniLight3D" parent="WrapperRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6, -15)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="PartitionLeft" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 1.25, -11)
+use_collision = true
+size = Vector3(5, 2.5, 0.3)
+material = SubResource("Wall")
+
+[node name="PartitionRight" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.25, -14)
+use_collision = true
+size = Vector3(0.3, 2.5, 6)
+material = SubResource("Wall")
+
+[node name="Pillar" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
+use_collision = true
+size = Vector3(1.2, 3, 1.2)
+material = SubResource("Wall")
+
+[node name="CrateA" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.6, -6)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="CrateB" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.6, -5.7)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="CrateC" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.75, -7.5)
+use_collision = true
+size = Vector3(1.5, 1.5, 1.5)
+material = SubResource("Crate")
+
+[node name="CrateD" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.6, -16)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="ShelfBack" type="CSGBox3D" parent="WrapperRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.1, -4)
+use_collision = true
+size = Vector3(3, 2.2, 0.6)
+material = SubResource("Crate")
+
+[node name="Wrapper" parent="WrapperRoom" instance=ExtResource("wrapper")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -17.5)
+
+[node name="HealthBottle" parent="WrapperRoom" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.2, -5.4)
+
+[node name="FirstAidKit" parent="WrapperRoom" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.2, -5.7)
+
+[node name="VaelRoom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2)
+
+[node name="Geometry" type="Node3D" parent="VaelRoom"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="VaelRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="VaelRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.075)
+size = Vector3(12, 4, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="VaelRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -21.925)
+use_collision = true
+size = Vector3(12, 4, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.925, 2, -11)
+use_collision = true
+size = Vector3(0.15, 4, 22)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 2, -11)
+use_collision = true
+size = Vector3(0.15, 4, 22)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -11)
+use_collision = true
+size = Vector3(12, 0.2, 22)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="VaelRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -11)
+use_collision = true
+size = Vector3(12, 0.2, 22)
+material = SubResource("Wall")
+
+[node name="Door" parent="VaelRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="VaelRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Vael"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="VaelRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -5)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 10
+
+[node name="Light2" type="OmniLight3D" parent="VaelRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -16)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 10
+
+[node name="PillarLeft" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2, -7)
+use_collision = true
+size = Vector3(1, 4, 1)
+material = SubResource("Wall")
+
+[node name="PillarRight" type="CSGBox3D" parent="VaelRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2, -10)
+use_collision = true
+size = Vector3(1, 4, 1)
+material = SubResource("Wall")
+
+[node name="Vael" parent="VaelRoom" instance=ExtResource("vael")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -14)
+
+[node name="MovementRoom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2)
+
+[node name="Geometry" type="Node3D" parent="MovementRoom"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="MovementRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="MovementRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.075)
+size = Vector3(12, 3.4, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="MovementRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -15.925)
+use_collision = true
+size = Vector3(12, 3.4, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.925, 1.7, -8)
+use_collision = true
+size = Vector3(0.15, 3.4, 16)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.925, 1.7, -8)
+use_collision = true
+size = Vector3(0.15, 3.4, 16)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -8)
+use_collision = true
+size = Vector3(12, 0.2, 16)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -8)
+use_collision = true
+size = Vector3(12, 0.2, 16)
+material = SubResource("Wall")
+
+[node name="Door" parent="MovementRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Movimento"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light2" type="OmniLight3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -12)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="InnerWall" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.4, -7)
+use_collision = true
+size = Vector3(6, 2.8, 0.2)
+material = SubResource("Wall")
+
+[node name="Ramp" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 0.96639, -0.257081, 0, 0.257081, 0.96639, 4, 0.5, -9)
+use_collision = true
+size = Vector3(2, 0.2, 4)
+material = SubResource("Crate")
+
+[node name="Platform" type="CSGBox3D" parent="MovementRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, -12.5)
+use_collision = true
+size = Vector3(2, 1, 3)
+material = SubResource("Crate")
+
+[node name="ColorSwitchA" type="StaticBody3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -6)
+script = ExtResource("color_switch")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MovementRoom/ColorSwitchA"]
+mesh = SubResource("CubeMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementRoom/ColorSwitchA"]
+shape = SubResource("CubeShape")
+
+[node name="Interactable" type="Node" parent="MovementRoom/ColorSwitchA"]
+script = ExtResource("interactable")
+prompt_text = "Mudar cor"
+
+[node name="ColorSwitchB" type="StaticBody3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, -12.5)
+script = ExtResource("color_switch")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MovementRoom/ColorSwitchB"]
+mesh = SubResource("CubeMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementRoom/ColorSwitchB"]
+shape = SubResource("CubeShape")
+
+[node name="Interactable" type="Node" parent="MovementRoom/ColorSwitchB"]
+script = ExtResource("interactable")
+prompt_text = "Mudar cor (plataforma)"
+
+[node name="HealthBottle" parent="MovementRoom" instance=ExtResource("health_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -6.6)
+
+[node name="FirstAidKit" parent="MovementRoom" instance=ExtResource("first_aid_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, -6.6)
+
+[node name="PlayerThought" type="Node" parent="MovementRoom/FirstAidKit"]
+script = ExtResource("thought")
+lines = Array[String](["Ainda está fechado. Pode ser útil."])
+
+[node name="Examinable" type="StaticBody3D" parent="MovementRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.3, -6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MovementRoom/Examinable"]
+mesh = SubResource("CubeMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MovementRoom/Examinable"]
+shape = SubResource("CubeShape")
+
+[node name="Interactable" type="Node" parent="MovementRoom/Examinable"]
+script = ExtResource("interactable")
+prompt_text = "Examinar"
+
+[node name="PlayerThought" type="Node" parent="MovementRoom/Examinable"]
+script = ExtResource("thought")
+lines = Array[String](["Uma caixa.", "Não me lembro de ter deixado isso aqui. E ninguém mais tem a chave de casa... tem?"])
+
+[node name="ShootingRange" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25, 0, 2)
+
+[node name="Geometry" type="Node3D" parent="ShootingRange"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="ShootingRange/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="ShootingRange/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.075)
+size = Vector3(14, 3.4, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="ShootingRange/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -39.925)
+use_collision = true
+size = Vector3(14, 3.4, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.925, 1.7, -20)
+use_collision = true
+size = Vector3(0.15, 3.4, 40)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.925, 1.7, -20)
+use_collision = true
+size = Vector3(0.15, 3.4, 40)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -20)
+use_collision = true
+size = Vector3(14, 0.2, 40)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -20)
+use_collision = true
+size = Vector3(14, 0.2, 40)
+material = SubResource("Wall")
+
+[node name="Door" parent="ShootingRange" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Tiro"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 11
+
+[node name="Light2" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -14)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 11
+
+[node name="Light3" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -24)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 11
+
+[node name="Light4" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -34)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 11
+
+[node name="FiringLine" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, -8)
+size = Vector3(13.7, 0.01, 0.1)
+material = SubResource("Line")
+
+[node name="Table" type="CSGBox3D" parent="ShootingRange/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.4, -3)
+use_collision = true
+size = Vector3(1.2, 0.8, 3)
+material = SubResource("Crate")
+
+[node name="AmmoBox9mm1" parent="ShootingRange" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.68, 0.8, -2.7)
+
+[node name="AmmoBox9mm2" parent="ShootingRange" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.32, 0.8, -2.7)
+
+[node name="AmmoBox9mm3" parent="ShootingRange" instance=ExtResource("ammo_box_9mm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.8, -2.25)
+
+[node name="Targets" type="Node3D" parent="ShootingRange"]
+
+[node name="Target5m" type="CSGBox3D" parent="ShootingRange/Targets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.5, -13)
+use_collision = true
+size = Vector3(1, 1, 0.1)
+material = SubResource("Target")
+
+[node name="Bullseye" type="CSGBox3D" parent="ShootingRange/Targets/Target5m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(0.2, 0.2, 0.02)
+material = SubResource("Red")
+
+[node name="Label" type="Label3D" parent="ShootingRange/Targets/Target5m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.012
+billboard = 1
+text = "5 m"
+font_size = 48
+outline_size = 12
+
+[node name="PatternBoard6m" type="CSGBox3D" parent="ShootingRange/Targets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, -14)
+use_collision = true
+size = Vector3(2, 2, 0.1)
+material = SubResource("Target")
+
+[node name="Bullseye" type="CSGBox3D" parent="ShootingRange/Targets/PatternBoard6m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(0.2, 0.2, 0.02)
+material = SubResource("Red")
+
+[node name="Label" type="Label3D" parent="ShootingRange/Targets/PatternBoard6m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+pixel_size = 0.012
+billboard = 1
+text = "Padrão — 6 m"
+font_size = 48
+outline_size = 12
+
+[node name="Target10m" type="CSGBox3D" parent="ShootingRange/Targets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -18)
+use_collision = true
+size = Vector3(1, 1, 0.1)
+material = SubResource("Target")
+
+[node name="Bullseye" type="CSGBox3D" parent="ShootingRange/Targets/Target10m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(0.2, 0.2, 0.02)
+material = SubResource("Red")
+
+[node name="Label" type="Label3D" parent="ShootingRange/Targets/Target10m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.012
+billboard = 1
+text = "10 m"
+font_size = 48
+outline_size = 12
+
+[node name="Target20m" type="CSGBox3D" parent="ShootingRange/Targets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.5, -28)
+use_collision = true
+size = Vector3(1, 1, 0.1)
+material = SubResource("Target")
+
+[node name="Bullseye" type="CSGBox3D" parent="ShootingRange/Targets/Target20m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(0.2, 0.2, 0.02)
+material = SubResource("Red")
+
+[node name="Label" type="Label3D" parent="ShootingRange/Targets/Target20m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.012
+billboard = 1
+text = "20 m"
+font_size = 48
+outline_size = 12
+
+[node name="Target30m" type="CSGBox3D" parent="ShootingRange/Targets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, -38)
+use_collision = true
+size = Vector3(1, 1, 0.1)
+material = SubResource("Target")
+
+[node name="Bullseye" type="CSGBox3D" parent="ShootingRange/Targets/Target30m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+size = Vector3(0.2, 0.2, 0.02)
+material = SubResource("Red")
+
+[node name="Label" type="Label3D" parent="ShootingRange/Targets/Target30m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.012
+billboard = 1
+text = "30 m"
+font_size = 48
+outline_size = 12
+
+[node name="AnxietyZone" type="Area3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.5, -5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("anxiety_zone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShootingRange/AnxietyZone"]
+shape = SubResource("ZoneShape")
+
+[node name="ZoneMarker" type="CSGBox3D" parent="ShootingRange/AnxietyZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+size = Vector3(4, 3, 4)
+material = SubResource("Zone")
+
+[node name="Label" type="Label3D" parent="ShootingRange/AnxietyZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+pixel_size = 0.01
+billboard = 1
+text = "Zona de ansiedade"
+font_size = 48
+outline_size = 12
+
+[node name="FootstepsRoom" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, 2)
+
+[node name="Geometry" type="Node3D" parent="FootstepsRoom"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="FootstepsRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="FootstepsRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -0.075)
+size = Vector3(20, 4, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="FootstepsRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15.925)
+use_collision = true
+size = Vector3(20, 4, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.925, 2, -8)
+use_collision = true
+size = Vector3(0.15, 4, 16)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.925, 2, -8)
+use_collision = true
+size = Vector3(0.15, 4, 16)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -8)
+use_collision = true
+size = Vector3(20, 0.2, 16)
+material = SubResource("Wall")
+
+[node name="Door" parent="FootstepsRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Passos"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.6, -4)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light2" type="OmniLight3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.6, -4)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light3" type="OmniLight3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.6, -12)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="Light4" type="OmniLight3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.6, -12)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 9
+
+[node name="StartFloor" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -3)
+use_collision = true
+size = Vector3(20, 0.2, 6)
+material = ExtResource("concrete")
+
+[node name="WoodBoards" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.1, -8.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("wood_boards")
+
+[node name="WoodBoardsLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.9, -10.7)
+pixel_size = 0.018
+billboard = 1
+text = "Madeira"
+font_size = 48
+outline_size = 12
+
+[node name="WoodWorn" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.1, -8.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("wood_worn")
+
+[node name="WoodWornLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.9, -10.7)
+pixel_size = 0.018
+billboard = 1
+text = "Madeira gasta"
+font_size = 48
+outline_size = 12
+
+[node name="Concrete" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.1, -8.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("concrete")
+
+[node name="ConcreteLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.9, -10.7)
+pixel_size = 0.018
+billboard = 1
+text = "Concreto"
+font_size = 48
+outline_size = 12
+
+[node name="MetalGrate" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.1, -8.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("metal_grate")
+
+[node name="MetalGrateLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.9, -10.7)
+pixel_size = 0.018
+billboard = 1
+text = "Metal"
+font_size = 48
+outline_size = 12
+
+[node name="Stone" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.1, -13.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("stone")
+
+[node name="StoneLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 3.1, -15.6)
+pixel_size = 0.018
+billboard = 1
+text = "Pedra"
+font_size = 48
+outline_size = 12
+
+[node name="Gravel" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.1, -13.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("gravel")
+
+[node name="GravelLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.1, -15.6)
+pixel_size = 0.018
+billboard = 1
+text = "Cascalho"
+font_size = 48
+outline_size = 12
+
+[node name="Dirt" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.1, -13.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("dirt")
+
+[node name="DirtLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.1, -15.6)
+pixel_size = 0.018
+billboard = 1
+text = "Terra"
+font_size = 48
+outline_size = 12
+
+[node name="Grass" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.1, -13.5)
+use_collision = true
+size = Vector3(5, 0.2, 5)
+material = ExtResource("grass")
+
+[node name="GrassLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.1, -15.6)
+pixel_size = 0.018
+billboard = 1
+text = "Grama"
+font_size = 48
+outline_size = 12
+
+[node name="Stairs" type="Node3D" parent="FootstepsRoom/Geometry"]
+
+[node name="Step1" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.125, -4.75)
+size = Vector3(2.5, 0.25, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step2" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.25, -4.25)
+size = Vector3(2.5, 0.5, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step3" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.375, -3.75)
+size = Vector3(2.5, 0.75, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step4" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.5, -3.25)
+size = Vector3(2.5, 1, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step5" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.625, -2.75)
+size = Vector3(2.5, 1.25, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Step6" type="CSGBox3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.75, -2.25)
+size = Vector3(2.5, 1.5, 0.5)
+material = ExtResource("wood_boards")
+
+[node name="Ramp" type="StaticBody3D" parent="FootstepsRoom/Geometry/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 0.894427, 0.447214, 0, -0.447214, 0.894427, 7.5, 0.6606, -3.4553)
+metadata/surface = ExtResource("stairs")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FootstepsRoom/Geometry/Stairs/Ramp"]
+shape = SubResource("RampShape")
+
+[node name="Platform" type="CSGBox3D" parent="FootstepsRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.75, -1)
+use_collision = true
+size = Vector3(2.5, 1.5, 2)
+material = ExtResource("metal_grate")
+
+[node name="StairsLabel" type="Label3D" parent="FootstepsRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.6, -4.5)
+pixel_size = 0.018
+billboard = 1
+text = "Escada"
+font_size = 48
+outline_size = 12
+
+[node name="FlashlightRoom" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 0, 2)
+
+[node name="Geometry" type="Node3D" parent="FlashlightRoom"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="FlashlightRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="FlashlightRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.075)
+size = Vector3(16, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="FlashlightRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15.925)
+use_collision = true
+size = Vector3(16, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.925, 1.5, -8)
+use_collision = true
+size = Vector3(0.15, 3, 16)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.925, 1.5, -8)
+use_collision = true
+size = Vector3(0.15, 3, 16)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -8)
+use_collision = true
+size = Vector3(16, 0.2, 16)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="FlashlightRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -8)
+use_collision = true
+size = Vector3(16, 0.2, 16)
+material = SubResource("Wall")
+
+[node name="Door" parent="FlashlightRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="FlashlightRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Lanterna"
+font_size = 48
+outline_size = 12
+
+[node name="PartitionLeft" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.5, -8)
+use_collision = true
+size = Vector3(7, 3, 0.2)
+material = SubResource("Wall")
+
+[node name="PartitionRight" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.5, -8)
+use_collision = true
+size = Vector3(7, 3, 0.2)
+material = SubResource("Wall")
+
+[node name="DoorLintel" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -8)
+use_collision = true
+size = Vector3(2, 0.8, 0.2)
+material = SubResource("Wall")
+
+[node name="RedPanel" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 1.5, -4)
+use_collision = true
+size = Vector3(0.1, 3, 4)
+material = SubResource("Red")
+
+[node name="TealPanel" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.5, -15.8)
+use_collision = true
+size = Vector3(5, 3, 0.1)
+material = SubResource("Teal")
+
+[node name="Table" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.4, -4)
+use_collision = true
+size = Vector3(2, 0.8, 1)
+material = SubResource("Crate")
+
+[node name="Wardrobe" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1, -6.5)
+use_collision = true
+size = Vector3(1, 2, 2)
+material = SubResource("Crate")
+
+[node name="Pillar" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, -12)
+use_collision = true
+size = Vector3(0.6, 3, 0.6)
+material = SubResource("Wall")
+
+[node name="WhiteBox" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -14)
+use_collision = true
+size = Vector3(1, 1, 1)
+material = SubResource("White")
+
+[node name="Crates" type="CSGBox3D" parent="FlashlightRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.6, -11)
+use_collision = true
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("Crate")
+
+[node name="BloodRoom" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, 0, 2)
+
+[node name="Geometry" type="Node3D" parent="BloodRoom"]
+
+[node name="FrontWall" type="CSGCombiner3D" parent="BloodRoom/Geometry"]
+use_collision = true
+
+[node name="Wall" type="CSGBox3D" parent="BloodRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.075)
+size = Vector3(8, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="Opening" type="CSGBox3D" parent="BloodRoom/Geometry/FrontWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.075)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BackWall" type="CSGBox3D" parent="BloodRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5.925)
+use_collision = true
+size = Vector3(8, 3, 0.15)
+material = SubResource("Wall")
+
+[node name="LeftWall" type="CSGBox3D" parent="BloodRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.925, 1.5, -3)
+use_collision = true
+size = Vector3(0.15, 3, 6)
+material = SubResource("Wall")
+
+[node name="RightWall" type="CSGBox3D" parent="BloodRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 1.5, -3)
+use_collision = true
+size = Vector3(0.15, 3, 6)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="BloodRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -3)
+use_collision = true
+size = Vector3(8, 0.2, 6)
+material = SubResource("Wall")
+
+[node name="Ceiling" type="CSGBox3D" parent="BloodRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -3)
+use_collision = true
+size = Vector3(8, 0.2, 6)
+material = SubResource("Wall")
+
+[node name="Door" parent="BloodRoom" instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.075)
+
+[node name="Title" type="Label3D" parent="BloodRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 1)
+pixel_size = 0.009
+billboard = 1
+text = "Sangue"
+font_size = 48
+outline_size = 12
+
+[node name="Light1" type="OmniLight3D" parent="BloodRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -3)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 8
+
+[node name="SplatterWall" type="CSGBox3D" parent="BloodRoom/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.5, -4)
+use_collision = true
+size = Vector3(0.2, 3, 3.7)
+material = SubResource("Wall")
+
+[node name="Spawner" type="Node3D" parent="BloodRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -4)
+script = ExtResource("spawner")
+spurt_scene = ExtResource("blood_spurt")
+
+[node name="Button" type="StaticBody3D" parent="BloodRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.5, -2)
+
+[node name="Mesh" type="MeshInstance3D" parent="BloodRoom/Button"]
+mesh = SubResource("ButtonMesh")
+surface_material_override/0 = SubResource("Red")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BloodRoom/Button"]
+shape = SubResource("ButtonShape")
+
+[node name="Interactable" type="Node" parent="BloodRoom/Button"]
+script = ExtResource("interactable")
+prompt_text = "Jorrar sangue"
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.1, 0)
+
+[node name="HUD" parent="." node_paths=PackedStringArray("interaction_ray", "weapon_inventory", "hunger_component", "anxiety_component") instance=ExtResource("hud")]
+interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
+weapon_inventory = NodePath("../Player/WeaponInventory")
+hunger_component = NodePath("../Player/HungerComponent")
+anxiety_component = NodePath("../Player/AnxietyComponent")
+
+[connection signal="interacted" from="MovementRoom/ColorSwitchA/Interactable" to="MovementRoom/ColorSwitchA" method="_on_interactable_interacted"]
+[connection signal="interacted" from="MovementRoom/ColorSwitchB/Interactable" to="MovementRoom/ColorSwitchB" method="_on_interactable_interacted"]
+[connection signal="interacted" from="BloodRoom/Button/Interactable" to="BloodRoom/Spawner" method="_on_interactable_interacted"]

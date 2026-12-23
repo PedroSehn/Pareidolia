@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interaction/openable_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Texture2D" path="res://assets/textures/wood/wood_pt_2.png" id="3_wood"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="4_surface"]
+
+[sub_resource type="StandardMaterial3D" id="PanelWood"]
+albedo_color = Color(0.75, 0.6, 0.5, 1)
+albedo_texture = ExtResource("3_wood")
+metallic_specular = 0.1
+uv1_triplanar = true
+texture_filter = 2
+metadata/surface = ExtResource("4_surface")
+
+[sub_resource type="StandardMaterial3D" id="TrimWood"]
+albedo_color = Color(0.45, 0.35, 0.3, 1)
+albedo_texture = ExtResource("3_wood")
+metallic_specular = 0.1
+uv1_triplanar = true
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="HandleMetal"]
+albedo_color = Color(0.62, 0.52, 0.3, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="BoxShape3D" id="PanelShape"]
+size = Vector3(0.89, 2.09, 0.04)
+
+[sub_resource type="BoxMesh" id="PanelMesh"]
+material = SubResource("PanelWood")
+size = Vector3(0.89, 2.09, 0.04)
+
+[sub_resource type="BoxMesh" id="HandleMesh"]
+material = SubResource("HandleMetal")
+size = Vector3(0.12, 0.025, 0.14)
+
+[sub_resource type="BoxMesh" id="TrimSideMesh"]
+material = SubResource("TrimWood")
+size = Vector3(0.07, 2.17, 0.19)
+
+[sub_resource type="BoxMesh" id="TrimTopMesh"]
+material = SubResource("TrimWood")
+size = Vector3(0.9, 0.07, 0.19)
+
+[node name="Door" type="Node3D"]
+
+[node name="Panel" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0, 0)
+sync_to_physics = false
+script = ExtResource("1_panel")
+open_angle_degrees = 90.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 1.05, 0)
+shape = SubResource("PanelShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 1.05, 0)
+mesh = SubResource("PanelMesh")
+
+[node name="Handle" type="MeshInstance3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 1, 0)
+mesh = SubResource("HandleMesh")
+
+[node name="Interactable" type="Node" parent="Panel"]
+script = ExtResource("2_interactable")
+prompt_text = "Porta"
+
+[node name="Trim" type="Node3D" parent="."]
+
+[node name="Left" type="MeshInstance3D" parent="Trim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4805, 1.085, 0)
+mesh = SubResource("TrimSideMesh")
+
+[node name="Right" type="MeshInstance3D" parent="Trim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4805, 1.085, 0)
+mesh = SubResource("TrimSideMesh")
+
+[node name="Top" type="MeshInstance3D" parent="Trim"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.131, 0)
+mesh = SubResource("TrimTopMesh")

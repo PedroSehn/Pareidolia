@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="HealingItemData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="HealingItemData" format=3 uid="uid://bpr3wugi4a5e2"]
 
-[ext_resource type="Script" path="res://resources/items/healing_item_data.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://assets/models/props/healing_items/first_aid_kit/first_aid_kit.fbx" id="2_icon"]
+[ext_resource type="Script" uid="uid://b4objbguu6ysv" path="res://resources/items/healing_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" uid="uid://ljac3cvrb7x2" path="res://assets/models/props/healing_items/first_aid_kit/first_aid_kit.fbx" id="2_icon"]
 
 [resource]
 script = ExtResource("1_data")
+heal_amount = 100.0
 display_name = "Kit médico"
 description = "Primeiros socorros. Trata qualquer ferimento."
-heal_amount = 100.0
 icon_model = ExtResource("2_icon")
 icon_angle_degrees = -60.0
+grid_size = Vector2i(2, 2)
+pickup_scene_path = "res://scenes/interactables/pickups/first_aid_kit.tscn"

@@ -1,14 +1,9 @@
 class_name WeaponData
-extends Resource
+extends ItemData
 ## Dados configuráveis de uma arma de fogo. O comportamento fica na cena da arma.
 
-@export var display_name: String = "Pistola"
-## Calibre usado. Liga a arma às caixas de munição (AmmoPickup.ammo_type).
-## Valores em uso: &"9mm", &"38_special", &"12g".
-@export var ammo_type: StringName = &"9mm"
-## Modelo usado como ícone no inventário e o giro, em graus, que o deixa de frente.
-@export var icon_model: PackedScene
-@export var icon_angle_degrees: float = 0.0
+## Munição usada pela arma.
+@export var ammo: AmmoItemData
 
 @export_group("Disparo")
 @export var damage: float = 25.0

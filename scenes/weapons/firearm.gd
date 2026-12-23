@@ -26,6 +26,8 @@ signal aim_changed(is_aiming: bool, aim_fov: float)
 signal ammo_changed(magazine_ammo: int, reserve_ammo: int)
 signal reload_started
 signal reload_finished
+## A recarga tirou esta quantidade da reserva.
+signal reserve_spent(amount: int)
 ## Emitido por projétil que acerta algo. Ainda sem receptor.
 signal target_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, damage: float)
 ## Um tiro num ponto crítico matou.
@@ -88,8 +90,6 @@ const CREATURE_BODY_LAYER: int = 4
 const DEFAULT_IMPACT: PackedScene = preload("res://scenes/effects/bullet_impact/bullet_impact.tscn")
 
 @export var data: WeaponData
-## Munição reserva desta arma. Temporário: passará para o inventário quando ele existir.
-@export var reserve_ammo: int = 0
 
 @export_group("Posições")
 ## Posição do modelo com a arma baixa, relativa aos olhos.
@@ -150,6 +150,8 @@ const DEFAULT_IMPACT: PackedScene = preload("res://scenes/effects/bullet_impact/
 @onready var mechanism_audio: AudioStreamPlayer = $MechanismAudio
 
 var magazine_ammo: int = 0
+## Munição desta arma no inventário, informada pelo WeaponInventory.
+var reserve_ammo: int = 0
 var is_reloading: bool = false
 var is_aiming: bool = false
 ## 0.0 = mira estável, 1.0 = tremor máximo.
@@ -255,9 +257,26 @@ func is_ready_to_use() -> bool:
 	return _equip_blend >= 1.0
 
 
-func add_reserve_ammo(amount: int) -> void:
-	reserve_ammo += amount
-	ammo_changed.emit(magazine_ammo, reserve_ammo)
+func set_reserve_ammo(amount: int) -> void:
+	if amount == reserve_ammo:
+		return
+	reserve_ammo = amount
+	# Durante a recarga, o HUD só volta a mostrar os números no fim dela.
+	if not is_reloading:
+		ammo_changed.emit(magazine_ammo, reserve_ammo)
+
+
+## Põe balas no pente sem animação (inventário). Quem chama toca o som e gasta a munição.
+func load_instantly(amount: int) -> void:
+	magazine_ammo += amount
+	if not _action_locked:
+		return
+	_action_locked = false
+	_action_time = -1.0
+	if action_part:
+		action_part.position = _action_rest_position
+	if arms:
+		arms.is_action_locked = false
 
 
 func try_fire() -> void:
@@ -317,6 +336,7 @@ func reload() -> void:
 	var loaded: int = mini(data.magazine_size - magazine_ammo, reserve_ammo)
 	magazine_ammo += loaded
 	reserve_ammo -= loaded
+	reserve_spent.emit(loaded)
 
 	await tree.create_timer(duration * (moments.z - moments.y), false).timeout
 	if _action_locked or not action_locks_when_empty:
@@ -535,4 +555,4 @@ func _spawn_impact(collider: Object, hit_position: Vector3, hit_normal: Vector3)
 	var impact_scene: PackedScene = DEFAULT_IMPACT
 	if surface and surface.bullet_impact:
 		impact_scene = surface.bullet_impact
-	BulletImpact.spawn(impact_scene, get_tree(), hit_position, hit_normal)
+	BulletImpact.spawn(impact_scene, get_tree(), collider, hit_position, hit_normal)

@@ -1,6 +1,6 @@
 class_name HUD
 extends CanvasLayer
-## Mira, indicação de interação, munição e área de disparo. Apenas exibe estados; não controla nenhum sistema.
+## Mira, indicação de interação, munição, área de disparo e fome. Apenas exibe estados; não controla nenhum sistema.
 ## Cada referência exportada é opcional: sem ela, o elemento correspondente fica oculto.
 
 const INTERACT_KEY_HINT: String = "[E]"
@@ -9,6 +9,7 @@ const RELOADING_TEXT: String = "RECARREGANDO..."
 @export var interaction_ray: InteractionRay
 ## Fonte da arma equipada. Sem ela, munição e área de disparo ficam ocultas.
 @export var weapon_inventory: WeaponInventory
+@export var hunger_component: HungerComponent
 ## Indicador provisório para testes; a ansiedade deverá ser percebida por efeitos, não por uma barra.
 @export var anxiety_component: AnxietyComponent
 
@@ -17,6 +18,8 @@ const RELOADING_TEXT: String = "RECARREGANDO..."
 @onready var spread_reticle: SpreadReticle = $SpreadReticle
 @onready var interaction_prompt: Label = $InteractionPrompt
 @onready var ammo_label: Label = $AmmoLabel
+@onready var hunger_meter: Control = $HungerMeter
+@onready var hunger_fill: ColorRect = $HungerMeter/Background/Fill
 @onready var anxiety_meter: Control = $AnxietyMeter
 @onready var anxiety_fill: ColorRect = $AnxietyMeter/Background/Fill
 
@@ -36,6 +39,7 @@ func _ready() -> void:
 	else:
 		_on_weapon_changed(null)
 
+	hunger_meter.visible = hunger_component != null
 	anxiety_meter.visible = anxiety_component != null
 	if anxiety_component:
 		anxiety_component.anxiety_changed.connect(_on_anxiety_changed)
@@ -48,6 +52,9 @@ func _process(_delta: float) -> void:
 		var camera: Camera3D = get_viewport().get_camera_3d()
 		if camera:
 			spread_reticle.set_spread(weapon.current_spread_degrees, camera.fov)
+	if hunger_component:
+		hunger_fill.anchor_right = hunger_component.level / HungerComponent.MAX_LEVEL
+		hunger_fill.color = InventoryScreen.HUNGER_COLORS[hunger_component.stage]
 
 
 func _on_interaction_target_changed(target: Interactable) -> void:

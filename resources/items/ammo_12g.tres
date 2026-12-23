@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AmmoItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/items/ammo_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/props/ammo_boxes/shotgun_12g/ammo_box_12g_red.fbx" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+max_stack = 20
+display_name = "Cartuchos 12g"
+description = "Cartuchos de espingarda."
+icon_model = ExtResource("2_icon")
+icon_angle_degrees = 30.0
+grid_size = Vector2i(1, 2)
+pickup_scene_path = "res://scenes/interactables/pickups/ammo_box_12g.tscn"

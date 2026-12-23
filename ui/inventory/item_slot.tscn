@@ -34,7 +34,7 @@ ambient_light_color = Color(0.6, 0.66, 0.7, 1)
 ambient_light_energy = 0.6
 
 [node name="ItemSlot" type="PanelContainer"]
-custom_minimum_size = Vector2(176, 176)
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_normal")
 script = ExtResource("1_slot")
 normal_style = SubResource("StyleBox_normal")
@@ -43,6 +43,7 @@ selected_style = SubResource("StyleBox_selected")
 [node name="Icon" type="SubViewportContainer" parent="."]
 texture_filter = 1
 layout_mode = 2
+mouse_filter = 2
 stretch = true
 stretch_shrink = 2
 
@@ -55,6 +56,7 @@ size = Vector2i(84, 84)
 render_target_update_mode = 1
 
 [node name="Camera3D" type="Camera3D" parent="Icon/Viewport"]
+unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.9563, 0.2924, 0, -0.2924, 0.9563, 0, 0.6432, 2.1039)
 environment = SubResource("Environment_icon")
 current = true

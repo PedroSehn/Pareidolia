@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/inventory/inventory_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://ui/inventory/heart_monitor.gd" id="2_monitor"]
@@ -8,9 +8,51 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_move.wav" id="6_move"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_use.wav" id="7_use"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_denied.wav" id="8_denied"]
+[ext_resource type="Script" path="res://ui/inventory/inventory_grid.gd" id="9_grid"]
+[ext_resource type="Script" path="res://ui/inventory/dashed_area.gd" id="10_area"]
+[ext_resource type="Script" path="res://ui/inventory/item_menu.gd" id="11_menu"]
 
 [sub_resource type="Theme" id="Theme_inventory"]
 Label/colors/font_color = Color(0.78, 0.78, 0.72, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_menu"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.03, 0.035, 0.04, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.78, 0.45, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_option"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.035, 0.04, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.03, 0.035, 0.04, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_option_focus"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.2, 0.19, 0.12, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.85, 0.78, 0.45, 1)
+anti_aliasing = false
 
 [node name="InventoryScreen" type="CanvasLayer"]
 process_mode = 3
@@ -69,17 +111,76 @@ custom_minimum_size = Vector2(168, 90)
 layout_mode = 2
 script = ExtResource("2_monitor")
 
-[node name="ItemGrid" type="GridContainer" parent="Margin/Rows"]
+[node name="Hunger" type="Label" parent="Margin/Rows/Status"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 8
+
+[node name="Body" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 6
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 4
+theme_override_constants/separation = 16
+
+[node name="Side" type="Control" parent="Margin/Rows/Body"]
+custom_minimum_size = Vector2(216, 0)
+layout_mode = 2
+
+[node name="SideAreas" type="VBoxContainer" parent="Margin/Rows/Body/Side"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 16
+
+[node name="StagingArea" type="Control" parent="Margin/Rows/Body/Side/SideAreas"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.2
+script = ExtResource("10_area")
+
+[node name="Label" type="Label" parent="Margin/Rows/Body/Side/SideAreas/StagingArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.45, 0.46, 0.42, 1)
+text = "Apoio"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DropArea" type="Control" parent="Margin/Rows/Body/Side/SideAreas"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.0
+script = ExtResource("10_area")
+
+[node name="Label" type="Label" parent="Margin/Rows/Body/Side/SideAreas/DropArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.45, 0.46, 0.42, 1)
+text = "Soltar"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryGrid" type="Control" parent="Margin/Rows/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("9_grid")
+
+[node name="Slots" type="Control" parent="Margin/Rows/Body/InventoryGrid"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
 
 [node name="Info" type="VBoxContainer" parent="Margin/Rows"]
-custom_minimum_size = Vector2(728, 100)
+custom_minimum_size = Vector2(952, 100)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 4
@@ -98,4 +199,45 @@ theme_override_colors/font_color = Color(0.55, 0.55, 0.5, 1)
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.78, 0.45, 1)
-text = "[E] Usar"
+text = "[Clique / E] Opções"
+
+[node name="ItemMenu" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+theme = SubResource("Theme_inventory")
+theme_override_styles/panel = SubResource("StyleBox_menu")
+script = ExtResource("11_menu")
+
+[node name="Options" type="VBoxContainer" parent="ItemMenu"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Use" type="Button" parent="ItemMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_option")
+theme_override_styles/hover = SubResource("StyleBox_option_focus")
+theme_override_styles/pressed = SubResource("StyleBox_option_focus")
+theme_override_styles/focus = SubResource("StyleBox_option_focus")
+text = "Usar"
+alignment = 0
+
+[node name="Move" type="Button" parent="ItemMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_option")
+theme_override_styles/hover = SubResource("StyleBox_option_focus")
+theme_override_styles/pressed = SubResource("StyleBox_option_focus")
+theme_override_styles/focus = SubResource("StyleBox_option_focus")
+text = "Mover"
+alignment = 0
+
+[node name="Drop" type="Button" parent="ItemMenu/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBox_option")
+theme_override_styles/hover = SubResource("StyleBox_option_focus")
+theme_override_styles/pressed = SubResource("StyleBox_option_focus")
+theme_override_styles/focus = SubResource("StyleBox_option_focus")
+text = "Soltar"
+alignment = 0

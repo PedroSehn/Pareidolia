@@ -539,3 +539,112 @@
 ## 2026-12-22 — Blockout do prédio adiado
 
 - **Decidido pelo usuário**: o blockout espera as fotos e a planta do lugar real. Até lá, o trabalho segue nas mecânicas que não dependem do prédio, em cenas de teste.
+
+## 2026-12-23 — Blockout do apartamento do protagonista
+
+- Pedido do usuário: gerar em 3D a planta provisória (`planta apartamento-jogo.png`).
+- Novas cenas: `player_apartment.tscn` e `player_apartment_test.tscn`.
+- **Interpretação, fácil de mudar**: 1 pixel = 1 cm; os retângulos vermelhos são portas, e a do lado norte do corredor é a entrada; o bloco preto da sala é uma meia parede de 1.2 m com um tampo de 4 cm, que serve de bancada (definido pelo usuário).
+- **Diferenças do desenho**: portas padronizadas em 0.9 m (banheiro 0.8 m), centradas onde foram desenhadas. Sacadas com 1 m de profundidade, porque a do banheiro não comportaria o jogador.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: chão em todos os cômodos, passagem por todos os vãos, bloqueio na entrada, na parede e no parapeito testados.
+- **Pendente**: portas que abrem, vista da rua com a água negra, móveis da cozinha (fica no canto da sacada da sala, atrás da bancada; definido pelo usuário), janelas e demais móveis.
+
+## 2026-12-23 — Direção do áudio 3D mais forte
+
+- Pedido do usuário: a respiração do Wrapper parecia mudar só de volume, sem direção.
+- `audio/general/3d_panning_strength` de 0.5 (padrão do Godot) para 0.8, em `project.godot`. Vale para todos os sons 3D: Wrapper, impactos de bala e sangue.
+- **Limitação**: frente e trás continuam soando iguais, porque o Godot não tem HRTF nativo.
+- **Pendente**: confirmar de ouvido, com fones, na sala do Wrapper em `test_map.tscn`.
+
+## 2026-12-23 — Portas
+
+- Pedido do usuário: portas simples, que abrem com E, e um mapa para testar.
+- Novas cenas: `door.tscn` e `door_test.tscn`.
+- **Decisões, fáceis de mudar**: a porta abre para longe do jogador; E também fecha; ela espera quem estiver no caminho.
+- **Verificado em teste** por script, numa cópia do projeto: abrir pelos dois lados, atravessar, fechar, reverter no meio e esperar o jogador no vão.
+- **Limitações**: marcas de tiro ficam paradas no ar quando a porta se move; as criaturas não abrem portas, e a navegação não reage a elas.
+- **Pendente**: teste do usuário, som, colocar no apartamento (os vãos do banheiro, 0.8 m, e da sala, 0.96 m, precisam ir para 0.9 m), portas trancadas e persistência.
+
+## 2026-12-23 — Mapa único de testes
+
+- Pedido do usuário: juntar as cenas de teste num mapa só, com cada criatura em um ambiente separado, menos o que está em desenvolvimento.
+- `test_map.tscn` substitui nove cenas, removidas: `foundation_test`, `weapon_anxiety_test`, `weapons_range_test`, `footsteps_test`, `flashlight_test`, `blood_spurt_test`, `vael_test`, `vael_kor_test` e `wrapper_test`. É a nova cena principal. Continuam separadas `door_test` e `player_apartment_test`.
+- Removido também o `_preview_vael_kor.tscn`, solto na raiz e sem uso.
+- **Mudanças**: salas de movimento, tiro e Vael menores; os alvos da `weapon_anxiety_test` saíram, por repetirem os do estande; o jorro de sangue sai ao apertar um botão, e não mais sozinho; lâmpadas no lugar da luz do sol.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: entrada em todos os ambientes, rampa, escada, botão, zona de ansiedade e as três criaturas, que não percebem o jogador no corredor e reagem dentro da sala.
+- **Limitação**: tiros são ouvidos a 30 m através das paredes, então o Wrapper reage a tiros dados em salas próximas.
+
+## 2026-12-23 — Portas abrem só para dentro; marcas presas à porta
+
+- **Decidido pelo usuário**: cada porta tem uma única direção de abertura, sempre para dentro do apartamento. Substitui a abertura para longe do jogador.
+- **Corrigido**: marcas de tiro ficavam no ar quando a porta se movia. Agora são filhas da porta. O mesmo foi feito com as manchas de sangue.
+- O limite de 60 marcas usava a ordem na cena para achar as mais antigas; passou a usar uma lista por ordem de criação.
+
+## 2026-12-23 — Manchas de sangue recortadas em quinas
+
+- Pedido do usuário: ao cair em quinas, a mancha ficava reta, com uma parte no ar.
+- Manchas, filetes e poça agora terminam no limite da superfície e não atravessam paredes. A parte que sobra é cortada, não dobrada para a outra face.
+
+## 2026-12-23 — Geladeira, armário e gaveteiro
+
+- Pedido do usuário: compartimentos com os modelos 3D dos itens dentro, testados com munição e cura.
+- Novas cenas em `scenes/interactables/furniture/`, com geometria simples e provisória. Estão na sala grande da `door_test.tscn`.
+- **Decisão de arquitetura**: o `door.gd` virou o componente `OpenablePanel`, usado por portas, portas de armário e gavetas, para não repetir a lógica.
+- **Decisão, fácil de mudar**: portas de passagem esperam quem está no caminho; as de móveis passam por ele. Esperando, a da geladeira travava a cerca de 1 m, a distância normal de uso.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: 13 itens inacessíveis com o móvel fechado e pegos com ele aberto; gavetas levam os itens.
+- **Pendente**: sons, modelos definitivos, alimentos e persistência do que já foi pego.
+
+## 2026-12-23 — Portas passam por quem está no caminho
+
+- **Decidido pelo usuário**: tudo que abre passa pelo jogador, sem empurrar nem parar. É o padrão do projeto, e substitui a espera das portas.
+- A opção `waits_for_blockers` foi removida. Os itens de uma gaveta também deixam de colidir com quem ela atravessa.
+- **Verificado em teste** por script, numa cópia do projeto: jogador colado a portas e móveis não é deslocado; no vão, a porta fecha por cima dele e volta a barrar pelos dois lados depois que ele sai.
+
+## 2026-12-23 — Porta atravessável só por 0.5 s
+
+- **Decidido pelo usuário**: a porta ficava intangível por tempo demais. Agora só atravessa alguém nos primeiros 0.5 s; antes, durava até a pessoa se afastar.
+- Vale para abrir e fechar, e para portas e móveis.
+- **Limitação**: quem ainda estiver dentro aos 0.5 s é afastado de uma vez, em um quadro. Nos testes, até cerca de 20 cm em portas e 37 cm numa gaveta.
+
+## 2026-12-23 — Fome e alimentos
+
+- **Decidido pelo usuário**: fome de 0 a 100, cada alimento reduz um valor; 0 a 100 em cerca de 2 dias de jogo (60 minutos reais); efeitos por faixas; por enquanto, só a redução da vida máxima.
+- **Decisões, fáceis de mudar**: faixas em 40, 70 e 100, com vida máxima de 85, 70 e 50; a vida atual acompanha a máxima na mesma proporção; fome mostrada como texto no inventário; feijão 40, pão 25, maçã 15.
+- **Decisão de arquitetura**: `ItemData` virou a base de `HealingItemData` e `FoodItemData`, e `HealingPickup` virou `ItemPickup`, para os alimentos usarem a mesma coleta e o mesmo inventário.
+- Alimentos nos móveis da `door_test.tscn`, com um botão de teste que soma 20 de fome e mostra os números.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: ritmo, faixas, vida máxima, comer pelo inventário, recusa sem fome, pausa e coleta nos móveis.
+- **Pendente**: outros efeitos da fome, modelos definitivos, som de comer e persistência. O ritmo deve ser revisto com o sistema de tempo.
+
+## 2026-12-23 — Fome no HUD
+
+- Pedido do usuário: faltava indicação de fome durante o jogo. O HUD ganhou uma barra sempre visível; antes, a fome só aparecia no inventário.
+- A barra de ansiedade, de testes, subiu para dar lugar a ela.
+
+## 2026-12-23 — Grade do inventário (em andamento)
+
+- **Decidido pelo usuário**: grade de 10 x 5; mouse e teclado; itens giram com R; só munição empilha; sem espaço, o item fica no mundo com um aviso; o jogador pode largar itens no chão.
+- Criados o `InventoryGrid`, que desenha a grade, e a `inventory_grid_test.tscn`, que mostra os itens atuais com tamanhos sugeridos.
+- **Pendente**: o usuário definir o tamanho de cada item. O inventário do jogo ainda é o anterior, sem limite de espaço.
+
+## 2026-12-23 — Inventário em grade com organização
+
+- **Decidido pelo usuário**: tamanhos dos itens aprovados; janela com Usar, Mover e Soltar; modo de organização com troca de itens, áreas de apoio e de soltar; giro com Q e E (no lugar do R).
+- **Decisões, fáceis de mudar**: colocar sobre dois ou mais itens é recusado; ao concluir, o que está fora volta à grade, e o inventário não fecha se algo não couber; pilhas de 50 (9mm), 30 (.38) e 20 (12g).
+- **Decisão de arquitetura**: o `ItemInventory` virou o único lugar dos itens carregados. `Firearm.reserve_ammo`, que era provisório, passou a espelhar a grade. `WeaponData` herda de `ItemData`. `ItemPickup` substituiu o `AmmoPickup`.
+- Novos: `InventoryEntry`, `ItemDropper`, `ItemMenu`, `DashedArea`, `AmmoItemData` e `pistol_pickup.tscn`. A `inventory_grid_test.tscn` foi removida, pois a grade está no jogo.
+- **Verificado em teste** por script e capturas, com eventos de mouse e teclado, numa cópia do projeto.
+- **Corrigido**: com a fome quase em 0, o alimento era gasto à toa; agora é recusado abaixo de 1.
+- **Pendente**: som próprio para soltar, dividir pilhas, armazenamento do apartamento e persistência.
+
+## 2026-12-23 — Giro de itens com R
+
+- **Decidido pelo usuário**: os itens têm só duas posições, normal e girada, alternadas com R. Substitui os quatro giros com Q e E.
+- Com E livre, essa tecla também pega e coloca itens no modo de organização, como o Enter.
+- **Corrigido**: com o mouse parado, o item andava pela grade a cada giro, por acúmulo de arredondamento.
+
+## 2026-12-23 — Usar munição pelo inventário
+
+- **Decidido pelo usuário**: munição pode ser usada no inventário se o pente não estiver cheio, sem animação, só com o som da arma.
+- **Decisão, fácil de mudar**: gasta só a pilha escolhida e carrega a arma equipada, se for do mesmo calibre; senão, outra que use essa munição.
+- **Mudado pelo usuário em seguida**: depois de Usar, o jogador clica na arma que quer carregar. Substitui a escolha automática.
+- **Ajustado após teste do usuário**: não ficava claro que a munição estava na mão. A caixa agora segue o cursor, e o texto diz o que fazer e quantas balas entram.

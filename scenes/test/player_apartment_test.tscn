@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/apartments/player_apartment/player_apartment.tscn" id="1_apartment"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3_hud"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.09, 0.1, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.47, 0.55, 1)
+ambient_light_energy = 0.35
+
+[node name="PlayerApartmentTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="PlayerApartment" parent="." instance=ExtResource("1_apartment")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0.1, -1.35)
+
+[node name="HUD" parent="." node_paths=PackedStringArray("interaction_ray", "weapon_inventory", "hunger_component") instance=ExtResource("3_hud")]
+interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
+weapon_inventory = NodePath("../Player/WeaponInventory")
+hunger_component = NodePath("../Player/HungerComponent")

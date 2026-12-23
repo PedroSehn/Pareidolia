@@ -9,13 +9,19 @@ signal health_changed(current: float, maximum: float)
 signal damaged(amount: float, direction: Vector3)
 signal died
 
+## Fração da vida máxima normal que resta com a fraqueza no máximo.
+const WEAKEST_MAX_HEALTH_RATIO: float = 0.5
+
 @export var max_health: float = 100.0
 
 var current_health: float
+## Vida máxima sem fraqueza. max_health é a que vale no momento.
+var normal_max_health: float
 var is_dead: bool = false
 
 
 func _ready() -> void:
+	normal_max_health = max_health
 	current_health = max_health
 
 
@@ -37,6 +43,17 @@ func heal(amount: float) -> bool:
 	current_health = minf(current_health + amount, max_health)
 	health_changed.emit(current_health, max_health)
 	return true
+
+
+## Reduz a vida máxima conforme a fraqueza (0 a 1). A vida atual acompanha na mesma proporção:
+## enfraquecer não fere, e recuperar-se devolve tudo.
+func set_weakness(weakness: float) -> void:
+	if is_dead:
+		return
+	var health_ratio: float = current_health / max_health
+	max_health = normal_max_health * lerpf(1.0, WEAKEST_MAX_HEALTH_RATIO, weakness)
+	current_health = max_health * health_ratio
+	health_changed.emit(current_health, max_health)
 
 
 ## Morte instantânea, independente da vida restante (ex.: tiro num ponto vital).

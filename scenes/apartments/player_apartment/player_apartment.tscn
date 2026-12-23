@@ -1,0 +1,351 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/floors/wood_boards.tres" id="wood"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_worn.tres" id="worn"]
+[ext_resource type="Material" path="res://assets/materials/floors/concrete.tres" id="concrete"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.62, 0.59, 0.52, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Ceiling"]
+albedo_color = Color(0.55, 0.54, 0.5, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Door"]
+albedo_color = Color(0.3, 0.17, 0.1, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="TableWood"]
+albedo_color = Color(0.45, 0.28, 0.17, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="SofaFabric"]
+albedo_color = Color(0.2, 0.24, 0.45, 1)
+metallic_specular = 0.1
+
+[node name="PlayerApartment" type="Node3D"]
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="NorthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 1.35, -3.16)
+size = Vector3(18.95, 2.7, 0.15)
+material = SubResource("Wall")
+
+[node name="SouthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 1.35, 0)
+size = Vector3(18.95, 2.7, 0.15)
+material = SubResource("Wall")
+
+[node name="StorageWestWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.41, 1.35, -1.58)
+size = Vector3(0.15, 2.7, 3.31)
+material = SubResource("Wall")
+
+[node name="StorageEastWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.35, -1.58)
+size = Vector3(0.15, 2.7, 3.31)
+material = SubResource("Wall")
+
+[node name="BedroomWestWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.44, 1.35, -1.58)
+size = Vector3(0.15, 2.7, 3.31)
+material = SubResource("Wall")
+
+[node name="BedroomEastWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.39, 1.35, -1.58)
+size = Vector3(0.15, 2.7, 3.31)
+material = SubResource("Wall")
+
+[node name="LivingWestWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.36, 1.35, 2.21)
+size = Vector3(0.15, 2.7, 4.57)
+material = SubResource("Wall")
+
+[node name="LivingEastWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.35, 2.21)
+size = Vector3(0.15, 2.7, 4.57)
+material = SubResource("Wall")
+
+[node name="LivingSouthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.35, 4.42)
+size = Vector3(7.11, 2.7, 0.15)
+material = SubResource("Wall")
+
+[node name="BathroomWestWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.29, 1.35, 1.645)
+size = Vector3(0.15, 2.7, 3.44)
+material = SubResource("Wall")
+
+[node name="BathroomEastWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.35, 1.645)
+size = Vector3(0.15, 2.7, 3.44)
+material = SubResource("Wall")
+
+[node name="BathroomSouthWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.895, 1.35, 3.29)
+size = Vector3(3.36, 2.7, 0.15)
+material = SubResource("Wall")
+
+[node name="LivingPartition" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.665, 0.6, 3.615)
+size = Vector3(0.31, 1.2, 1.61)
+material = SubResource("Wall")
+
+[node name="EntranceOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 0.95, -3.16)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="StorageOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.95, -1.755)
+operation = 2
+size = Vector3(0.4, 2.3, 0.9)
+material = SubResource("Wall")
+
+[node name="BedroomOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.44, 0.95, -1.35)
+operation = 2
+size = Vector3(0.4, 2.3, 0.9)
+material = SubResource("Wall")
+
+[node name="BathroomOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 0.95, 0)
+operation = 2
+size = Vector3(0.8, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="LivingOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.95, 0)
+operation = 2
+size = Vector3(0.96, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="LivingBalconyOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0.95, 4.42)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BathroomBalconyOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.02, 0.95, 3.29)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="Floors" type="Node3D" parent="."]
+
+[node name="StorageFloor" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.292, -0.1, -1.618)
+use_collision = true
+size = Vector3(4.385, 0.2, 3.235)
+material = ExtResource("worn")
+
+[node name="HallFloor" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, -0.1, -1.618)
+use_collision = true
+size = Vector3(10.54, 0.2, 3.235)
+material = ExtResource("wood")
+
+[node name="BedroomFloor" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.453, -0.1, -1.618)
+use_collision = true
+size = Vector3(4.025, 0.2, 3.235)
+material = ExtResource("wood")
+
+[node name="LivingFloor" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.1, 2.21)
+use_collision = true
+size = Vector3(7.11, 0.2, 4.42)
+material = ExtResource("wood")
+
+[node name="BathroomFloor" type="CSGBox3D" parent="Floors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.895, -0.1, 1.645)
+use_collision = true
+size = Vector3(3.36, 0.2, 3.29)
+material = ExtResource("concrete")
+
+[node name="Ceiling" type="Node3D" parent="."]
+
+[node name="MainCeiling" type="CSGBox3D" parent="Ceiling"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 2.8, -1.58)
+use_collision = true
+size = Vector3(18.95, 0.2, 3.31)
+material = SubResource("Ceiling")
+
+[node name="LivingCeiling" type="CSGBox3D" parent="Ceiling"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.8, 2.285)
+use_collision = true
+size = Vector3(7.11, 0.2, 4.42)
+material = SubResource("Ceiling")
+
+[node name="BathroomCeiling" type="CSGBox3D" parent="Ceiling"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.895, 2.8, 1.72)
+use_collision = true
+size = Vector3(3.36, 0.2, 3.29)
+material = SubResource("Ceiling")
+
+[node name="Balconies" type="Node3D" parent="."]
+
+[node name="LivingBalconyFloor" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.585, -0.1, 5.008)
+use_collision = true
+size = Vector3(1.65, 0.2, 1.175)
+material = ExtResource("concrete")
+
+[node name="LivingBalconyFrontParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.585, 0.55, 5.545)
+use_collision = true
+size = Vector3(1.65, 1.1, 0.1)
+material = SubResource("Wall")
+
+[node name="LivingBalconyWestParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.36, 0.55, 4.995)
+use_collision = true
+size = Vector3(0.1, 1.1, 1)
+material = SubResource("Wall")
+
+[node name="LivingBalconyEastParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.81, 0.55, 4.995)
+use_collision = true
+size = Vector3(0.1, 1.1, 1)
+material = SubResource("Wall")
+
+[node name="BathroomBalconyFloor" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93, -0.1, 3.877)
+use_collision = true
+size = Vector3(1.86, 0.2, 1.175)
+material = ExtResource("concrete")
+
+[node name="BathroomBalconyFrontParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.93, 0.55, 4.415)
+use_collision = true
+size = Vector3(1.86, 1.1, 0.1)
+material = SubResource("Wall")
+
+[node name="BathroomBalconyWestParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 0.55, 3.865)
+use_collision = true
+size = Vector3(0.1, 1.1, 1)
+material = SubResource("Wall")
+
+[node name="BathroomBalconyEastParapet" type="CSGBox3D" parent="Balconies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.81, 0.55, 3.865)
+use_collision = true
+size = Vector3(0.1, 1.1, 1)
+material = SubResource("Wall")
+
+[node name="EntranceDoor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 1.05, -3.16)
+use_collision = true
+size = Vector3(0.9, 2.1, 0.06)
+material = SubResource("Door")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Table" type="CSGCombiner3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.36, 0, 1.315)
+use_collision = true
+
+[node name="Top" type="CSGPolygon3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.7, 0)
+polygon = PackedVector2Array(0.940, 0.775, 0.897, 0.935, 0.780, 1.052, 0.620, 1.095, -0.620, 1.095, -0.780, 1.052, -0.897, 0.935, -0.940, 0.775, -0.940, -0.775, -0.897, -0.935, -0.780, -1.052, -0.620, -1.095, 0.620, -1.095, 0.780, -1.052, 0.897, -0.935, 0.940, -0.775)
+depth = 0.05
+material = SubResource("TableWood")
+
+[node name="Leg1" type="CSGBox3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.35, -0.85)
+size = Vector3(0.08, 0.72, 0.08)
+material = SubResource("TableWood")
+
+[node name="Leg2" type="CSGBox3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.35, -0.85)
+size = Vector3(0.08, 0.72, 0.08)
+material = SubResource("TableWood")
+
+[node name="Leg3" type="CSGBox3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.35, 0.85)
+size = Vector3(0.08, 0.72, 0.08)
+material = SubResource("TableWood")
+
+[node name="Leg4" type="CSGBox3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.35, 0.85)
+size = Vector3(0.08, 0.72, 0.08)
+material = SubResource("TableWood")
+
+[node name="KitchenCountertop" type="CSGBox3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.665, 1.22, 3.57)
+use_collision = true
+size = Vector3(0.51, 0.04, 1.62)
+material = SubResource("TableWood")
+
+[node name="Sofa" type="CSGCombiner3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.385, 0, 3.875)
+use_collision = true
+
+[node name="Seat" type="CSGBox3D" parent="Furniture/Sofa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+size = Vector3(3.23, 0.42, 0.81)
+material = SubResource("SofaFabric")
+
+[node name="Back" type="CSGBox3D" parent="Furniture/Sofa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0.305)
+size = Vector3(3.23, 0.86, 0.2)
+material = SubResource("SofaFabric")
+
+[node name="ArmWest" type="CSGBox3D" parent="Furniture/Sofa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.525, 0.3, 0)
+size = Vector3(0.18, 0.6, 0.81)
+material = SubResource("SofaFabric")
+
+[node name="ArmEast" type="CSGBox3D" parent="Furniture/Sofa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.525, 0.3, 0)
+size = Vector3(0.18, 0.6, 0.81)
+material = SubResource("SofaFabric")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="StorageLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25, 2.4, -1.58)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 5
+
+[node name="HallWestLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.4, -1.58)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="HallEastLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.4, -1.58)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="BedroomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.41, 2.4, -1.58)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 5
+
+[node name="LivingLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 2.4, 2.1)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="BathroomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 2.4, 1.65)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.0
+shadow_enabled = true
+omni_range = 4.5

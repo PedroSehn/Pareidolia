@@ -16,6 +16,7 @@ Documento complementar ao `CLAUDE.md`. Descreve apenas mecânicas já implementa
 | Guardar / sacar a lanterna | F | `flashlight` |
 | Trocar de arma | 1 / 2 / 3, roda do mouse | `weapon_slot_1..3`, `weapon_next`, `weapon_previous` |
 | Abrir / fechar o inventário | Tab (Esc também fecha) | `inventory` |
+| Girar item (organizando o inventário) | R | `rotate_item` |
 | Liberar o cursor | Esc | `ui_cancel` |
 | Capturar o cursor | Clique na janela | — |
 
@@ -33,6 +34,19 @@ O jogo começa com o cursor livre. Ele só é capturado após um clique na janel
 - Alcance de 2 m, mirando no centro da tela. O HUD mostra `[E] <texto do objeto>`.
 - Alguns objetos, ao serem utilizados, exibem uma legenda, sobre um fundo preto translúcido, com o que o protagonista pensa ou fala. O jogo não para.
 - A legenda some sozinha, após um tempo proporcional ao texto. Apertar E no mesmo objeto passa para a próxima frase ou fecha a última.
+
+### Portas
+
+- E abre e fecha. A porta abre sempre para dentro do cômodo, em 0.7 s, e pode ser revertida no meio do movimento.
+- Nos primeiros 0.5 s, ao abrir ou fechar, ela passa por quem estiver no caminho. Depois fica sólida: afasta quem ainda estiver dentro e espera o caminho livre para terminar.
+- Marcas de tiro e sangue acompanham a porta.
+- As criaturas não abrem portas. Por enquanto, as portas não fazem som e só existem nos mapas de teste.
+
+### Móveis
+
+- Geladeira (com congelador), armário de duas portas e gaveteiro de três gavetas. E abre e fecha cada parte.
+- Os itens aparecem dentro, em 3D, e são pegos um a um com E. Com o móvel fechado, não dá para pegá-los.
+- Itens em gavetas se movem com elas. As partes que abrem seguem a mesma regra das portas para quem está no caminho.
 
 ## Armas
 
@@ -125,16 +139,53 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - **Verde** acima de 2/3 da vida; **amarelo** entre 1/3 e 2/3; **vermelho** até 1/3. O pulso também fica mais rápido e fraco conforme piora.
 - **Golpe recebido**: a câmera é jogada no sentido do golpe (para trás, para a frente ou tombando para o lado), treme e se recompõe em cerca de 1 s. A força acompanha o dano.
 - Ao morrer, a cena reinicia (provisório).
-- A vida só é recuperada com itens de cura.
+- A vida só é recuperada com itens de cura. A fome reduz a vida máxima (ver Fome).
 
 ## Inventário
 
-- Pausa o jogo. A grade central mostra armas (com a munição no pente), munição reserva por calibre e itens de cura, cada um com seu modelo 3D. O retrato e o monitor de batimentos ficam no canto superior esquerdo.
-- W/A/S/D (ou setas) movem o seletor. O item selecionado gira no próprio eixo e tem nome e descrição abaixo da grade.
-- Itens de cura: E (ou Enter) usa. O monitor muda na hora.
-- Há sons para abrir, fechar, mover o seletor, usar um item e ter o uso recusado. No mundo, itens de cura têm um som ao serem pegos; munição e armas, outro.
-- Com a vida cheia, o item não é gasto ("Não estou ferido.").
-- Armas e munição aparecem só para consulta. Ainda não dá para combinar itens.
+- Pausa o jogo e mostra uma grade de 10 x 5. Cada item ocupa espaço conforme seu tamanho, com seu modelo 3D. O retrato, o monitor de batimentos e o texto de fome ficam no canto superior esquerdo.
+- Funciona com o mouse ou com o teclado (W/A/S/D ou setas). O cursor aparece enquanto está aberto.
+- Escolher um item (clique ou E) abre uma janela: **Usar** (cura, alimentos e munição), **Mover** e **Soltar**.
+- Usar munição põe a caixa na mão: ela sai do lugar e segue o cursor. As armas que a aceitam ficam acesas, e o resto escurece. Apontar para uma mostra quantas balas entram; clicar nela completa o pente na hora, sem animação, só com o som da arma. É recusado com o pente cheio, sem arma do calibre ou durante a recarga. Esc, o botão direito ou clicar no lugar de onde a caixa saiu cancela.
+- Com a vida cheia, a cura não é gasta ("Não estou ferido.").
+- Há sons para abrir, fechar, mover, usar um item e ter uma ação recusada.
+
+| Item | Tamanho (largura x altura) | Pilha |
+|---|---|---|
+| Pistola | 3 x 2 | — |
+| Kit médico | 2 x 2 | — |
+| Frasco de cura | 1 x 2 | — |
+| Pão | 2 x 1 | — |
+| Feijão enlatado, maçã | 1 x 1 | — |
+| Munição 9mm | 2 x 1 | 50 |
+| Munição .38 Special | 2 x 1 | 30 |
+| Cartuchos 12g | 1 x 2 | 20 |
+
+### Organização
+
+- **Mover** põe o item na mão. Ele acompanha o cursor, sempre encaixado na grade. Clique, E ou Enter coloca.
+- R gira o item 90 graus; de novo, volta à posição normal.
+- Colocar sobre outro item troca: o que estava lá vai para a mão. Sobre dois ou mais, o item fica vermelho e não pode ser colocado.
+- Munição colocada sobre uma pilha igual completa a pilha; o que sobrar continua na mão.
+- À esquerda aparecem duas áreas tracejadas: **Apoio**, para deixar itens enquanto organiza, e **Soltar**, para jogá-los no chão.
+- Enquanto o modo dura, clicar num item já o pega. Esc ou o botão direito conclui; Tab conclui e fecha.
+- Ao concluir, o que estiver na mão ou no apoio volta para a grade. Se algo não couber, o inventário não fecha ("Ainda há itens fora do lugar.").
+
+### Pegar e soltar
+
+- Um item sem espaço continua no mundo ("Não tenho espaço para isso."). De uma caixa de munição, é pego o que couber.
+- Itens soltos aparecem no chão, perto do jogador, e podem ser pegos de novo. A pilha é solta inteira. A arma mantém as balas do pente.
+- Não dá para soltar uma arma durante a recarga dela. Sem armas, o jogador fica desarmado.
+
+### Alimentos
+
+| Item | Fome reduzida |
+|---|---|
+| Feijão enlatado | 40 |
+| Pão | 25 |
+| Maçã | 15 |
+
+- Pegos com E e comidos pelo inventário. Com fome abaixo de 1, o alimento não é gasto ("Não estou com fome.").
 
 ### Itens de cura
 
@@ -143,7 +194,23 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 | Frasco de cura (verde) | 35 |
 | Kit médico (vermelho) | 100 (toda a vida) |
 
-- Encontrados no mapa e pegos com E. Vão para o inventário, sem limite de quantidade.
+- Encontrados no mapa e pegos com E, se houver espaço no inventário.
+
+## Fome
+
+- Vai de 0 (saciado) a 100. Sobe sozinha e chega a 100 em 60 minutos reais sem comer, cerca de 2 dias de jogo. Para com o jogo pausado.
+- O HUD mostra uma barra no canto inferior esquerdo, que enche conforme a fome aumenta: verde, amarela a partir de 40 e vermelha em 100. O inventário mostra um texto ao lado do monitor. O número não aparece.
+
+| Fome | Texto | Vida máxima |
+|---|---|---|
+| 0 a 39 | Sem fome | 100 |
+| 40 a 69 | Com fome | 85 |
+| 70 a 99 | Muita fome | 70 |
+| 100 | Fraco de fome | 50 |
+
+- A vida atual acompanha a máxima na mesma proporção: a fome não mata, e comer devolve o que ela tirou.
+- Ao morrer, a fome volta a 0 com a cena (provisório).
+- Ainda não implementados: efeitos na mira, no saque da arma e da lanterna, na aparência e nos golpes corpo a corpo.
 
 ## Ansiedade
 

@@ -60,7 +60,6 @@ Não assumir uma resposta para estes pontos. Perguntar antes de implementar algo
 - A que horas o protagonista acorda depois de desmaiar em casa e quanta fome isso acrescenta.
 - Se tiros afetam o fantasma da meia-noite, como ele percebe o jogador e o que faz ao alcançá-lo antes das 2h.
 - O que muda no prédio de um dia para o outro.
-- Em quanto tempo a fome chega ao efeito máximo.
 - Qual é a arma corpo a corpo e onde ela é encontrada. A referência atual é um cano, como o de Silent Hill 2.
 
 ---
@@ -140,7 +139,7 @@ class_name PlayerController
 var is_moving: bool = false
 
 func _physics_process(delta: float) -> void:
-    handle_movement(delta)
+	handle_movement(delta)
 ```
 
 Regras:
@@ -427,6 +426,7 @@ Diretrizes:
   - fica mais difícil manter a arma apontada;
   - sacar a arma e a lanterna fica mais lento;
   - os golpes corpo a corpo causam menos dano.
+- Sem comer, a fome vai de 0 a 100 em cerca de 2 dias de jogo (60 minutos reais no ritmo inicial). Os efeitos entram por faixas.
 - A fome não mata diretamente. Comer recupera a vida máxima e remove todas as penalidades.
 - O componente de fome fornece o estado. Vida, armas, lanterna e interface reagem a ele por sinais, como na ansiedade.
 - A fome deve incentivar a exploração de apartamentos e áreas do prédio.
@@ -514,7 +514,7 @@ O inventário pessoal e o armazenamento do apartamento do protagonista são resp
 
 Diretrizes:
 
-- O inventário pessoal tem capacidade limitada, em um sistema parecido com a maleta de Resident Evil 4: uma grade em que cada item ocupa um espaço conforme seu tamanho. Dimensões da grade, rotação e tamanho dos itens ainda não estão definidos.
+- O inventário pessoal tem capacidade limitada, em um sistema parecido com a maleta de Resident Evil 4: uma grade em que cada item ocupa um espaço conforme seu tamanho. A grade tem 10 x 5 espaços, os itens podem ser girados e só a munição empilha. O tamanho de cada item fica nos dados dele.
 - O apartamento oferece armazenamento persistente, para o que não cabe no inventário pessoal.
 - Itens coletados devem manter seu estado entre visitas e transições.
 - Utilizar `Resources` para definir dados de itens quando apropriado.
@@ -905,9 +905,9 @@ As mecânicas de combate foram desenvolvidas antes dos ambientes, em cenas de te
 - Implementar interação básica.
 - Criar uma cena de teste.
 
-### Fase 2 — Primeiro trecho do prédio (adiada)
+### Fase 2 — Primeiro trecho do prédio (em andamento)
 
-Aguardando fotos e planta do lugar real. Até lá, desenvolver em cenas de teste as mecânicas das fases seguintes que não dependem do prédio.
+O blockout do apartamento do protagonista existe, feito a partir de uma planta provisória. O restante aguarda fotos e planta do lugar real. Até lá, desenvolver em cenas de teste as mecânicas das fases seguintes que não dependem do prédio.
 
 - Criar blockout do apartamento do protagonista.
 - Criar um corredor com algumas portas.

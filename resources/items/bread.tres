@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FoodItemData" format=3 uid="uid://c3npqjvf565ut"]
+
+[ext_resource type="Script" uid="uid://dm4ioof7jyvq5" path="res://resources/items/food_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/props/food/bread.tscn" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Pão"
+description = "Um pouco duro. Ainda dá para comer."
+icon_model = ExtResource("2_icon")
+grid_size = Vector2i(2, 1)
+pickup_scene_path = "res://scenes/interactables/pickups/bread.tscn"

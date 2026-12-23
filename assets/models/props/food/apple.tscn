@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.55, 0.09, 0.07, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Stem"]
+albedo_color = Color(0.22, 0.14, 0.07, 1)
+metallic_specular = 0.1
+
+[sub_resource type="SphereMesh" id="FruitMesh"]
+material = SubResource("Skin")
+radius = 0.04
+height = 0.072
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="StemMesh"]
+material = SubResource("Stem")
+top_radius = 0.004
+bottom_radius = 0.003
+height = 0.025
+radial_segments = 4
+rings = 0
+
+[node name="Apple" type="Node3D"]
+
+[node name="Fruit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.036, 0)
+mesh = SubResource("FruitMesh")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("StemMesh")

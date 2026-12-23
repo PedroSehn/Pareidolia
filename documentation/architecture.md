@@ -69,24 +69,21 @@ res://
 │   ├── weapons/
 │   │   ├── firearm.gd             # Comportamento comum às armas de fogo (class_name Firearm)
 │   │   ├── pistol/pistol.tscn     # Braços animados com a pistola, mira de ferro, clarão e áudio
+│   ├── interactables/door/
+│   │   └── door.tscn              # Porta de giro para vão de 0.9 x 2.1 m, com batente
+│   ├── interactables/furniture/
+│   │   └── fridge.tscn, cabinet.tscn, drawer_unit.tscn # Móveis que abrem e guardam itens
 │   ├── interactables/pickups/
 │   │   ├── weapon_pickup.gd       # Arma no mundo (class_name WeaponPickup)
-│   │   ├── ammo_pickup.gd         # Caixa de munição no mundo (class_name AmmoPickup)
 │   │   ├── healing_pickup.gd      # Item de cura no mundo (class_name HealingPickup)
 │   │   ├── health_bottle.tscn, first_aid_kit.tscn
 │   │   └── ammo_box_9mm.tscn, ammo_box_38_special.tscn, ammo_box_12g.tscn
 │   └── test/
-│       ├── foundation_test.tscn   # Teste de movimento e interação (cena principal)
+│       ├── test_map.tscn          # Mapa único de testes (cena principal): corredor com oito ambientes
 │       ├── test_color_switch.gd   # Objeto exclusivo de teste
-│       ├── weapon_anxiety_test.tscn # Teste de tiro, mira e ansiedade; mesa com munição 9mm para pegar
-│       ├── weapons_range_test.tscn # Estande de tiro: mesa com munição 9mm e alvos de 5 a 30 m
-│       ├── footsteps_test.tscn    # Oito pisos e uma escada, para ouvir os passos por superfície
-│       ├── flashlight_test.tscn   # Cômodos escuros para testar a lanterna
-│       ├── vael_test.tscn         # Corredor com pilares para testar o Vael
-│       ├── vael_kor_test.tscn     # Sala com coberturas e navegação para testar o VaelKor
-│       ├── wrapper_test.tscn      # Mesma sala do VaelKor, com o Wrapper
+│       ├── door_test.tscn         # Corredor e quatro cômodos ligados por seis portas; móveis com itens na sala grande
+│       ├── player_apartment_test.tscn # Apartamento do protagonista, com jogador e HUD
 │       ├── navigation_bake_on_start.gd # Exclusivo de teste: gera a malha de navegação ao iniciar
-│       ├── blood_spurt_test.tscn  # Câmera fixa; jorros periódicos em direções variadas
 │       └── blood_spurt_test_spawner.gd # Exclusivo de teste
 ├── scripts/utilities/
 │   ├── collider_material.gd       # Material visível de um colisor; usado pela lanterna e pelos passos (class_name ColliderMaterial)
@@ -102,6 +99,7 @@ res://
 │   │   └── item_inventory.gd      # Itens de cura carregados e seu uso (class_name ItemInventory)
 │   ├── interaction/
 │   │   ├── interactable.gd        # Contrato de objeto interativo (class_name Interactable)
+│   │   ├── openable_panel.gd      # Porta, porta de armário ou gaveta (class_name OpenablePanel)
 │   │   ├── interaction_ray.gd     # Detecção e acionamento (class_name InteractionRay)
 │   │   └── player_thought.gd      # Falas do protagonista ao usar um objeto (class_name PlayerThought)
 │   ├── perception/
@@ -123,7 +121,10 @@ res://
 │   └── spread_reticle.gd          # Círculo da área de disparo (class_name SpreadReticle)
 ├── ui/inventory/
 │   ├── inventory_screen.tscn      # Grade de itens; retrato e monitor de batimentos no canto
-│   ├── inventory_screen.gd        # Abre, pausa o jogo, monta a grade e usa os itens de cura (class_name InventoryScreen)
+│   ├── inventory_screen.gd        # Abre, pausa o jogo, usa, organiza e solta itens (class_name InventoryScreen)
+│   ├── inventory_grid.gd          # Desenha a grade (class_name InventoryGrid)
+│   ├── dashed_area.gd             # Área tracejada de apoio ou de soltar (class_name DashedArea)
+│   ├── item_menu.gd               # Janela Usar / Mover / Soltar (class_name ItemMenu)
 │   ├── item_slot.tscn / .gd       # Espaço da grade: modelo 3D como ícone (class_name ItemSlot)
 │   └── heart_monitor.gd           # Desenha os batimentos conforme a vida (class_name HeartMonitor)
 └── documentation/
@@ -140,7 +141,9 @@ Player (CharacterBody3D) — PlayerController
 │       ├── WeaponHolder (Node3D, na origem da câmera) — armas instanciadas pelo WeaponInventory
 │       └── Flashlight (instância, na origem da câmera; o LightPivot fica um pouco abaixo e à esquerda dos olhos)
 ├── WeaponInventory (starting_weapons = pistola)
-├── ItemInventory (itens de cura)
+├── ItemInventory (grade com tudo o que é carregado)
+├── ItemDropper (solta itens no chão)
+├── HungerComponent (fraqueza → vida máxima)
 ├── AnxietyComponent
 ├── HealthComponent (dano → impacto na câmera; morte → reinicia a cena, provisório)
 ├── WatchedComponent
@@ -172,7 +175,7 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 └── MechanismAudio (seco, mecanismo, recarga)
 ```
 
-- **Dados e comportamento separados**: `WeaponData` (`.tres`) guarda calibre (`ammo_type`), dano, cadência, projéteis por disparo, pente, recarga, dispersão (sem mirar e mirando), FOV de mira e coice. `firearm.gd` implementa o comportamento. Posições do modelo, peça do mecanismo e sons são `@export` da cena.
+- **Dados e comportamento separados**: `WeaponData` (`.tres`) guarda a munição usada (`ammo`), dano, cadência, projéteis por disparo, pente, recarga, dispersão (sem mirar e mirando), FOV de mira e coice. `firearm.gd` implementa o comportamento. Posições do modelo, peça do mecanismo e sons são `@export` da cena.
 - **Mecanismo**: `action_part` é a peça que se move a cada disparo (ex.: um pump; sem uso atual), com curso (`action_travel`, no espaço do nó pai da peça), espera, ida e volta configuráveis. `action_locks_when_empty` trava o mecanismo aberto sem munição (pistola, cujo ferrolho é animado pelos braços).
 - **Projéteis**: com `pellet_count` > 1, cada disparo sorteia um ponto na área de disparo e espalha os projéteis em volta dele (`pellet_spread_degrees`). Cada projétil é um raio próprio, com dano próprio.
 - **Escala e pose**: o tamanho na tela é ajustado pela escala do nó `Model` na cena (o script só altera posição e rotação dele); `aim_position.y` acompanha a escala. `hip_rotation_degrees` gira a arma baixa para mostrar a lateral e volta a zero ao mirar.
@@ -194,18 +197,31 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 
 ## Armas carregadas (WeaponInventory)
 
-- Componente do jogador, provisório até existir o inventário completo. Instancia as armas no `WeaponHolder`, mantém só a equipada ativa e troca com `weapon_slot_1..3` (ordem em que foram obtidas) e a roda do mouse. Não troca durante a recarga.
+- Componente do jogador. Instancia as armas no `WeaponHolder`, mantém só a equipada ativa e troca com `weapon_slot_1..3` (ordem em que foram obtidas) e a roda do mouse. Não troca durante a recarga.
 - Repassa os sinais da arma equipada (`weapon_fired`, `weapon_aim_changed`, `weapon_reloading_changed`), para que câmera e `PlayerController` não se liguem a uma arma específica. Emite `weapon_changed(weapon)` para o HUD.
 - `set_aim_instability` vale para todas as armas, inclusive as obtidas depois.
-- **Munição**: cada arma guarda a própria reserva (`Firearm.reserve_ammo`). `add_ammo(ammo_type, amount)` soma na arma do mesmo calibre; se o jogador ainda não tem essa arma, a munição fica guardada no inventário e passa para ela quando for obtida.
-- **Itens no mundo**: `WeaponPickup` e `AmmoPickup` são `StaticBody3D` com um `Interactable`. Ao interagir, encontram o `WeaponInventory` entre os filhos de quem interagiu (`WeaponInventory.find_on`), entregam a arma ou a munição e somem. Pegar uma arma que o jogador já tem dá um pente de munição dela.
+- **Espaço e munição**: a arma ocupa lugar na grade do `ItemInventory`, e a munição existe só lá. A cada `contents_changed`, o `WeaponInventory` informa a cada arma a quantidade do calibre dela (`Firearm.set_reserve_ammo`). Ao recarregar, a arma emite `reserve_spent`, e a quantidade sai da grade.
+- **Carregar pelo inventário**: `load_weapon(weapon, entry)` passa balas da pilha escolhida para o pente (`Firearm.load_instantly`), sem animação. O som é tocado pelo `InventoryScreen`, porque a arma fica parada na pausa.
+- **No mundo**: `WeaponPickup` entrega a arma (`acquire_weapon`), com as balas que estavam no pente. Quem já tem a arma recebe só as balas. `remove_weapon` tira a arma e saca a próxima.
 
-## Itens de cura (ItemInventory)
+## Itens carregados (ItemInventory)
 
-- `HealingItemData` (`.tres`) guarda nome, descrição e vida recuperada. O mesmo recurso identifica o item no mundo e no inventário.
-- `HealingPickup` segue o padrão do `AmmoPickup`: acha o `ItemInventory` de quem interagiu, entrega o item e some.
-- `InventoryScreen` cuida da seleção e chama `ItemInventory.use_item(item)`, que chama `HealthComponent.heal()` e só gasta a unidade se a cura teve efeito.
-- **Item de cura novo**: criar o `.tres` (com `icon_model`, o ícone do inventário) e uma cena com `HealingPickup`, como `health_bottle.tscn`.
+- Guarda tudo o que o jogador carrega numa grade de 10 x 5: uma lista de `InventoryEntry` (item, quantidade, quadradinho, giro e, nas armas, o `Firearm`). Diz o que cabe, empilha munição e aplica o uso.
+- `ItemData` (`.tres`) guarda nome, descrição, ícone, `grid_size` e a cena do item no mundo. É a base de `HealingItemData` (vida recuperada), `FoodItemData` (fome reduzida), `AmmoItemData` (tamanho da pilha) e `WeaponData`.
+- `pickup_scene_path` é um caminho, e não uma `PackedScene`: a cena do item já usa o recurso, e a referência seria circular.
+- `is_outside` marca os itens fora da grade durante a organização. Eles continuam carregados, e `return_outside_entries()` os devolve.
+- `ItemPickup` entrega cura, alimentos e munição (`amount`). `add_item` devolve o que não coube, e isso continua no mundo.
+- `ItemDropper` tira um item do inventário e cria a cena dele no chão. Os itens esperam o fim da pausa e saem um por quadro, para cada um enxergar os anteriores ao procurar lugar.
+- **Item novo**: criar o `.tres`, com `grid_size` e `pickup_scene_path`, e uma cena com `ItemPickup`, como `apple.tscn`.
+- Itens iniciais: `starting_items` do `ItemInventory` e `starting_weapons` do `WeaponInventory`, em `player.tscn`.
+- Os modelos dos alimentos (`assets/models/props/food/`) são provisórios, feitos de formas simples.
+
+## Fome (HungerComponent)
+
+- Guarda o nível (0 a 100) e a faixa atual (`stage`). `add_hunger(amount)` aumenta; `eat(hunger_reduction)` reduz. O ritmo é `minutes_to_max`; os limites e a fraqueza das faixas são constantes do componente.
+- Emite `weakness_changed` (0 a 1) só ao trocar de faixa. Como na ansiedade, o componente não conhece quem reage: novos efeitos da fome devem se ligar a esse sinal.
+- `HealthComponent.set_weakness` reduz `max_health` até metade de `normal_max_health` e ajusta a vida atual na mesma proporção.
+- O HUD lê `level` e `stage` a cada quadro para a barra de fome, com as cores do `InventoryScreen`. O `InventoryScreen` lê `stage` para o texto. O monitor de batimentos usa a vida normal como referência, para a fraqueza também aparecer nele.
 
 ## Vida e dano localizado
 
@@ -327,6 +343,7 @@ Wrapper (CharacterBody3D) — wrapper.gd
 - **Gotas** simuladas pelo script e desenhadas num `MultiMeshInstance3D`. Cada uma faz um raio por quadro de física e, ao atingir uma superfície, vira mancha (`QuadMesh` com textura). Manchas maiores em paredes soltam um filete que escorre. Corpos `CharacterBody3D` não recebem manchas.
 - **Poça** (`pool_size`): cresce por 5 s no chão sob o ferimento, depois do último pulso.
 - `amount_multiplier` multiplica gotas, pedaços, nuvem e a área da poça.
+- **Recorte em quinas**: antes de criar a mancha ou a poça, raios verificam se há superfície sob uma grade de pontos. Se faltar apoio em algum, a malha é cortada na borda. O filete para onde a superfície termina. Só conta a camada 1; o que é só visual, como o batente, não serve de apoio.
 - **Sem `Decal`**: o renderer Compatibility não suporta decals.
 - No máximo 450 manchas, pedaços e poças na cena (lista estática); as mais antigas são removidas. O jorro se remove sozinho ao terminar; as manchas ficam.
 
@@ -339,7 +356,8 @@ Wrapper (CharacterBody3D) — wrapper.gd
 - O `Firearm` procura a superfície atingida com `SurfaceData.find()` e cria a cena em `SurfaceData.bullet_impact`. Sem superfície, ou com o campo vazio (concreto, pedra, cascalho), vale `bullet_impact.tscn`.
 - Cada impacto tem clarão com luz (0.05 s), poeira, lascas, faíscas, som 3D e a marca. As variações são cenas herdadas que mudam cores, quantidades, sons e a textura da marca. Um efeito que não se aplica fica invisível na cena (ex.: faíscas na madeira).
 - O som sai 0.06 s depois do disparo, que o encobriria.
-- Depois de cerca de 2 s os efeitos são removidos e fica só a marca. No máximo 60 na cena (grupo `bullet_impacts`); as mais antigas são removidas.
+- Depois de cerca de 2 s os efeitos são removidos e fica só a marca. No máximo 60 na cena (lista estática); as mais antigas são removidas.
+- Num `AnimatableBody3D` (porta), a marca é filha do corpo e o acompanha. As manchas do `BloodSpurt` seguem a mesma regra.
 - Poeira e lascas recebem a luz da cena. As cores são escuras de propósito: perto da lanterna, tons claros estouram e somem contra a parede.
 - **Superfície nova**: criar uma cena herdada de `bullet_impact.tscn` e ligá-la no `SurfaceData`.
 
@@ -366,7 +384,9 @@ Flashlight (Node3D)
 
 | Origem | Sinal | Destino |
 |---|---|---|
-| `ItemInventory` | `item_added` | `ItemInventory/PickupAudio.play` |
+| `ItemInventory` | `item_added`, `ammo_added` | `PickupAudio.play` (o do `ItemInventory` e o do `WeaponInventory`) |
+| `ItemInventory` | `contents_changed` | `WeaponInventory` (munição de cada arma) |
+| `Firearm` | `reserve_spent(amount)` | `WeaponInventory` (tira da grade) |
 | `WeaponInventory` | `pickup_received` | `WeaponInventory/PickupAudio.play` |
 | `InteractionRay` | `target_changed(target)` | `HUD` |
 | `Interactable` | `interacted(interactor)` | Script do objeto |
@@ -380,6 +400,7 @@ Flashlight (Node3D)
 | `Firearm` | `target_hit(collider, position, normal, damage)` | Ainda sem receptor |
 | `AnxietyComponent` | `anxiety_changed(level)` | `WeaponInventory.set_aim_instability`, `HUD` |
 | `AnxietyComponent` | `anxiety_changed(level)` | `Flashlight.set_instability` |
+| `HungerComponent` | `weakness_changed(weakness)` | `HealthComponent.set_weakness` |
 | `WatchedComponent` | `watched_changed(is_watched)` | `WatchedFeedback.set_watched` |
 | `HealthComponent` | `died` | Criatura dona (ex.: `Vael._die`); no jogador, `PlayerController.die` (provisório) |
 | `HealthComponent` (jogador) | `damaged(amount, direction)` | `CameraEffects.add_hit` (impacto conforme o dano e a direção) |
@@ -395,7 +416,7 @@ Flashlight (Node3D)
 - `PlayerThought` guarda as frases (`lines`) e fica ao lado do `Interactable`, no mesmo objeto. Ao ser utilizado, acha a legenda do jogador com `Subtitles.find_on(interactor)` e chama `say(lines, self)`.
 - `Subtitles` exibe as frases em sequência. O tempo de cada uma depende do tamanho (`minimum_duration`, `seconds_per_character`) e para durante a pausa. O fundo (preto, 50%) é o estilo `normal` do Label e acompanha o tamanho do texto, até `max_text_width`.
 - Usar o mesmo objeto durante a fala passa para a próxima frase; usar outro objeto com fala substitui a atual.
-- **Objeto que só se observa**: um `StaticBody3D` com `CollisionShape3D`, `Interactable` e `PlayerThought`, sem script próprio. **Objeto que já faz algo** (item, porta): basta adicionar o `PlayerThought`. Exemplos em `foundation_test.tscn` (`Examinable` e `FirstAidKit`).
+- **Objeto que só se observa**: um `StaticBody3D` com `CollisionShape3D`, `Interactable` e `PlayerThought`, sem script próprio. **Objeto que já faz algo** (item, porta): basta adicionar o `PlayerThought`. Exemplos em `test_map.tscn`, em `MovementRoom` (`Examinable` e `FirstAidKit`).
 
 ## Fonte e tema
 
@@ -404,10 +425,13 @@ Flashlight (Node3D)
 
 ## Inventário (InventoryScreen)
 
-- Fica em `player.tscn`, então funciona em qualquer cena com o jogador. Lê `WeaponInventory` e `HealthComponent` ao abrir; com o jogo pausado, nada muda enquanto está aberta. Não altera nenhum dos dois.
+- Fica em `player.tscn`, então funciona em qualquer cena com o jogador. Mostra o conteúdo do `ItemInventory` e pede a ele as mudanças; não guarda itens.
+- **Modos**: navegar, janela de opções (`ItemMenu`), organizar e escolher a arma que recebe a munição. A tela sabe só qual item está na mão e onde ficaram os da área de apoio.
+- `InventoryGrid` desenha os quadradinhos e converte posições. `DashedArea` é cada área tracejada.
+- O cursor é liberado ao abrir e, se estava capturado, volta a ser capturado ao fechar.
 - Abrir pausa a árvore (`get_tree().paused`). **Timers de gameplay devem usar `create_timer(tempo, false)`**, ou continuam correndo durante a pausa (como fazia a recarga do `Firearm`).
-- `ItemSlot` desenha o modelo num `SubViewport` próprio, com metade da resolução do espaço, e o ajusta ao tamanho do ícone. Só o selecionado é redesenhado a cada quadro. Não conhece armas nem itens: recebe tudo por `show_item()`.
-- **Ícones**: `icon_model` e `icon_angle_degrees` no `WeaponData` e no `HealingItemData`; os da munição ficam em `InventoryScreen.AMMO_MODELS`. O da pistola é `pistol_icon.tscn`, o modelo em primeira pessoa com os braços ocultos.
+- `ItemSlot` desenha o modelo num `SubViewport` próprio, com metade da resolução do espaço, e o ajusta à proporção do item. Girar o item gira a câmera do ícone. Só o selecionado é redesenhado a cada quadro. Não conhece armas nem itens.
+- **Ícones**: `icon_model` e `icon_angle_degrees` no `ItemData`. O da pistola é `pistol_icon.tscn`, o modelo em primeira pessoa com os braços ocultos.
 - **Sons**: ficam em `assets/audio/sfx/ui/`. Os do menu são exportados pelo `InventoryScreen` e tocam no nó `Audio`, que funciona com o jogo pausado. Os de pegar tocam no jogador, porque o item some ao ser pego.
 - `HeartMonitor` recebe só a fração de vida (`set_health_ratio`) e escolhe cor, ritmo e altura do traçado.
 - Trocar o retrato: substituir `assets/textures/ui/protagonist_portrait.png` (proporção 4:5).
@@ -432,6 +456,39 @@ Nenhum autoload do jogo. O único existente (`_mcp_game_helper`) pertence ao plu
   - Áreas que procuram o jogador (`DetectionArea`, `AnxietyZone` na cena de teste) usam máscara 2. Uma nova área desse tipo precisa da máscara 2, ou não vai detectar o jogador.
   - Consultas de raio por código usam a máscara padrão (todas as camadas), exceto os projéteis do `Firearm`, que ignoram `creatures`.
 - Ações: `move_forward`, `move_back`, `move_left`, `move_right`, `run`, `interact`, `fire`, `aim`, `reload`, `flashlight`, `weapon_slot_1`, `weapon_slot_2`, `weapon_slot_3`, `weapon_next`, `weapon_previous`, `inventory`. `ui_cancel` (padrão) libera o cursor ou fecha o inventário.
+
+## Apartamento do protagonista (blockout)
+
+- `scenes/apartments/player_apartment/player_apartment.tscn`: só geometria CSG, colisão, luzes, mesa, sofá e a bancada da cozinha. Não contém jogador nem scripts.
+- Escala: 1 pixel da planta provisória = 1 cm. Pé-direito de 2.7 m, vãos de 2.1 m de altura.
+- `Walls` é um `CSGCombiner3D`: paredes inteiras, com os vãos recortados por caixas de subtração (`*Opening`). Mover uma porta é mover a caixa do vão. Os recortes devem ficar depois das paredes na árvore.
+- Os pisos ficam fora do combinador, uma caixa por cômodo, para que cada um mantenha seu material e o som dos passos.
+
+## Portas, armários e gavetas (OpenablePanel)
+
+```text
+Panel (AnimatableBody3D, camada do cenário) — openable_panel.gd; origem na dobradiça
+├── CollisionShape3D (uma ou mais caixas), malhas
+├── Interactable
+└── itens (só em gavetas, para acompanhá-las)
+```
+
+- `Interactable.interacted` alterna entre aberto e fechado. O painel gira (`open_angle_degrees`), desliza (`open_offset`), ou os dois. A pose na cena é a fechada.
+- **Quem está no caminho**: nos primeiros 0.5 s após o uso (`PASS_THROUGH_TIME`), o painel atravessa o jogador e as criaturas, com a colisão entre eles desligada. Depois fica sólido: quem ainda estiver dentro é afastado pela física, e o painel espera o caminho livre para terminar. É o padrão do projeto para tudo que abre.
+- **Porta** (`door.tscn`): origem no centro do vão, no chão. Abre para -Z, que deve apontar para dentro do cômodo. O batente (`Trim`) é só visual.
+- **Móveis** (`furniture/`): origem no centro, no chão, com a frente em -Z. O corpo é CSG; as partes móveis são `OpenablePanel`. As cenas são vazias: quem monta o ambiente coloca os itens.
+  - Geladeira e armário: os itens são filhos do móvel, sobre as prateleiras.
+  - Gaveteiro: os itens são filhos da gaveta (`TopDrawer`, `MiddleDrawer`, `BottomDrawer`), com "filhos editáveis" ativado na instância.
+- Os itens são os mesmos coletáveis do resto do jogo. Fechado, o painel barra o raio de interação; não há regra própria para itens guardados.
+- O estado (`is_open`, itens pegos) é local: ainda não persiste entre cenas.
+
+## Mapa de testes (test_map)
+
+- Um corredor com oito ambientes, cada um atrás de uma porta: VaelKor, Vael, movimento e interação, The Wrapper, estande de tiro (com a zona de ansiedade), passos, lanterna e jorro de sangue.
+- Cada ambiente é um nó com a origem na entrada e o interior em -Z; os do lado sul estão girados 180°.
+- VaelKor e Wrapper têm cada um a sua malha de navegação (`Geometry` é o `NavigationRegion3D`). Ficam em pontas opostas porque sorteiam pontos no mapa de navegação inteiro: se fossem vizinhos, escolheriam pontos na sala do outro.
+- A luz ambiente é quase nula, para a sala da lanterna ficar escura. Os outros ambientes têm lâmpadas com sombra, que impede a luz de atravessar paredes.
+- O que está em desenvolvimento fica em cena própria (`door_test`, `player_apartment_test`).
 
 ## Passos e superfícies
 
