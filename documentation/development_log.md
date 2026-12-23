@@ -490,3 +490,52 @@
 - **Verificado em teste** por script, numa cópia do projeto: cada ação toca o som certo, inclusive com o jogo pausado, e nada toca ao iniciar.
 - **Pendente**: timbre e volume ainda não avaliados de ouvido.
 - **Ajuste pedido pelo usuário**: som de mover o seletor mais grave, próximo da vogal "U" (ressonâncias em cerca de 300 e 700 Hz).
+
+## 2026-12-22 — Novo conceito do jogo
+
+- Pedido do usuário: o jogo passa a acontecer em um prédio residencial vazio, com uma cidade silenciosa e coberta de água negra. A casa, o trajeto pela rua, a estação de trem e a dimensão surreal separada saem do conceito. `CLAUDE.md` reescrito.
+- **Decidido pelo usuário**: só o prédio é explorável; Vael, VaelKor e The Wrapper permanecem; o jogador começa desarmado e encontra a pistola no prédio; a ansiedade vira sistema de apoio, sem expansão prioritária.
+- **Novos no conceito, ainda não implementados**: fome, safe point com armazenamento e salvamento, estado persistente do mundo e anomalias.
+- **Pendente**: no código, o jogador ainda começa com a pistola (`starting_weapons` em `player.tscn`). As decisões de design em aberto estão listadas na seção 1 do `CLAUDE.md`.
+- **Próxima etapa**: Fase 2 do novo roadmap (apartamento do protagonista, corredor e um apartamento vizinho).
+
+## 2026-12-22 — Decisões de design do novo conceito
+
+- **Decidido pelo usuário**:
+  - Fome ignorada reduz a vida máxima e enfraquece o protagonista (mira, saque da arma e da lanterna, dano corpo a corpo).
+  - Salvar só no apartamento.
+  - Inventário limitado, parecido com o de Resident Evil 4.
+  - O dia começa às 7h, e dá para dormir a partir das 22h.
+  - A água negra nunca toca o jogador; serve de barreira e de estranheza.
+  - O objetivo é sobreviver, entender o que acontece e buscar uma forma de escapar.
+  - O prédio tem inicialmente 7 andares, terraço e elevador, e se baseia em um lugar de Porto Alegre.
+- **Impacto no que existe**: o inventário atual não tem limite e usa espaços iguais, então precisará ser adaptado. Ainda não há ataque corpo a corpo.
+- Nada disso foi implementado. As dúvidas restantes estão em "Decisões em aberto", no `CLAUDE.md`.
+
+## 2026-12-22 — Prédio, dias, salvamento e fome
+
+- **Decidido pelo usuário**:
+  - Cerca de 3 apartamentos por andar; o protagonista mora no 4º. Não há garagem, e o lobby está inundado.
+  - Salvar só ao dormir, uma vez por dia. À noite a atmosfera fica mais densa.
+  - Depois da meia-noite, o jogador é impedido de sair do apartamento, com uma legenda.
+  - A fome reduz a vida máxima até 50%, e comer recupera tudo.
+  - Haverá uma arma corpo a corpo, ainda não definida (referência: o cano de Silent Hill 2).
+- **Valor inicial para testes**: 1 minuto de jogo a cada 2 segundos reais, com o tempo parado nos menus.
+- Nada disso foi implementado.
+
+## 2026-12-22 — Madrugada
+
+- **Decidido pelo usuário**: a partir da meia-noite, o prédio fica mais escuro e uma entidade busca o jogador, que ainda pode voltar ao apartamento. Às 2h, o protagonista desmaia de sono. O lobby fica abaixo dos 7 andares.
+- Nada disso foi implementado. As consequências do desmaio e os detalhes da entidade estão em aberto no `CLAUDE.md`.
+
+## 2026-12-22 — Fantasma da meia-noite e desmaio
+
+- **Decidido pelo usuário**:
+  - A entidade da meia-noite é uma criatura nova: um fantasma, silhueta preta de um homem de sobretudo e chapéu. Ele não entra no apartamento.
+  - O apartamento é seguro na maior parte do tempo; só eventos roteirizados quebram essa segurança.
+  - Desmaiar às 2h em casa: acorda mais tarde, com mais fome e sem salvar. Fora de casa: a entidade o alcança e ele morre.
+- Nada disso foi implementado.
+
+## 2026-12-22 — Blockout do prédio adiado
+
+- **Decidido pelo usuário**: o blockout espera as fotos e a planta do lugar real. Até lá, o trabalho segue nas mecânicas que não dependem do prédio, em cenas de teste.
