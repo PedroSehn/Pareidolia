@@ -275,10 +275,11 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 
 Só na cena `night_test`. O turno vai da 0h às 6h em 5 minutos reais. O jogador começa na guarita com 6 balas e sem reserva.
 
-- **Painel**: três câmeras (lobby, escada e 1º andar), uma imagem por vez. E em um botão troca a câmera.
-- **Lâmpadas**: verde = sem movimento; vermelho piscando, com aviso sonoro = movimento; amarelo = sem sinal. O alerta não diz a causa, e o jogador não o dispara.
+- **Tablet**: na guarita, Espaço ergue e baixa (Esc também baixa). Cobre a tela inteira: o jogador fica parado e cego para os arredores, mas ouve, e o jogo não para. Levar dano o derruba.
+- **Câmeras**: uma no corredor de cada andar, do 1º ao 4º. O mapa, à direita, troca a imagem com um clique. Não há câmera no lobby nem na escada.
+- **Mapa**: verde = sem movimento; vermelho piscando = movimento; amarelo = sem sinal. O alerta não diz a causa, e o jogador não o dispara. Todo movimento novo também toca um aviso, ouvido com o tablet baixado.
 - **Defeito**: perto da 1h24, a câmera do 1º andar para. Para consertar, segurar E na caixa de fios perto dela por 7 s. Soltar, virar-se ou se afastar interrompe, sem perder o que foi feito. O jogador fica de costas para o corredor.
-- **Energia**: 100%, sem recarga. A tranca da porta 103 gasta 1.5 por segundo, e a luz do 1º andar, 0.8. No fim da energia, os dois desligam.
+- **Energia**: 100%, sem recarga. Os botões ficam na parede e não podem ser usados com o tablet erguido. A tranca da porta 103 gasta 1.5 por segundo, e a luz do 1º andar, 0.8. No fim da energia, os dois desligam.
 - **Morador do 102**: três voltas até o lobby por noite. É um boneco provisório.
 - **The Wrapper**: às 3h, surge no fim do corredor leste do 1º andar e vai até a porta 103. Seis cabeçadas a quebram; com a tranca ligada, cada uma vale 30%. Larga a porta se vir o jogador ou levar um tiro, e depois volta.
 - **Porta quebrada**: tomba para dentro e deixa lascas no corredor. Por enquanto só aparece no resultado; ninguém morre.

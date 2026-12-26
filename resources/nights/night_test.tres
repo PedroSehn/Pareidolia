@@ -6,6 +6,6 @@
 script = ExtResource("script")
 duration_seconds = 300.0
 resident_round_hours = Array[float]([0.4, 2.0, 4.7])
-failing_camera_index = 2
+failing_camera_index = 0
 camera_failure_hour = 1.4
 wrapper_hour = 3.0

@@ -345,7 +345,7 @@ A guarita é a base do jogador e deve ser uma cena própria, dentro do lobby.
 
 Responsável por:
 
-- Monitores das câmeras.
+- Tablet das câmeras.
 - Controles à distância de portas e luzes.
 - Porta e janela que a separam do lobby.
 
@@ -475,7 +475,10 @@ As câmeras são a principal fonte de informação do jogador, e essa informaç�
 
 Diretrizes:
 
-- O jogador só acessa as imagens na guarita.
+- Há uma câmera no corredor de cada andar. O lobby e as escadas não têm câmera.
+- O jogador só acessa as imagens na guarita, em um tablet que ele ergue, como em Five Nights at Freddy's 1.
+- O tablet cobre a tela inteira: com ele erguido, o jogador não vê os arredores nem se move. O jogo continua, e ele ainda ouve.
+- Portas e luzes ficam na parede da guarita, e não no tablet: olhar e agir são ações separadas.
 - Uma câmera com defeito deixa de mostrar sua área até ser consertada no local.
 - O conserto exige sair da guarita e leva tempo, durante o qual o jogador fica exposto.
 - Para consertar, o jogador mexe nos fios da câmera de costas para o corredor. Ele não vê o que se aproxima e depende do som.
@@ -486,7 +489,7 @@ Diretrizes:
 
 #### Alerta de movimento
 
-- Quando há movimento na área de uma câmera, o indicador dela pisca em vermelho no painel.
+- Quando há movimento na área de uma câmera, o indicador dela pisca em vermelho no mapa do tablet.
 - O alerta informa apenas que houve movimento. Ele não identifica a causa: o jogador precisa abrir a imagem e verificar.
 - Moradores também disparam o alerta ao circular pelo prédio. Um alerta não significa, por si só, uma ameaça.
 - Uma câmera com defeito não emite alerta. O painel deve distinguir "sem movimento" de "sem sinal".
@@ -616,7 +619,7 @@ Diretrizes:
 - Portas e luzes consomem uma energia limitada, compartilhada entre elas. Os valores devem ser configuráveis.
 - Os controles compram tempo ou desviam uma ameaça. Eles não devem resolver a noite inteira sem o jogador sair.
 - A guarita oferece segurança relativa, não invulnerabilidade.
-- Sugestão de layout: monitores na parede oposta à janela do portão, para que olhar as câmeras signifique dar as costas para a rua.
+- Layout: controles de portas e luzes na parede oposta à janela do portão, para que usá-los signifique dar as costas para a rua.
 
 ### 6.9. Anomalias e eventos sobrenaturais
 
@@ -1038,7 +1041,7 @@ O corredor, a escada e o saguão já possuem blockout, feito a partir das fotos 
 
 Uma noite curta, de cerca de 5 minutos, sem dinheiro.
 
-- Criar 3 câmeras e o painel, com alerta de movimento.
+- Criar uma câmera por corredor e o tablet, com alerta de movimento.
 - Fazer uma câmera falhar e ser consertada no local.
 - Criar uma porta e uma luz controladas à distância, com energia.
 - Posicionar The Wrapper. O surgimento pela parede ou pelo teto pode ser simplificado nesta fase.

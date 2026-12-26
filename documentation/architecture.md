@@ -590,7 +590,9 @@ Panel (AnimatableBody3D, camada do cenário) — openable_panel.gd; origem na do
 
 - **NightShift** (`scripts/systems/night_shift/`): relógio da 0h às 6h. Emite `shift_started`, `time_advanced` e `shift_ended`. Não conhece quem reage.
 - **NightEvents**: lê o `NightData` (`resources/nights/`) e dispara as voltas do morador, a falha da câmera e o surgimento do Wrapper. Para o `GameClock` à meia-noite enquanto a cena existe; ele só escurece as janelas.
-- **GuardBooth** (`scenes/building/guard_booth/`): instanciada no lobby por `building.tscn`, que também liga câmeras, porta e luz a ela. Só envia comandos e exibe estados. Um `SubViewport` de 320 x 240 renderiza a câmera escolhida, a cada 0.12 s, e só com o jogador na guarita.
+- **GuardBooth** (`scenes/building/guard_booth/`): instanciada no lobby por `building.tscn`, que também liga câmeras, porta e luz a ela. Entrega as câmeras ao tablet, diz quem está na guarita e envia comandos à porta e à luz.
+- **CameraTablet** (`ui/camera_monitor/`): camada de tela cheia, filha da guarita. Cria um botão por câmera. Um `SubViewport` de 480 x 270 renderiza a câmera escolhida, a cada 0.12 s, e só com o tablet erguido. Usa `_input`, porque Espaço e Esc também são teclas da interface.
+- **PlayerController.set_controls_enabled()**: o tablet desliga movimento, visão, interação e inventário. Armas e lanterna já param com o cursor livre.
 - **BoothPower**: reserva única de energia. Cada controle ligado registra seu consumo. `depleted` desliga tudo.
 - **SecurityCamera** (`scenes/security_cameras/`): percebe corpos da camada das criaturas (moradores inclusive) numa caixa. Emite `motion_changed` e `working_changed`. Com defeito, nunca informa movimento.
 - **CameraWiringBox**: conserto de uma câmera, separado dela para poder ficar em outro ponto da parede. Confere a cada quadro se a tecla continua apertada e se o jogador olha para a caixa.

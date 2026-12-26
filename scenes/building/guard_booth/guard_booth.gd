@@ -1,107 +1,72 @@
 class_name GuardBooth
 extends Node3D
-## Painel da guarita: mostra as câmeras e envia comandos à porta e à luz. O comportamento de cada
-## uma pertence a ela mesma. Só a câmera escolhida é renderizada, e só com o jogador na guarita.
+## Guarita: entrega as câmeras ao tablet e envia comandos à porta e à luz. O comportamento de
+## cada uma pertence a ela mesma. Os controles ficam na parede: não dá para usá-los com o tablet
+## erguido.
 
-const LAMP_STILL := Color(0.1, 0.55, 0.15)
-const LAMP_MOTION := Color(1.0, 0.08, 0.05)
-const LAMP_NO_SIGNAL := Color(0.75, 0.5, 0.05)
 const LAMP_ON := Color(0.95, 0.85, 0.35)
 const DOOR_CONSUMER: StringName = &"door"
 const LIGHT_CONSUMER: StringName = &"light"
 
-## Uma por botão do painel, na mesma ordem.
+## Uma por corredor, do 1º andar ao último.
 @export var cameras: Array[SecurityCamera] = []
 @export var door: ApartmentDoor
 @export var light: RemoteLight
 ## Energia gasta por segundo com cada controle ligado.
 @export var door_drain: float = 1.5
 @export var light_drain: float = 0.8
-## Intervalo (s) entre os quadros da imagem.
-@export var frame_interval: float = 0.12
 
 @onready var power: BoothPower = $BoothPower
-@onready var _viewport: SubViewport = $MonitorViewport
-@onready var _viewport_camera: Camera3D = $MonitorViewport/Camera3D
-@onready var _screen_material: ShaderMaterial = ($Monitor/Screen as MeshInstance3D).mesh.surface_get_material(0)
-@onready var _camera_label: Label3D = $Monitor/CameraLabel
-@onready var _clock_label: Label3D = $Monitor/ClockLabel
+@onready var tablet: CameraTablet = $CameraTablet
+@onready var _tablet_prop: Node3D = $TabletProp
+@onready var _clock_label: Label3D = $ClockLabel
 @onready var _energy_label: Label3D = $Controls/EnergyLabel
-@onready var _camera_buttons: Array[PanelButton] = [$CameraButtons/Button1, $CameraButtons/Button2, $CameraButtons/Button3]
 @onready var _door_button: PanelButton = $Controls/DoorButton
 @onready var _light_button: PanelButton = $Controls/LightButton
-@onready var _alert_audio: AudioStreamPlayer3D = $Monitor/AlertAudio
-
-var selected_index: int = 0
-var is_player_inside: bool = false
-var _frame_timer: float = 0.0
+@onready var _alert_audio: AudioStreamPlayer3D = $AlertAudio
 
 
 func _ready() -> void:
-	_screen_material.set_shader_parameter("image", _viewport.get_texture())
-	for i: int in cameras.size():
-		_camera_buttons[i].pressed.connect(select_camera.bind(i))
-		cameras[i].motion_changed.connect(_on_camera_motion_changed)
-		cameras[i].working_changed.connect(_on_camera_working_changed)
+	tablet.set_cameras(cameras)
+	tablet.raised_changed.connect(_on_tablet_raised_changed)
+	for camera: SecurityCamera in cameras:
+		camera.motion_changed.connect(_on_camera_motion_changed)
 	_door_button.pressed.connect(_toggle_door)
 	_light_button.pressed.connect(_toggle_light)
 	power.depleted.connect(_on_power_depleted)
-	($InsideArea as Area3D).body_entered.connect(_on_player_presence_changed.bind(true))
-	($InsideArea as Area3D).body_exited.connect(_on_player_presence_changed.bind(false))
-	# As câmeras podem ficar prontas depois da guarita.
-	_refresh.call_deferred()
+	($InsideArea as Area3D).body_entered.connect(_on_body_entered)
+	($InsideArea as Area3D).body_exited.connect(_on_body_exited)
 	_update_control_lamps()
 
 
-func _process(delta: float) -> void:
-	_energy_label.text = "ENERGIA\n%d%%" % ceili(power.energy / power.max_energy * 100.0)
-	_frame_timer -= delta
-	if _frame_timer <= 0.0 and is_player_inside and _has_signal():
-		_frame_timer = frame_interval
-		_viewport_camera.global_transform = cameras[selected_index].view_point.global_transform
-		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+func _process(_delta: float) -> void:
+	var percent: int = ceili(power.energy / power.max_energy * 100.0)
+	_energy_label.text = "ENERGIA\n%d%%" % percent
+	tablet.show_energy(percent)
 
 
 func show_time(text: String) -> void:
 	_clock_label.text = text
+	tablet.show_time(text)
 
 
-func select_camera(index: int) -> void:
-	selected_index = index
-	_frame_timer = 0.0
-	_refresh()
+func _on_body_entered(body: Node3D) -> void:
+	if body is PlayerController:
+		tablet.set_user(body as PlayerController)
 
 
-func _has_signal() -> bool:
-	return selected_index < cameras.size() and cameras[selected_index].is_working
+func _on_body_exited(body: Node3D) -> void:
+	if body is PlayerController:
+		tablet.set_user(null)
 
 
-func _refresh() -> void:
-	for i: int in cameras.size():
-		if not cameras[i].is_working:
-			_camera_buttons[i].set_lamp(LAMP_NO_SIGNAL)
-		elif cameras[i].has_motion:
-			_camera_buttons[i].set_lamp(LAMP_MOTION, true)
-		else:
-			_camera_buttons[i].set_lamp(LAMP_STILL)
-	_screen_material.set_shader_parameter("has_signal", _has_signal())
-	if selected_index < cameras.size():
-		var suffix: String = "" if _has_signal() else " - SEM SINAL"
-		_camera_label.text = cameras[selected_index].display_name + suffix
+func _on_tablet_raised_changed(is_raised: bool) -> void:
+	_tablet_prop.visible = not is_raised
 
 
 func _on_camera_motion_changed(has_motion: bool) -> void:
 	if has_motion:
 		_alert_audio.play()
-	_refresh()
-
-
-func _on_camera_working_changed(_is_working: bool) -> void:
-	_refresh()
-
-
-func _on_player_presence_changed(_body: Node3D, is_inside: bool) -> void:
-	is_player_inside = is_inside
 
 
 func _toggle_door() -> void:

@@ -18,9 +18,12 @@ const PITCH_LIMIT_DEGREES: float = 85.0
 @export var aim_sensitivity_multiplier: float = 0.75
 
 @onready var camera_pivot: Node3D = $CameraPivot
+@onready var interaction_ray: InteractionRay = $CameraPivot/Camera3D/InteractionRay
+@onready var inventory_screen: InventoryScreen = $InventoryScreen
 
 var _pitch_limit: float = deg_to_rad(PITCH_LIMIT_DEGREES)
 var _is_aiming: bool = false
+var _controls_enabled: bool = true
 
 
 # O cursor só é capturado após um clique na janela do jogo, nunca automaticamente,
@@ -32,6 +35,8 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _controls_enabled:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_view((event as InputEventMouseMotion).relative)
 	elif event.is_action_pressed("ui_cancel"):
@@ -46,6 +51,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func die() -> void:
 	GameClock.reset()
 	get_tree().reload_current_scene.call_deferred()
+
+
+## Desligado, ele fica parado, sem olhar em volta, interagir nem abrir o inventário, mas continua
+## sujeito ao mundo. Armas e lanterna já ignoram os comandos com o cursor livre.
+func set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
+	interaction_ray.set_process_unhandled_input(enabled)
+	inventory_screen.set_process_input(enabled)
 
 
 ## Chamado pelo sinal aim_changed da arma equipada.
@@ -71,7 +84,9 @@ func _rotate_view(mouse_delta: Vector2) -> void:
 
 
 func _handle_movement(delta: float) -> void:
-	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_dir := Vector2.ZERO
+	if _controls_enabled:
+		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction: Vector3 = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
 	var target_speed: float = walk_speed
 	if _is_aiming:

@@ -769,3 +769,12 @@
 - **Verificado em teste** por script e capturas, numa cópia do projeto: noite inteira, conserto e interrupção, energia, tranca, porta quebrada e porta salva, The Wrapper e morador nas escadas, cenas antigas.
 - **Limitações**: nenhuma criatura abre ou quebra a porta da guarita, que por isso é segura demais se fechada; sons provisórios, reaproveitados dos existentes; as mãos do jogador cobrem parte do painel.
 - **Pendente**: o usuário jogar a noite e dizer se hesitou antes de sair. A Fase 4 depende disso.
+
+## 2026-12-26 — Tablet das câmeras
+
+- **Pedido do usuário**: uma câmera em cada corredor e interface como a de Five Nights at Freddy's 1, com um tablet que deixa o jogador cego para os arredores.
+- As câmeras do lobby e da escada saíram; há uma por andar, do 1º ao 4º, cada uma com sua caixa de fios. O monitor da parede deu lugar ao tablet.
+- **Decisões, fáceis de mudar**: tecla Espaço; só na guarita; jogador parado com ele erguido; dano o derruba; porta e luz continuam na parede; o tablet não gasta energia.
+- **Consequência**: The Wrapper pode descer a escada e chegar ao lobby sem aparecer em câmera nenhuma.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: erguer, baixar, bloqueios, falta de sinal, queda por dano, alcance das quatro caixas de fios e noite inteira.
+- **Não testado**: captura do cursor do mouse ao erguer e baixar, que exige jogar.

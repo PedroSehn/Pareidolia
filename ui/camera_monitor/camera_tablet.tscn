@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/camera_monitor/camera_tablet.gd" id="script"]
+[ext_resource type="Shader" path="res://ui/camera_monitor/camera_image.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="ImageMaterial"]
+shader = ExtResource("shader")
+shader_parameter/burst = 0.0
+
+[sub_resource type="Environment" id="CameraEnvironment"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.47, 0.55, 1)
+ambient_light_energy = 0.12
+
+[node name="CameraTablet" type="CanvasLayer"]
+layer = 2
+script = ExtResource("script")
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 200.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "[Espaço] Câmeras"
+horizontal_alignment = 1
+
+[node name="Panel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Black" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Image" type="TextureRect" parent="Panel"]
+material = SubResource("ImageMaterial")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CameraName" type="Label" parent="Panel"]
+layout_mode = 0
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 632.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 30
+text = "CÂMERA"
+horizontal_alignment = 0
+
+[node name="Clock" type="Label" parent="Panel"]
+layout_mode = 0
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -232.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 34
+text = "00:00"
+horizontal_alignment = 2
+
+[node name="Energy" type="Label" parent="Panel"]
+layout_mode = 0
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 32.0
+offset_top = -60.0
+offset_right = 432.0
+offset_bottom = -24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "ENERGIA"
+horizontal_alignment = 0
+
+[node name="NoSignal" type="Label" parent="Panel"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -40.0
+offset_right = 300.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "SEM SINAL"
+horizontal_alignment = 1
+visible = false
+vertical_alignment = 1
+
+[node name="Map" type="VBoxContainer" parent="Panel"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -202.0
+offset_top = -272.0
+offset_right = -32.0
+offset_bottom = -28.0
+theme_override_constants/separation = 6
+
+[node name="Cameras" type="VBoxContainer" parent="Panel/Map"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Booth" type="Label" parent="Panel/Map"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "VOCÊ"
+horizontal_alignment = 1
+
+[node name="Viewport" type="SubViewport" parent="."]
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+
+[node name="Camera3D" type="Camera3D" parent="Viewport"]
+environment = SubResource("CameraEnvironment")
+fov = 68.0

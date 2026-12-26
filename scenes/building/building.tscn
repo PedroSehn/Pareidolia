@@ -36,7 +36,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15.6, 0)
 
 [node name="GuardBooth" parent="Lobby" node_paths=PackedStringArray("cameras", "door", "light") instance=ExtResource("booth")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, 0.9)
-cameras = [NodePath("../../Cameras/LobbyCamera"), NodePath("../../Cameras/StairsCamera"), NodePath("../../Cameras/Floor1Camera")]
+cameras = [NodePath("../../Cameras/Floor1Camera"), NodePath("../../Cameras/Floor2Camera"), NodePath("../../Cameras/Floor3Camera"), NodePath("../../Cameras/Floor4Camera")]
 door = NodePath("../../Floor1/ApartmentDoor103")
 light = NodePath("../../Floor1/WestArmLight")
 
@@ -251,38 +251,49 @@ light = NodePath("../Corridor/Lights/WestLight")
 
 [node name="Cameras" type="Node3D" parent="."]
 
-[node name="LobbyCamera" parent="Cameras" instance=ExtResource("camera")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, -12.5, 3.95)
-display_name = "LOBBY"
-look_target = Vector3(-3.6, -2.3, -4.6)
-motion_size = Vector3(6.2, 3, 6.5)
-motion_center = Vector3(-2.85, -1.6, -3)
-
-[node name="LobbyWiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.98, -14.2, 3.5)
-camera = NodePath("../LobbyCamera")
-
-[node name="StairsCamera" parent="Cameras" instance=ExtResource("camera")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, -10.9, -5.2)
-display_name = "ESCADA"
-look_target = Vector3(-4.2, -3.1, -0.1)
-motion_size = Vector3(5.8, 4, 1.4)
-motion_center = Vector3(-2.75, -2.2, 0)
-
-[node name="StairsWiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.85, -11.75, -5.2)
-camera = NodePath("../StairsCamera")
-
 [node name="Floor1Camera" parent="Cameras" instance=ExtResource("camera")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -9, -0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -9, -1.25)
 display_name = "1º ANDAR"
-look_target = Vector3(5, -2.1, -0.55)
-motion_size = Vector3(12, 3, 2.2)
-motion_center = Vector3(5.8, -1.3, -0.4)
+look_target = Vector3(5, -2.1, 0.15)
+motion_size = Vector3(18.8, 3, 2.2)
+motion_center = Vector3(9.25, -1.3, 0.1)
 
 [node name="Floor1Wiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.9, -10.3, -0.6)
 camera = NodePath("../Floor1Camera")
+
+[node name="Floor2Camera" parent="Cameras" instance=ExtResource("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -5.1, -1.25)
+display_name = "2º ANDAR"
+look_target = Vector3(5, -2.1, 0.15)
+motion_size = Vector3(18.8, 3, 2.2)
+motion_center = Vector3(9.25, -1.3, 0.1)
+
+[node name="Floor2Wiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.9, -6.4, -0.6)
+camera = NodePath("../Floor2Camera")
+
+[node name="Floor3Camera" parent="Cameras" instance=ExtResource("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, -1.2, -1.25)
+display_name = "3º ANDAR"
+look_target = Vector3(5, -2.1, 0.15)
+motion_size = Vector3(18.8, 3, 2.2)
+motion_center = Vector3(9.25, -1.3, 0.1)
+
+[node name="Floor3Wiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.9, -2.5, -0.6)
+camera = NodePath("../Floor3Camera")
+
+[node name="Floor4Camera" parent="Cameras" instance=ExtResource("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 2.7, -1.25)
+display_name = "4º ANDAR"
+look_target = Vector3(5, -2.1, 0.15)
+motion_size = Vector3(18.8, 3, 2.2)
+motion_center = Vector3(9.25, -1.3, 0.1)
+
+[node name="Floor4Wiring" parent="Cameras" node_paths=PackedStringArray("camera") instance=ExtResource("wiring")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.9, 1.4, -0.6)
+camera = NodePath("../Floor4Camera")
 
 [node name="GhostSpawnPoints" type="Node3D" parent="."]
 
