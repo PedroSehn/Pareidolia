@@ -26,7 +26,7 @@ environment = SubResource("Environment")
 [node name="Building" parent="." instance=ExtResource("building")]
 
 [node name="Player" parent="." instance=ExtResource("player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -15.55, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15.55, 3.2)
 
 [node name="WeaponInventory" parent="Player" index="4"]
 starting_magazine_ammo = 6

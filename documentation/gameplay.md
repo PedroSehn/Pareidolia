@@ -273,7 +273,7 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 
 ## Noite de trabalho (protótipo)
 
-Só na cena `night_test`. O turno vai da 0h às 6h em 5 minutos reais. O jogador começa na guarita com 6 balas e sem reserva.
+Só na cena `night_test`. O turno vai da 0h às 6h em 5 minutos reais. O jogador começa no lobby, junto à porta da rua, com 6 balas e sem reserva.
 
 - **Tablet**: na guarita, Espaço ergue e baixa (Esc também baixa). Cobre a tela inteira: o jogador fica parado e cego para os arredores, mas ouve, e o jogo não para. Levar dano o derruba.
 - **Câmeras**: uma no corredor de cada andar, do 1º ao 4º. O mapa, à direita, troca a imagem com um clique. Não há câmera no lobby nem na escada.
