@@ -748,3 +748,12 @@
 - **Verificado em teste** por script e capturas, numa cópia do projeto: descida a pé do 4º andar às tábuas e subida ao 1º, limites das tábuas, interação com o elevador e o fantasma chegando até elas.
 - **Desempenho**: os andares novos custam de 1 a 2 ms por quadro no 4º andar (RTX 5060, 1080p).
 - **Pendente**: medidas reais, parte sul do saguão, som da água e a escada acima do 5º.
+
+## 2026-12-26 — Lobby seco
+
+- **Pedido do usuário**: remover a água negra do saguão, que saiu do design na mudança de direção.
+- Saíram a água, as tábuas, a barreira invisível e o material `black_water`, que nada mais usava. Continuam no histórico do Git.
+- O saguão inteiro ficou acessível. Por isso o sofá e os extintores ganharam colisão, e a malha de navegação cobre o piso.
+- **Consequência**: o fantasma da versão anterior, ainda no projeto, agora pode andar por todo o saguão.
+- **Verificado em teste** por script e capturas: ida e volta a pé entre o 1º andar e o saguão, volta pelo saguão, colisão do sofá e caminhos de navegação.
+- **Pendente**: guarita de frente para o portão, medidas reais e tempo de trajeto.

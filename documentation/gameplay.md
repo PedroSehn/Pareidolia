@@ -49,7 +49,7 @@ O jogo começa com o cursor livre. Ele só é capturado após um clique na janel
 - As escadas ficam dos dois lados deles. Em todo andar, a da esquerda sobe e a da direita desce.
 - Dá para ir do lobby (andar 0) ao 5º andar. Acima dele, a escada está bloqueada por uma porta.
 - No 1º e no 2º andar, todas as portas estão trancadas.
-- **Lobby**: inundado pela água negra. Da escada saem tábuas acima da água, de onde se vê o saguão e se alcança um elevador. Não dá para sair delas, e a água nunca toca o jogador.
+- **Lobby**: seco. Dá para andar por todo o saguão e alcançar os dois elevadores. As portas do porão e da rua não abrem.
 - Uma placa na parede em frente aos elevadores, ao lado da porta do apartamento, mostra o andar.
 - A janela dos patamares fica clara de dia e escura à noite.
 - Em todo andar há três portas sem número, sempre trancadas: uma de serviço e duas no braço leste do corredor.
@@ -154,7 +154,7 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 ### Fantasma da meia-noite
 
 - Silhueta preta de um homem de sobretudo e chapéu (modelo provisório). Surge à meia-noite, na ponta do corredor do 4º andar mais longe do jogador, e some quando o dia começa.
-- Vaga a 1.0 m/s, com paradas, pelos cinco andares e escadas, até as tábuas do lobby, preferindo o andar do jogador. Ao ver o jogador (até 20 m, campo de visão de 140°), persegue a 3.2 m/s: mais rápido que andar, mais lento que correr.
+- Vaga a 1.0 m/s, com paradas, pelos cinco andares e escadas, até o lobby, preferindo o andar do jogador. Ao ver o jogador (até 20 m, campo de visão de 140°), persegue a 3.2 m/s: mais rápido que andar, mais lento que correr.
 - Ouve corrida (9 m) e tiros (30 m) e vai até a origem do som a 2.0 m/s. Andando fora da vista dele, o jogador não é notado. Sem encontrar ninguém, procura por 4 s e volta a vagar.
 - **Mata em dois golpes por noite**: o primeiro deixa o jogador com 1 de vida; o segundo mata, mesmo que ele tenha se curado. Depois de golpear, fica 3 s parado.
 - Tiros o atravessam, e o jogador também pode passar por ele.

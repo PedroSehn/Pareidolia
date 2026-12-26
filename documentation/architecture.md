@@ -96,7 +96,7 @@ res://
 ├── scenes/building/stairwell/
 │   ├── floor_stairs.tscn          # Escada de um andar ao seguinte
 │   └── stairwell_window.tscn, .gd # Janela do patamar, clara ou escura conforme a hora (class_name StairwellWindow)
-├── scenes/building/lobby/         # lobby.tscn: saguão inundado, no andar 0
+├── scenes/building/lobby/         # lobby.tscn: saguão, no andar 0
 ├── scenes/building/elevator/
 │   └── elevator_door.tscn         # Porta de elevador, sem funcionar
 ├── scenes/building/building.tscn  # Andares empilhados e navegação
@@ -375,11 +375,9 @@ Wrapper (CharacterBody3D) — wrapper.gd
 - As portas, placas e apartamentos de cada andar são instanciados em `building.tscn`. Vão sem apartamento recebe `locked_door.tscn`.
 - `floor_stairs.tscn` leva do seu andar ao de cima: sai do lado esquerdo dos elevadores, passa por trás deles e chega ao lado direito do andar seguinte. Os degraus são só visuais; a colisão são rampas com a superfície `stairs`.
 - **Elevadores**: `elevator_door.tscn`, um `Interactable` com `PlayerThought`, sem script próprio.
-- **Navegação**: uma malha escrita à mão em `building.tscn` cobre os cinco andares, as escadas e as tábuas do lobby. Mudar corredor ou escada exige ajustá-la.
+- **Navegação**: uma malha escrita à mão em `building.tscn` cobre os cinco andares, as escadas e o piso do lobby, contornando o sofá e os extintores. Mudar corredor ou escada exige ajustá-la.
 - Os apartamentos 301, 402 e 501 têm malha própria, ligada ao corredor por um `NavigationLink3D` na porta. O do protagonista, o 403 e o 502 não têm: o fantasma não entra neles.
-- **Lobby**: `lobby.tscn` tem a mesma largura e a mesma posição de elevadores e escada do hall dos andares, e usa a própria instância de `floor_stairs.tscn` (primeiro lance com degraus de mármore). A água fica a 0.27 m do piso, entre o 1º e o 2º degrau.
-- **Tábuas do lobby** (`Walkway`): único lugar seco. `WaterBarrier` impede o jogador de sair delas; fica só na camada 3, que o jogador respeita e que não bloqueia tiros nem a interação.
-- **Água negra**: `assets/materials/water/black_water.tres`, aplicável a qualquer plano. O shader procura o reflexo na imagem da tela, porque o `ReflectionProbe` não teve efeito no Compatibility. O que está fora da tela não é refletido.
+- **Lobby**: `lobby.tscn` tem a mesma largura e a mesma posição de elevadores e escada do hall dos andares, e usa a própria instância de `floor_stairs.tscn` (primeiro lance com degraus de mármore). Sofá e extintores têm colisão.
 - `sealed_apartment_front.tscn` fecha o lado sul do hall onde não há apartamento construído (101 e 201).
 - **Novo andar**: instanciar o corredor 3.9 m acima ou abaixo, mover o bloqueio da escada e estender a malha.
 
