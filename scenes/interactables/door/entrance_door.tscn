@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/door.tscn" id="1_door"]
+[ext_resource type="Material" path="res://assets/materials/building/dark_wood.tres" id="2_wood"]
+[ext_resource type="ArrayMesh" path="res://assets/models/environment/door_panels.res" id="3_panels"]
+
+[node name="EntranceDoor" instance=ExtResource("1_door")]
+
+[node name="Mesh" parent="Panel" index="1"]
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="Relief" type="MeshInstance3D" parent="Panel" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 1.05, 0)
+mesh = ExtResource("3_panels")
+
+[node name="Left" parent="Trim" index="0"]
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="Right" parent="Trim" index="1"]
+surface_material_override/0 = ExtResource("2_wood")
+
+[node name="Top" parent="Trim" index="2"]
+surface_material_override/0 = ExtResource("2_wood")

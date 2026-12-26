@@ -4,11 +4,13 @@
 
 Desenvolvimento de um jogo de survival horror em primeira pessoa, utilizando Godot 4.x e GDScript.
 
-O projeto busca inspiração nos survival horrors da geração PlayStation 1 e PlayStation 2 e em jogos posteriores do gênero, especialmente:
+Referências principais:
 
-- **Look Outside:** estrutura de exploração, sobrevivência, encontros estranhos e descoberta gradual do horror.
+- **Five Nights at Freddy's:** vigilância por câmeras, noites como unidade de jogo e pressão de vários perigos ao mesmo tempo.
+- **Papers, Please:** trabalho repetitivo sob pressão, pagamento por desempenho e orçamento apertado entre os turnos.
 - **Silent Hill 1 e 2:** atmosfera, terror psicológico, espaços cotidianos deformados e ambiguidade narrativa.
-- **Resident Evil 1, 2 e 4:** exploração, combate, gerenciamento de recursos, progressão e puzzles.
+- **Resident Evil 1, 2 e 4:** combate e munição como recurso escasso.
+- **Look Outside:** horror dentro de um prédio residencial, encontros estranhos e descoberta gradual.
 - **Cold Fear:** vulnerabilidade e combate em espaços fechados.
 - **Cry of Fear:** perspectiva em primeira pessoa e atmosfera opressiva.
 - **Fatal Frame:** terror em ambientes domésticos e exploração.
@@ -17,50 +19,87 @@ O objetivo não é reproduzir esses jogos, mas utilizar suas referências para c
 
 ### Conceito central
 
-O protagonista acorda em seu apartamento depois de um dia comum de trabalho. A cidade, que antes era ativa e podia ser vista e ouvida pela janela, está silenciosa. Não há pessoas ou trânsito. Uma água negra cobre a rua.
+O protagonista é o porteiro noturno de um prédio residencial habitado. Ele vive na guarita, no lobby, de frente para o portão que dá para a rua.
 
-O prédio onde mora parece ser o mesmo de sempre, mas está vazio. Alguns detalhes mudaram, há sinais de que algo está observando o protagonista e os apartamentos dos vizinhos escondem situações inexplicáveis.
+À noite, monstros aparecem no prédio. O trabalho dele é vigiar as câmeras e proteger os moradores até o fim do turno. Da guarita, ele tranca portas e acende luzes à distância, com energia limitada.
 
-Ao visitar o apartamento de um vizinho conhecido, o protagonista encontra o lugar vazio e percebe que não está seguro fora de sua própria casa.
+As câmeras falham. Quando isso acontece, ele perde a visão de uma área e precisa decidir se sai da guarita para consertá-la, entrando na escuridão do prédio, ou se continua o turno com um ponto cego.
 
-A experiência acontece dentro desse prédio residencial. O jogador explora corredores, escadarias, áreas comuns e apartamentos, procurando recursos, investigando o desaparecimento dos moradores e encontrando anomalias. O apartamento do protagonista funciona como um ponto de segurança relativa, onde é possível armazenar itens, comer, descansar, organizar recursos e salvar o progresso.
+Ele recebe por noite, conforme o desempenho. O dinheiro é apertado e compra a munição. Cada tiro tem um preço.
 
-O jogador sente fome e precisa procurar alimentos, inclusive vasculhando geladeiras e armários de outros apartamentos. A sobrevivência deve incentivar a exploração sem transformar o jogo em um simulador excessivamente complexo de necessidades humanas.
+Quando um monstro consegue entrar em um apartamento, o jogador ainda pode ir até lá e tentar abatê-lo antes que ele mate os moradores.
 
-A água negra é um elemento visual e narrativo recorrente. Sua origem e seu comportamento não precisam ser explicados imediatamente.
+Um morador alcançado por um monstro morre para sempre. O apartamento dele fica vago, e o prédio se esvazia conforme o jogador falha.
 
-O objetivo do protagonista é sobreviver, entender o que está acontecendo e buscar alguma forma de escapar.
+O prédio é baseado em um lugar real de Porto Alegre, que tem uma guarita sem uso no lobby.
 
-O prédio é baseado em um lugar real de Porto Alegre. A rua alagada também remete aos desastres naturais que marcaram a cidade.
+### Loop de uma noite
+
+1. Receber um alerta de movimento no painel e verificar pelas imagens o que é.
+2. Responder à distância, com portas e luzes, gastando energia.
+3. Sair da guarita quando uma câmera falha ou quando um monstro invade um apartamento.
+4. Consertar, evitar, fugir ou atirar, sem acesso às câmeras enquanto está fora.
+5. Chegar ao fim do turno, receber o pagamento e decidir como gastá-lo.
+
+**Regra central:** estar na guarita e estar fora dela devem competir entre si. Fora, o jogador não vê as câmeras. Dentro, não resolve o que está quebrado. Uma funcionalidade que elimine esse conflito enfraquece o jogo.
 
 ### Escopo do mundo
 
-O jogo acontece somente no prédio. A rua e a cidade são vistas de janelas e do terraço, mas não são exploráveis. Os acontecimentos surreais transformam o próprio prédio, em vez de levar o jogador a outro lugar.
+O jogo acontece somente no prédio. A rua é vista pelo portão e pelas janelas, mas não é explorável.
 
 ### Pilares de gameplay
 
-1. Exploração e investigação de um prédio residencial interconectado.
-2. Atmosfera, terror psicológico e sensação de estar sendo observado.
-3. Exploração de apartamentos com identidades e histórias próprias.
-4. Sobrevivência e gerenciamento de recursos, incluindo alimentos.
-5. Apartamento do protagonista como safe point de segurança relativa.
-6. Anomalias ambientais, eventos sobrenaturais e encontros imprevisíveis.
-7. Combate e fuga como respostas possíveis a ameaças específicas.
-8. Alterações persistentes nos ambientes e progressão narrativa através da exploração.
+1. Vigilância por câmeras, com informação incompleta.
+2. Conflito entre a proteção relativa da guarita e a necessidade de sair dela.
+3. Proteção dos moradores, com perdas permanentes.
+4. Dinheiro escasso e munição valiosa.
+5. Atmosfera, terror psicológico e sensação de estar sendo observado.
+6. Exploração de apartamentos com identidades e histórias próprias.
 
-O combate não deve dominar toda a experiência. Nem toda anomalia precisa ser uma criatura hostil ou resultar em uma luta.
+Atirar é uma resposta cara, não a resposta padrão. Deve existir alternativa ao tiro, para que ficar sem munição gere tensão, e não um beco sem saída.
 
 A ansiedade é um sistema de apoio à atmosfera e ao combate, não um pilar. Ela permanece como está implementada, e sua expansão não é prioridade.
+
+### Mudança de direção (dezembro de 2026)
+
+Na versão anterior do conceito, o protagonista era um morador que acordava em um prédio vazio e inundado. Não fazem mais parte do design:
+
+- Água negra e lobby inundado.
+- Fome e alimentos.
+- Inventário em grade.
+- Cano como arma corpo a corpo, substituído pelo cassetete.
+- Apartamento do protagonista como safe point.
+- Ciclo de dia e noite com horário de dormir.
+- Vael, VaelKor e o fantasma da meia-noite.
+
+O projeto pode conter código, cenas e documentação dessa versão. Não expandir esses sistemas, nem apagá-los ou refatorá-los por conta própria. Quando um deles atrapalhar uma tarefa, apontar o conflito e propor a remoção ou adaptação.
 
 ### Decisões em aberto
 
 Não assumir uma resposta para estes pontos. Perguntar antes de implementar algo que dependa deles:
 
-- Desfecho do jogo e se o protagonista consegue escapar.
-- A que horas o protagonista acorda depois de desmaiar em casa e quanta fome isso acrescenta.
-- Se tiros afetam o fantasma da meia-noite, como ele percebe o jogador e o que faz ao alcançá-lo antes das 2h.
-- O que muda no prédio de um dia para o outro.
-- Qual é a arma corpo a corpo e onde ela é encontrada. A referência atual é um cano, como o de Silent Hill 2.
+- Desfecho do jogo e quantidade de noites.
+- Em que horário a luz cai nas noites de tempestade: fixo ou variável.
+- Se as noites de tempestade são fixas ou sorteadas, e se são anunciadas antes.
+- Origem dos monstros e por que a guarita estava abandonada.
+- Contagem para a demissão: se uma invasão conta mesmo quando os moradores são salvos, e se a conta vale por noite ou para o jogo inteiro.
+- O que o dinheiro compra além de munição.
+- Se o porteiro começa com a pistola ou precisa obtê-la.
+- Quanto tempo o jogador tem entre o alerta e a invasão, e entre a invasão e a morte dos moradores.
+- Como o jogador percebe uma invasão quando a câmera da área está com defeito. Sugestão: o interfone toca na guarita.
+- Se o conserto de uma câmera exige peças.
+- O que faz uma câmera quebrar: desgaste, monstros ou ambos.
+- Custo de stamina de cada golpe e se a stamina é a mesma da corrida. Sugestão: a mesma, com uma barra cheia que não cubra os 4 golpes seguidos.
+- Se os golpes interrompem o ataque de The Wrapper.
+- Quantos tiros derrubam The Wrapper e o efeito do tiro na cabeça. A morte com um único tiro em um alvo lento enfraquece a escassez de munição.
+- Se é possível atrair The Wrapper com barulho.
+- Onde The Wrapper pode surgir. Sugestão: somente em áreas comuns, para que ele ainda precise quebrar a porta dos apartamentos.
+- Se o game over obriga a recomeçar o jogo ou permite repetir a noite.
+- Se os apartamentos vagos podem ser explorados fora de uma invasão.
+- Como The Wrapper reage à luz.
+- Se os elevadores funcionam.
+- Quantos dos cerca de 12 apartamentos são habitados. Sugestão: de 6 a 8, para que cada perda pese.
+- Uso do blockout do antigo apartamento do protagonista, no 4º andar.
 
 ---
 
@@ -171,7 +210,7 @@ Exemplos:
 
 - `player_controller.gd`
 - `anxiety_component.gd`
-- `hunger_component.gd`
+- `security_camera.gd`
 - `EnemyBase`
 - `current_health`
 - `MAX_HEALTH`
@@ -205,15 +244,16 @@ res://
 │   ├── enemies/
 │   ├── weapons/
 │   ├── interactables/
+│   ├── security_cameras/
 │   ├── apartments/
-│   │   ├── player_apartment/
-│   │   ├── neighbor_apartments/
+│   │   ├── resident_apartments/
 │   │   └── special_apartments/
 │   ├── building/
 │   │   ├── corridors/
 │   │   ├── stairwell/
 │   │   ├── elevator/
 │   │   ├── lobby/
+│   │   ├── guard_booth/
 │   │   └── rooftop/
 │   ├── anomalies/
 │   ├── equipment/
@@ -225,9 +265,11 @@ res://
 │   │   ├── health/
 │   │   ├── damage/
 │   │   ├── anxiety/
-│   │   ├── hunger/
 │   │   └── interaction/
 │   ├── systems/
+│   │   ├── night_shift/
+│   │   ├── economy/
+│   │   ├── residents/
 │   │   ├── inventory/
 │   │   ├── world_state/
 │   │   ├── progression/
@@ -244,6 +286,7 @@ res://
 ├── ui/
 │   ├── hud/
 │   ├── menus/
+│   ├── camera_monitor/
 │   ├── subtitles/
 │   └── inventory/
 │
@@ -289,28 +332,45 @@ Player (CharacterBody3D)
 │       └── InteractionRay (RayCast3D)
 ├── WeaponHolder (Node3D)
 ├── HealthComponent
-├── AnxietyComponent
-└── HungerComponent (quando a fome for implementada)
+└── AnxietyComponent
 ```
 
 A estrutura pode evoluir conforme as necessidades reais.
 
 Não colocar toda a lógica de gameplay dentro de `player_controller.gd`.
 
+### Guarita
+
+A guarita é a base do jogador e deve ser uma cena própria, dentro do lobby.
+
+Responsável por:
+
+- Monitores das câmeras.
+- Controles à distância de portas e luzes.
+- Porta e janela que a separam do lobby.
+
+Os controles enviam comandos. O comportamento de cada porta, luz e câmera pertence à própria entidade.
+
+### Câmeras de segurança
+
+Cada câmera é uma entidade colocada no prédio, com identificador estável, imagem e estado próprio (funcionando ou com defeito). O ponto de conserto é um objeto interativo.
+
+Renderizar somente as câmeras visíveis no monitor. Várias `SubViewport` ativas ao mesmo tempo custam desempenho. Baixa resolução e poucos quadros por segundo favorecem o desempenho e a estética.
+
 ### Apartamentos
 
-Apartamentos são espaços exploráveis com composição, conteúdo e estados próprios.
+Apartamentos são moradias com composição, conteúdo e estados próprios. O jogador entra neles durante uma invasão (ver 6.12).
 
 Diretrizes:
 
-- O apartamento do protagonista deve ser uma cena identificável e possuir suas interações específicas de safe point.
-- Apartamentos de vizinhos podem compartilhar componentes, móveis, portas e objetos interativos.
+- Os apartamentos podem compartilhar componentes, móveis, portas e objetos interativos.
 - Não obrigar todos os apartamentos a utilizar o mesmo layout ou estrutura interna.
 - Separar elementos reutilizáveis de cada composição de apartamento.
-- Permitir que objetos e alterações relevantes mantenham seu estado entre visitas.
+- Permitir que objetos e alterações relevantes mantenham seu estado entre visitas e noites.
+- Prever que um apartamento habitado possa ficar vago.
 - Não criar uma abstração universal de apartamento antes de haver exemplos suficientes para justificar essa abstração.
 
-Um apartamento pode conter portas, armários, geladeira, gavetas, documentos, itens coletáveis, eventos e anomalias.
+Um apartamento pode conter portas, armários, gavetas, documentos, itens coletáveis, eventos e anomalias.
 
 ### Áreas comuns do prédio
 
@@ -356,9 +416,14 @@ Cada arma pode controlar:
 
 Não implementar a lógica de armas diretamente no `PlayerController`.
 
-Além da pistola, o jogador terá uma arma corpo a corpo, ainda não definida.
+O jogador tem duas armas:
 
-O protagonista começa o jogo desarmado e encontra a pistola explorando o prédio. O local ainda não está definido.
+- **Pistola:** a munição é escassa e comprada com o pagamento das noites.
+- **Cassetete:** arma corpo a corpo, sem munição. Mata The Wrapper em 4 golpes, e cada golpe gasta stamina. Só funciona de perto e deixa o jogador mais vulnerável a ataques.
+
+A pistola resolve à distância e com segurança, mas custa dinheiro. O cassetete não custa dinheiro, mas custa stamina e risco. Manter essa diferença ao balancear as duas.
+
+Antes de implementar a stamina, verificar se o projeto já possui algo equivalente para a corrida.
 
 ---
 
@@ -404,38 +469,30 @@ Não implementar regras anatômicas fixas no sistema genérico de vida.
 
 O componente de dano localizado deve determinar o resultado do impacto e comunicar o dano ao sistema de vida. Nem toda criatura precisa utilizar todas essas regiões.
 
-### 6.3. Sistema de fome
+### 6.3. Câmeras e defeitos
 
-O jogador possui um nível de fome que aumenta ao longo do tempo e pode ser reduzido através do consumo de alimentos.
-
-Responsabilidades previstas:
-
-- Armazenar o nível atual de fome.
-- Controlar o aumento da fome.
-- Permitir o consumo de alimentos.
-- Aplicar os efeitos definidos para cada alimento.
-- Emitir sinais quando o estado mudar.
-
-Os alimentos devem possuir dados configuráveis, como quantidade de fome reduzida e possíveis efeitos adicionais.
+As câmeras são a principal fonte de informação do jogador, e essa informação deve ser incompleta.
 
 Diretrizes:
 
-- Ignorar a fome enfraquece o protagonista:
-  - a vida máxima diminui, até o mínimo de 50% do valor normal;
-  - ele aparece visivelmente mais fraco;
-  - fica mais difícil manter a arma apontada;
-  - sacar a arma e a lanterna fica mais lento;
-  - os golpes corpo a corpo causam menos dano.
-- Sem comer, a fome vai de 0 a 100 em cerca de 2 dias de jogo (60 minutos reais no ritmo inicial). Os efeitos entram por faixas.
-- A fome não mata diretamente. Comer recupera a vida máxima e remove todas as penalidades.
-- O componente de fome fornece o estado. Vida, armas, lanterna e interface reagem a ele por sinais, como na ansiedade.
-- A fome deve incentivar a exploração de apartamentos e áreas do prédio.
-- Geladeiras, armários e despensas são fontes naturais de alimentos.
-- Alimentos podem possuir condições diferentes, como normais, vencidos ou contaminados, caso isso seja necessário ao design.
-- Não implementar efeitos complexos de intoxicação ou doenças sem uma necessidade de gameplay definida.
-- Não transformar a fome em uma obrigação excessivamente frequente que interrompa a exploração.
+- O jogador só acessa as imagens na guarita.
+- Uma câmera com defeito deixa de mostrar sua área até ser consertada no local.
+- O conserto exige sair da guarita e leva tempo, durante o qual o jogador fica exposto.
+- Para consertar, o jogador mexe nos fios da câmera de costas para o corredor. Ele não vê o que se aproxima e depende do som.
+- O jogador deve poder interromper o conserto a qualquer momento para se virar ou fugir.
+- Nem toda falha precisa ser urgente. Ignorar uma câmera quebrada deve ser uma escolha possível.
+- Falhas não devem tornar a noite impossível. A frequência deve ser configurável.
+- O trajeto até uma câmera deve ser tenso, e não apenas demorado.
 
-A fome deve ser uma pressão de sobrevivência, não o foco principal da experiência.
+#### Alerta de movimento
+
+- Quando há movimento na área de uma câmera, o indicador dela pisca em vermelho no painel.
+- O alerta informa apenas que houve movimento. Ele não identifica a causa: o jogador precisa abrir a imagem e verificar.
+- Moradores também disparam o alerta ao circular pelo prédio. Um alerta não significa, por si só, uma ameaça.
+- Uma câmera com defeito não emite alerta. O painel deve distinguir "sem movimento" de "sem sinal".
+- Se for um monstro e o jogador não fizer nada, o monstro quebra a porta e invade o apartamento (ver 6.12).
+
+A câmera detecta o movimento, controla o próprio estado e informa ambos por sinais. O painel apenas os exibe.
 
 ### 6.4. Sistema de ansiedade
 
@@ -485,8 +542,9 @@ Exemplos:
 
 - Portas e fechaduras.
 - Gavetas e armários.
-- Geladeiras.
 - Interruptores.
+- Câmeras com defeito.
+- Monitores e controles da guarita.
 - Elevadores.
 - Documentos.
 - Itens coletáveis.
@@ -497,29 +555,22 @@ A interação deve ser independente da implementação visual do objeto.
 
 Não criar um sistema complexo de interação antes de existir necessidade.
 
-### 6.6. Inventário e armazenamento
+### 6.6. Inventário
 
-O inventário deverá suportar, conforme o escopo implementado:
+O inventário deve ser simples. A grade no estilo de Resident Evil 4 saiu do design.
 
-- Alimentos.
-- Munição.
-- Armas.
+Deve suportar, conforme o escopo implementado:
+
+- Pistola, munição e cassetete.
 - Itens de recuperação.
-- Chaves.
-- Ferramentas.
-- Objetos de puzzles.
+- Chaves e ferramentas.
 - Documentos ou itens de investigação, caso precisem ser armazenados.
-
-O inventário pessoal e o armazenamento do apartamento do protagonista são responsabilidades distintas.
 
 Diretrizes:
 
-- O inventário pessoal tem capacidade limitada, em um sistema parecido com a maleta de Resident Evil 4: uma grade em que cada item ocupa um espaço conforme seu tamanho. A grade tem 10 x 5 espaços, os itens podem ser girados e só a munição empilha. O tamanho de cada item fica nos dados dele.
-- O apartamento oferece armazenamento persistente, para o que não cabe no inventário pessoal.
-- Itens coletados devem manter seu estado entre visitas e transições.
+- Itens coletados devem manter seu estado entre visitas e noites.
 - Utilizar `Resources` para definir dados de itens quando apropriado.
-- Não implementar um inventário completo enquanto o protótipo não exigir isso.
-- Não criar sistema de peso nem outras regras de organização além da grade sem uma decisão explícita de design.
+- Não criar limite de espaço, sistema de peso ou armazenamento separado sem uma decisão explícita de design.
 
 ### 6.7. Estado persistente do mundo
 
@@ -529,7 +580,11 @@ Exemplos de estados que podem precisar persistir:
 
 - Portas abertas, fechadas ou trancadas.
 - Gavetas e armários já vasculhados.
-- Alimentos e itens já coletados.
+- Moradores vivos e mortos, e apartamentos vagos.
+- Dinheiro e munição.
+- Noite atual.
+- Câmeras com defeito ao fim de uma noite, se o design mantiver o defeito.
+- Itens já coletados.
 - Apartamentos já explorados.
 - Objetos movidos ou alterados.
 - Anomalias ativadas, resolvidas ou modificadas.
@@ -545,25 +600,23 @@ Diretrizes:
 - Evitar criar um sistema genérico de persistência excessivamente complexo para o primeiro protótipo.
 - O sistema deve evoluir conforme as necessidades reais de salvamento e transição entre cenas.
 
-### 6.8. Apartamento do jogador e safe point
+### 6.8. Guarita e controles à distância
 
-O apartamento do protagonista funciona como o principal ponto de segurança e preparação.
+A guarita é onde o porteiro vive e trabalha.
 
-Funções possíveis:
+Funções:
 
-- Armazenar itens.
-- Preparar e consumir alimentos.
-- Dormir e encerrar o dia, a partir das 22h.
-- Salvar o progresso, somente ao dormir.
-- Consultar documentos e pistas.
-- Organizar equipamentos.
-- Acompanhar mudanças percebidas no mundo.
+- Observar as câmeras.
+- Trancar portas e acender luzes à distância.
+- Olhar o portão e a rua.
+- Receber o pagamento e preparar a noite seguinte.
 
-O apartamento representa segurança relativa, não invulnerabilidade absoluta.
+Diretrizes:
 
-Na maior parte do tempo, o apartamento é seguro, e as criaturas não entram nele por comportamento próprio. A segurança só é quebrada por eventos roteirizados, usados com moderação. Se o jogador nunca puder confiar no safe point, ele deixa de cumprir sua função de contraste e preparação.
-
-Não implementar todas as funções de uma vez. Começar pelas interações realmente necessárias ao primeiro protótipo.
+- Portas e luzes consomem uma energia limitada, compartilhada entre elas. Os valores devem ser configuráveis.
+- Os controles compram tempo ou desviam uma ameaça. Eles não devem resolver a noite inteira sem o jogador sair.
+- A guarita oferece segurança relativa, não invulnerabilidade.
+- Sugestão de layout: monitores na parede oposta à janela do portão, para que olhar as câmeras signifique dar as costas para a rua.
 
 ### 6.9. Anomalias e eventos sobrenaturais
 
@@ -583,7 +636,7 @@ Exemplos conceituais:
 - Interfone tocando sem uma origem identificável.
 - Objetos que mudam de posição.
 - Ambientes maiores ou diferentes do que deveriam ser.
-- Água negra vista em locais inesperados, fora do alcance do jogador.
+- Algo que aparece na câmera, mas não no local, ou o contrário.
 - Presenças observando o jogador à distância.
 
 Diretrizes:
@@ -612,64 +665,136 @@ Utilizar `NavigationAgent3D` quando houver necessidade de navegação.
 
 Evitar criar uma arquitetura genérica de IA sem que as criaturas existentes demonstrem essa necessidade.
 
-Criaturas já implementadas, que fazem parte do jogo:
+O único monstro do jogo é **The Wrapper**, já implementado: um humanoide lento, de braços presos.
 
-- **Vael:** olho gigante que observa e não ataca fisicamente.
-- **VaelKor:** olho com pernas, que se esconde e depois caça o jogador.
-- **The Wrapper:** humanoide lento, de braços presos.
+Diretrizes:
 
-Prevista, ainda não implementada: um fantasma que vaga pelo prédio a partir da meia-noite (ver 6.11). É a silhueta preta de um homem de sobretudo e chapéu, distinta das criaturas acima. Ele nunca entra no apartamento do protagonista.
-
-Vael e VaelKor sustentam diretamente a sensação de estar sendo observado.
+- Ele precisa funcionar em dois contextos: visto pela câmera e encontrado pessoalmente.
+- Ele ameaça os moradores e o jogador. Não presumir que a implementação atual já procure apartamentos ou quebre portas.
+- Ele surge do próprio prédio: sai da parede como mofo ou cai do teto como infiltração. Não entra pelo portão.
+- Sugestão: uma mancha crescente anuncia o surgimento e pode ser vista pela câmera antes do alerta de movimento.
+- Ele quebra portas batendo com a cabeça, em golpes sucessivos. As batidas são audíveis à distância e indicam que ainda há tempo de impedir a invasão.
+- Moradores mortos não se transformam em The Wrapper.
+- A lentidão dá ao jogador tempo para verificar, decidir e se deslocar.
+- Mais de um pode estar ativo na mesma noite. A dificuldade pode crescer pela quantidade, posição e momento de aparição, e não por novos tipos de monstro.
+- Não criar outros monstros nem variações dele sem uma decisão explícita de design.
 
 Nem toda ameaça precisa utilizar uma IA tradicional. Alguns encontros podem ser eventos roteirizados ou anomalias com regras próprias.
 
-### 6.11. Tempo e dias
+### 6.11. Noites e turno
 
-O tempo passa durante o jogo, dividido em dias.
+O jogo é dividido em noites. Cada noite é um turno de trabalho com começo e fim.
 
-- Cada dia começa às 7h.
-- A partir das 22h o jogador pode dormir no apartamento, o que encerra o dia e inicia o seguinte.
-- Dormir é a única forma de salvar, então existe uma oportunidade de salvamento por dia. Ao morrer, o jogador volta ao último salvamento.
-- À noite a atmosfera fica mais densa. O risco de perder o progresso do dia é o que incentiva o jogador a dormir.
-- A partir da meia-noite, tentar sair do apartamento é impedido, e uma legenda diz que está tarde e que o protagonista deveria dormir.
-- Também a partir da meia-noite, o prédio fica mais escuro e uma entidade vaga por ele em busca do jogador. Quem estiver fora ainda pode voltar ao apartamento, e esse retorno deve ser um momento de tensão.
-- Às 2h, o protagonista desmaia de sono:
-  - **em casa:** acorda mais tarde que o normal, com mais fome e sem salvar;
-  - **fora de casa:** a entidade o alcança e ele morre, voltando ao último salvamento.
-- Ritmo inicial, a ajustar em testes: 1 minuto de jogo a cada 2 segundos reais (30 minutos das 7h às 22h), com o tempo parado nos menus e no inventário. O valor deve ser configurável.
-- O dia e a hora atuais são estado persistente e devem ser salvos.
-- O sistema de tempo informa a hora e a mudança de dia por sinais. Iluminação, fome e eventos reagem a ele.
+- Cada turno vai da 0h às 6h, no horário do jogo.
+- O tempo avança continuamente durante o turno. O ritmo deve ser configurável. Valor inicial provisório: cerca de 10 minutos reais por turno.
+- Entre uma noite e outra, o jogador vê o resultado, recebe o pagamento e faz compras.
+- Provisório: o jogo salva entre as noites.
+- A dificuldade cresce com mais ameaças simultâneas, mais falhas e menos folga no orçamento.
+- O sistema de turno informa hora, início e fim por sinais. Iluminação, câmeras e eventos reagem a ele.
+
+#### Condições de derrota
+
+- **Morte:** morrer é game over.
+- **Demissão:** o jogador não consegue proteger os moradores. Provisório: ele é demitido quando 3 monstros invadem apartamentos.
+
+O limite deve ser configurável, e o jogador deve saber quão perto está da demissão.
+
+### 6.12. Moradores
+
+Os moradores são quem o jogador protege. Precisam parecer pessoas antes de poderem ser perdidos.
+
+- Cada morador pertence a um apartamento e possui identidade reconhecível.
+- Quando um monstro alcança um morador, ele morre para sempre (ver Invasão de apartamento).
+- O apartamento dele fica vago, e o prédio deve mostrar a ausência.
+- O jogador precisa de uma chance de perceber o perigo e reagir. Uma morte sem sinal prévio parece injusta.
+- O jogo deve prever que qualquer morador possa estar morto em eventos posteriores.
+- Os moradores têm vida própria: circulam pelo prédio durante a noite e aparecem nas câmeras.
+- Cada um deve ter hábitos reconhecíveis, para que o jogador aprenda o que é normal e perceba o que não é.
+- Começar com poucas rotinas simples, definidas em dados por morador. Não criar uma simulação completa de vida sem necessidade.
+- Um morador morto deixa de cumprir sua rotina.
+
+#### Invasão de apartamento
+
+Um monstro pode conseguir entrar em um apartamento. A invasão não mata os moradores imediatamente: ela abre uma janela de tempo para o jogador intervir.
+
+1. Um monstro é detectado por uma câmera, e o jogador não o impede. Ele quebra a porta e entra no apartamento.
+2. O jogador decide se deixa a guarita ou se abandona os moradores.
+3. Se for, ele entra no apartamento e tenta abater o monstro.
+4. Se o monstro for abatido a tempo, os moradores sobrevivem. Se o tempo acabar, eles morrem.
+
+Diretrizes:
+
+- A porta quebrada deve ser visível pela câmera e audível de perto.
+- Trancar a porta à distância atrasa o monstro, conforme a energia disponível, mas não o elimina (provisório).
+- O tempo deve permitir o trajeto a partir da guarita, com pouca folga, e ser configurável.
+- Os outros perigos continuam ativos enquanto o jogador está fora.
+- Abandonar os moradores para poupar munição deve ser uma escolha possível.
+- O interior deve ser legível o bastante para distinguir monstro e moradores antes de atirar.
+- Chegar tarde também deve ter consequência visível, e não apenas uma mensagem.
+
+### 6.13. Dinheiro e munição
+
+O pagamento de cada noite depende do desempenho.
+
+- Moradores perdidos reduzem o pagamento. Outros critérios ainda precisam ser definidos.
+- A munição é comprada entre as noites e deve competir com outros gastos.
+- O jogador deve sentir cada tiro como dinheiro gasto.
+- Evitar a espiral em que uma noite ruim torna a seguinte impossível. O orçamento mínimo ainda deve permitir jogar sem atirar.
+- O resultado da noite deve mostrar de forma clara o que foi ganho e o que foi descontado.
+- Preços e pagamentos devem ficar em dados configuráveis.
 
 ---
+
+### 6.14. Noites de tempestade
+
+A maioria das noites tem clima normal. Em algumas, há tempestade e falta luz no prédio.
+
+- Os raios são vistos pelas janelas das escadas e iluminam o espaço por instantes.
+- Sem luz, o jogador precisa se guiar pelo som para fazer o trabalho.
+- A luz volta sozinha 2 horas de jogo depois de cair. O jogador não a restaura, apenas resiste até lá. No ritmo provisório do turno (ver 6.11), são cerca de 3 minutos e 20 segundos reais. A duração deve ser configurável.
+- A luz deve cair até as 4h, no máximo, para voltar antes do fim do turno, às 6h.
+- Provisório: a falta de luz desliga as câmeras, o painel e os controles à distância.
+
+Diretrizes:
+
+- O som deve permitir decisões, e não apenas criar clima. Passos, batidas na porta e vozes precisam indicar direção, distância e andar.
+- Sons de andares diferentes devem ser distinguíveis, por exemplo com volume e abafamento.
+- O trovão pode encobrir sons importantes por instantes, mas não deve esconder o único aviso de uma invasão.
+- O clarão do raio pode revelar uma silhueta. Usar com moderação.
+- O jogador deve aprender os sons nas noites normais, antes da primeira tempestade.
+- Prever legendas para sons importantes, para que a noite seja jogável por quem não ouve bem.
+- O clima pertence aos dados da noite. A falta de luz é informada por sinal, e luzes, câmeras e painel reagem a ela.
 
 ## 7. Design dos ambientes
 
 O jogo acontece em um prédio residencial. Não será um mundo aberto tradicional.
 
-A estrutura deve favorecer exploração controlada, conexões entre áreas, retornos a locais conhecidos e descoberta gradual de alterações sobrenaturais.
+A estrutura deve favorecer trajetos curtos e tensos a partir da guarita, retornos a locais conhecidos e descoberta gradual de alterações sobrenaturais.
 
 ### 7.1. Estrutura do prédio
 
 Áreas possíveis:
 
-- Apartamento do protagonista.
-- Apartamentos dos vizinhos.
+- Guarita.
+- Lobby e portão.
 - Corredores e halls.
 - Escadarias.
-- Elevador.
-- Lobby, inundado.
+- Elevadores.
+- Apartamentos dos moradores.
 - Áreas de serviço.
 - Terraço.
 
-Inicialmente, o prédio tem:
+O prédio tem:
 
-- 7 andares, com cerca de 3 apartamentos por andar.
+- Um lobby seco no andar 0, com a guarita de frente para o portão da rua.
+- 4 andares acima dele, com cerca de 3 apartamentos por andar.
 - Um terraço.
-- Um elevador.
-- Um lobby abaixo dos 7 andares, inundado pela água negra, que o jogador pode ver, mas não atravessar.
+- Dois elevadores lado a lado. Por enquanto, não funcionam.
+- Escadas que contornam os elevadores: em todo andar, sobe-se pela esquerda e desce-se pela direita.
 
-O protagonista mora no 4º andar. Não existe garagem.
+Não existe garagem.
+
+O protótipo deve usar poucos andares. Expandir somente depois de validar o tempo de trajeto entre a guarita e as câmeras.
 
 Nem todos os apartamentos precisam ser acessíveis. Não assumir quais são sem uma decisão de design.
 
@@ -680,7 +805,7 @@ Cada apartamento deve ter uma identidade própria, mesmo quando compartilhar com
 Os apartamentos podem conter:
 
 - Objetos pessoais e vestígios dos moradores.
-- Alimentos e recursos.
+- Recursos.
 - Documentos e pistas.
 - Chaves e ferramentas.
 - Puzzles.
@@ -690,7 +815,7 @@ Os apartamentos podem conter:
 
 O objetivo não é fazer cada apartamento conter obrigatoriamente um monstro ou um puzzle. A variedade de experiências é mais importante que uma fórmula repetida.
 
-A narrativa ambiental deve permitir que o jogador descubra aspectos dos antigos moradores através de seus objetos, ambientes e hábitos.
+A narrativa ambiental deve permitir que o jogador descubra aspectos dos moradores através de seus objetos, ambientes e hábitos.
 
 ### 7.3. Exploração e navegação
 
@@ -718,26 +843,17 @@ As alterações podem acontecer de forma gradual:
 - Ambientes parecem ter proporções diferentes.
 - Novos acessos aparecem.
 - Corredores e apartamentos deixam de corresponder à memória do jogador.
-- A água negra começa a ser vista de áreas internas, sempre fora do alcance do jogador.
+- A imagem de uma câmera deixa de corresponder ao lugar real.
 
 O contraste entre o espaço cotidiano e suas alterações é mais importante do que tornar todos os ambientes grotescos desde o início.
 
-### 7.5. A cidade e a água negra
+### 7.5. O portão e a rua
 
-A cidade é observada através das janelas e do terraço. O jogador não sai para a rua.
+A rua é observada pelo portão e pelas janelas. O jogador não sai para ela.
 
-Elementos estabelecidos:
-
-- A cidade era ativa antes do acontecimento.
-- Após o despertar do protagonista, está silenciosa.
-- Não há o movimento habitual de pessoas e veículos.
-- Uma água negra cobre a rua e inunda o lobby do prédio.
-- A água nunca entra em contato com o jogador e não é uma mecânica de dano.
-- Ela impede que o jogador tente sair do prédio e dá estranheza ao ambiente.
-
-A água negra deve funcionar como elemento visual e narrativo recorrente. Sua origem, natureza e relação com as anomalias permanecem indefinidas até que o design narrativo estabeleça uma resposta.
-
-Não inventar uma explicação definitiva para a água negra durante a implementação de sistemas ou ambientes.
+- O portão fica no campo de visão da guarita e é uma fonte de tensão própria.
+- A cidade está viva durante o jogo. A madrugada pode ser silenciosa, mas não apocalíptica.
+- Presenças na calçada podem ser usadas com moderação.
 
 ---
 
@@ -768,11 +884,14 @@ Especialmente durante o combate:
 
 ### Diretrizes específicas de atmosfera
 
-- O prédio deve transmitir a sensação de um local residencial real e habitado antes do desaparecimento dos moradores.
+- O prédio deve transmitir a sensação de um local residencial real e habitado.
 - Utilizar objetos cotidianos, mobiliário, iluminação e sinais de uso para construir familiaridade.
 - Corredores compridos, iluminação irregular, elevadores antigos e áreas comuns podem reforçar a atmosfera.
-- O apartamento do protagonista deve contrastar inicialmente com os espaços externos, transmitindo familiaridade e segurança.
-- A água negra deve possuir presença visual marcante, sem exigir explicações explícitas.
+- A guarita deve contrastar com o resto do prédio, transmitindo familiaridade e segurança relativa.
+- O lobby é a área mais bem cuidada. Os andares podem ser mais escuros e gastos.
+- Preservar elementos do lugar real: piso com faixa de mosaico, mármore escuro, portas de madeira dos elevadores e janelas de vidro texturizado.
+- As janelas das escadas mostram os raios nas noites de tempestade.
+- As imagens das câmeras devem ser degradadas, mas legíveis o bastante para uma decisão.
 - O silêncio, sons distantes e ruídos estruturais do prédio são elementos importantes da experiência.
 
 Não implementar shaders de estética PSX indiscriminadamente. Cada efeito deve ser avaliado visualmente e possuir uma finalidade.
@@ -788,7 +907,8 @@ Exemplos:
 - `WeaponData`.
 - `EnemyData`.
 - `ItemData`.
-- Dados de alimentos, caso tenham propriedades configuráveis.
+- Dados de moradores.
+- Dados de cada noite, como duração, clima, ameaças e frequência de falhas.
 - Dados de anomalias, quando houver casos suficientes para justificar reutilização.
 
 Separar dados de comportamento.
@@ -797,7 +917,7 @@ Exemplo conceitual:
 
 Uma pistola possui dados como dano, cadência e capacidade de munição. A cena da pistola implementa seu comportamento.
 
-Um alimento possui dados como nome e quantidade de fome reduzida. A lógica de consumo pertence ao sistema ou objeto responsável por essa ação.
+Uma noite possui dados como duração e ameaças possíveis. O sistema de turno utiliza esses dados para conduzi-la.
 
 Não duplicar valores de configuração entre scripts, cenas e `Resources` sem necessidade.
 
@@ -829,6 +949,8 @@ Distinguir:
 
 Exemplos de estado persistente:
 
+- Moradores vivos e mortos.
+- Dinheiro, munição e noite atual.
 - Itens coletados.
 - Portas e acessos alterados.
 - Apartamentos vasculhados.
@@ -878,8 +1000,12 @@ Exemplos:
 - Teste de movimentação.
 - Teste de IA.
 - Teste de interação.
-- Teste de consumo de alimentos.
-- Teste de persistência de portas e itens entre visitas.
+- Teste de câmeras, alerta de movimento, falhas e conserto.
+- Teste de invasão de apartamento, com chegada a tempo e atrasada.
+- Teste de energia, portas e luzes à distância.
+- Teste de falta de luz e localização de ameaças pelo som.
+- Teste de pagamento e compra de munição.
+- Teste de persistência de moradores e itens entre noites.
 
 Não adicionar frameworks de testes ou dependências externas sem justificativa.
 
@@ -889,93 +1015,85 @@ Não adicionar frameworks de testes ou dependências externas sem justificativa.
 
 Desenvolver o projeto em etapas, evitando trabalhar em várias funcionalidades complexas simultaneamente.
 
-O roadmap deve priorizar a validação da experiência central: explorar o prédio, descobrir algo estranho, encontrar recursos e retornar ao apartamento.
+O roadmap deve priorizar a validação da experiência central: vigiar as câmeras, perder uma delas, sair da guarita para consertá-la e querer voltar.
 
 As etapas podem ser ajustadas conforme os resultados dos testes. Não avançar simplesmente porque uma etapa foi iniciada.
 
-As mecânicas de combate foram desenvolvidas antes dos ambientes, em cenas de teste. Por isso, parte do roadmap já está pronta. O estado detalhado fica em `documentation/development_log.md`.
+As mecânicas de combate foram desenvolvidas antes dos ambientes, em cenas de teste. O estado detalhado fica em `documentation/development_log.md`.
 
 ### Fase 1 — Fundação (concluída)
 
-- Criar projeto Godot.
-- Configurar estrutura de diretórios.
-- Configurar controles.
-- Implementar movimentação em primeira pessoa.
-- Implementar câmera.
-- Implementar interação básica.
-- Criar uma cena de teste.
+Projeto, controles, movimentação em primeira pessoa, câmera do jogador, interação básica e cena de teste.
 
-### Fase 2 — Primeiro trecho do prédio (em andamento)
+### Fase 2 — Guarita e lobby (próxima)
 
-O blockout do apartamento do protagonista existe, feito a partir de uma planta provisória. O restante aguarda fotos e planta do lugar real. Até lá, desenvolver em cenas de teste as mecânicas das fases seguintes que não dependem do prédio.
+O corredor, a escada e o saguão já possuem blockout, feito a partir das fotos e do vídeo do lugar real (`midia-do-predio-real/`). As medidas são estimadas. O saguão atual está inundado e precisa ser adaptado.
 
-- Criar blockout do apartamento do protagonista.
-- Criar um corredor com algumas portas.
-- Criar um apartamento vizinho explorável.
-- Implementar portas e objetos interativos.
-- Configurar iluminação e atmosfera inicial.
-- Criar uma janela com vista para a rua silenciosa e inundada.
-- Validar escala, navegação e sensação espacial.
+- Remover a água do saguão, após confirmação.
+- Criar blockout da guarita de frente para o portão.
+- Conectar guarita, lobby, escada e um andar.
+- Validar escala, visão e tempo de trajeto.
 
-### Fase 3 — Exploração e interação
+### Fase 3 — Protótipo do loop
 
-- Implementar interação com geladeiras, armários e gavetas.
-- Estender a coleta de itens, já existente para munição, armas e cura, aos novos itens.
-- Implementar documentos e objetos investigáveis.
-- Criar o primeiro fluxo de exploração e retorno.
-- Validar se os espaços despertam curiosidade e incentivam a exploração.
+Uma noite curta, de cerca de 5 minutos, sem dinheiro.
 
-### Fase 4 — Sobrevivência e safe point
+- Criar 3 câmeras e o painel, com alerta de movimento.
+- Fazer uma câmera falhar e ser consertada no local.
+- Criar uma porta e uma luz controladas à distância, com energia.
+- Posicionar The Wrapper. O surgimento pela parede ou pelo teto pode ser simplificado nesta fase.
+- Fazer um morador simples circular e disparar o alerta.
+- Implementar início e fim do turno.
 
-- Transformar o inventário existente em uma grade com capacidade limitada e incluir alimentos e chaves.
-- Implementar a passagem do tempo e dos dias.
-- Implementar consumo de alimentos.
-- Implementar fome e seus efeitos de fraqueza.
-- Implementar armazenamento no apartamento do protagonista.
-- Implementar as primeiras funções do safe point.
-- Definir quais estados precisam persistir entre visitas.
-- Implementar dormir e salvar no apartamento.
+**Critério de validação:** o jogador hesita antes de sair da guarita e quer voltar logo. Não avançar enquanto isso não funcionar.
 
-### Fase 5 — Primeiras anomalias
+### Fase 4 — Moradores
 
-- Criar uma ou mais anomalias ambientais.
-- Implementar eventos de áudio e alterações de objetos.
-- Implementar persistência dos eventos necessários.
-- Criar uma situação de exploração com tensão crescente.
-- Implementar uma alteração no apartamento ou corredor após o retorno do jogador.
+- Criar os primeiros moradores e seus apartamentos.
+- Fazer a criatura ameaçar um morador, com sinais perceptíveis.
+- Implementar a invasão de apartamento, com tempo para intervir.
+- Permitir que o jogador entre e abata o monstro.
+- Implementar morte permanente e apartamento vago.
 
-### Fase 6 — Combate e ameaças no prédio
+### Fase 5 — Dinheiro e sequência de noites
 
-Já implementado: vida, pistola com munição e recarga, hitboxes e dano localizado, ansiedade, Vael, VaelKor e The Wrapper.
+- Implementar resultado da noite, pagamento e demissão.
+- Implementar a compra de munição.
+- Implementar a sequência de noites e o salvamento.
+- Balancear a escassez.
 
-- Fazer o jogador começar desarmado e encontrar a pistola no prédio.
-- Definir e implementar a arma corpo a corpo.
-- Implementar o fantasma da meia-noite.
-- Posicionar as criaturas nos ambientes do prédio.
+### Fase 6 — Ameaças e combate no prédio
+
+Já implementado: vida, pistola com munição e recarga, hitboxes e dano localizado, ansiedade e The Wrapper.
+
+- Tornar The Wrapper reconhecível nas câmeras, mas confundível com um morador à primeira vista (sugestão).
+- Implementar o surgimento pela parede e pelo teto.
+- Implementar o cassetete e a stamina.
+- Definir a reação dele à luz e às portas trancadas.
+- Permitir mais de um ativo na mesma noite.
+- Criar a primeira noite de tempestade, depois que os sons funcionarem nas noites normais.
 - Adaptar navegação e percepção a corredores, portas e apartamentos.
-- Balancear dano, munição e frequência dos encontros.
 - Garantir que fugir e evitar sejam respostas viáveis.
-- Validar se o combate contribui para a experiência sem dominar o jogo.
 
-### Fase 7 — Expansão do prédio
+### Fase 7 — Exploração, anomalias e narrativa
 
-- Construir novos apartamentos.
-- Expandir corredores e áreas comuns.
-- Implementar escadarias, elevador e outras áreas conforme o escopo definido.
-- Criar novas rotas e acessos.
-- Desenvolver novas anomalias e eventos.
-- Expandir a progressão narrativa.
-- Integrar a presença da água negra em novos ambientes.
+- Ampliar os interiores dos apartamentos, com objetos e histórias dos moradores.
+- Implementar documentos e objetos investigáveis.
+- Criar anomalias ambientais e anomalias vistas pelas câmeras.
+- Desenvolver a progressão narrativa.
 
-### Fase 8 — Polimento
+### Fase 8 — Expansão do prédio
 
-- Ajustar exploração e ritmo.
-- Balancear fome e recursos.
-- Balancear combate.
+- Completar os 4 andares e adicionar câmeras, moradores e rotas conforme os testes justificarem.
+- Implementar elevadores, se forem confirmados pelo design.
+
+### Fase 9 — Polimento
+
+- Ajustar ritmo e dificuldade das noites.
+- Balancear dinheiro, munição, energia e falhas.
 - Ajustar ansiedade.
-- Melhorar áudio.
-- Otimizar desempenho.
-- Revisar iluminação, materiais e atmosfera.
+- Melhorar áudio, iluminação e materiais.
+- Otimizar desempenho, principalmente das câmeras.
 - Testar persistência e progressão de ponta a ponta.
 
 ---
@@ -1072,9 +1190,10 @@ Descrever:
 - Mecânicas implementadas.
 - Controles.
 - Regras de exploração.
-- Inventário e armazenamento.
-- Fome e consumo de alimentos.
-- Funcionamento do safe point.
+- Câmeras, defeitos e consertos.
+- Guarita, controles à distância e energia.
+- Noites, clima, moradores e pagamento.
+- Inventário.
 - Regras de combate.
 - Sistema de ansiedade.
 - Comportamento das criaturas.

@@ -648,3 +648,103 @@
 - **Decisão, fácil de mudar**: gasta só a pilha escolhida e carrega a arma equipada, se for do mesmo calibre; senão, outra que use essa munição.
 - **Mudado pelo usuário em seguida**: depois de Usar, o jogador clica na arma que quer carregar. Substitui a escolha automática.
 - **Ajustado após teste do usuário**: não ficava claro que a munição estava na mão. A caixa agora segue o cursor, e o texto diz o que fazer e quantas balas entram.
+
+## 2026-12-24 — Tempo e dias: relógio e dormir
+
+- **Decidido pelo usuário**: esta etapa tem só o relógio e a cama; dia e hora no inventário; dormir acrescenta 10 de fome; ao desmaiar às 2h em casa (ainda não implementado), acorda às 10h com 25 a mais de fome.
+- **Decisão de arquitetura**: `GameClock` é o primeiro autoload do jogo, porque luzes, portas e eventos de qualquer cena vão depender da hora.
+- **Decisões, fáceis de mudar**: a madrugada conta como o dia anterior; sem dormir, o dia vira sozinho às 7h.
+- Novos: `game_clock.gd`, `bed.tscn` (modelo provisório) e `clock_test_panel.gd`.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: ritmo, virada do dia, pausa no inventário, cama antes e depois das 22h, inventário bloqueado durante a transição, fome e morte.
+- **Pendente**: salvar ao dormir (depende do estado persistente) e a madrugada: bloqueio da saída, prédio mais escuro, desmaio e fantasma.
+
+## 2026-12-24 — Desmaio às 2h
+
+- **Pedido do usuário**: desmaiar às 2h, com uma animação em que o protagonista pisca os olhos e cai no chão.
+- **Decisões, fáceis de mudar**: o mundo fica parado durante a sequência; em casa, ele acorda onde caiu, e não na cama; fora de casa, a morte vem depois que os olhos se fecham.
+- Novos: `player_faint.gd`, `eyelids.gdshader` e a `HomeArea` do apartamento. O painel de hora virou cena (`clock_test_panel.tscn`), usada também no `test_map`.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: dentro e fora de casa, hora, fome, câmera e mãos restauradas, morte e reinício.
+- **Pendente**: som da queda, e o fantasma na morte fora de casa.
+
+## 2026-12-24 — Fantasma da meia-noite e corredor
+
+- **Decidido pelo usuário**: percebe por visão e ruído; mata em dois golpes, e o primeiro deixa com 1 de vida; tiros o atravessam; a saída do apartamento continua livre depois da meia-noite, por enquanto.
+- **Decisões, fáceis de mudar**: velocidades e tempos; curar-se não zera a contagem de golpes, que vale por noite; o jogador pode atravessar o fantasma; ele some quando o dia começa.
+- Novos: `midnight_ghost.tscn` (modelo provisório), `floor_corridor.tscn` (blockout provisório, sem planta real) e `home_area.gd`, usado também pelo desmaio. A porta de entrada do apartamento agora abre.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: aparição, perseguição, golpes e morte, furtividade, ruído, tiros, segurança do apartamento com a porta aberta e sumiço de manhã.
+- **Pendente**: sons do fantasma, modelo definitivo, sua presença no desmaio fora de casa, bloqueio da saída e prédio mais escuro à noite.
+
+## 2026-12-24 — Elevadores e escadas
+
+- **Pedido do usuário**: dois elevadores, sem funcionar, em frente à porta do apartamento, com uma escada de cada lado, uma para cima e outra para baixo.
+- **Decisões, fáceis de mudar**: a escada contorna os elevadores, para que todos os andares sejam iguais; existem só o 3º, o 4º e o 5º; o fantasma circula pelos três.
+- O hall lateral do corredor, que tinha um elevador e uma escada fictícios, foi removido.
+- Novos: `building.tscn` e `floor_stairs.tscn`.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: subir e descer andando, bloqueios nas pontas, fantasma mudando de andar e atacando fora do 4º, e os testes anteriores.
+- **Pendente**: elevadores funcionando, outros andares, apartamentos dos vizinhos.
+
+## 2026-12-24 — Apartamentos dos vizinhos e primeiras anomalias
+
+- **Pedido do usuário**: criar os apartamentos, com liberdade para ambientes e anomalias.
+- Cinco apartamentos abertos (301, 402, 403, 501, 502), cada um com uma anomalia, e uma porta que responde (503). O 302 e o 303 ficam trancados.
+- **Decisões, fáceis de mudar**: nenhuma anomalia fere o jogador; o fantasma atravessa portas fechadas, entra em três apartamentos e prefere o andar do jogador; a porta de casa pode ser aberta pelo evento do 402, e nada entra por ela.
+- **Sem explicação definida**: origem da água, das pegadas e de quem responde no 503. O nome "seu Anselmo" e os textos são sugestões.
+- **Decisão de arquitetura**: a estrutura do apartamento do protagonista virou `apartment_shell.tscn`, reutilizada no 301 e no 501.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: cada anomalia, fantasma entrando nos apartamentos e os testes anteriores.
+- **Pendente**: persistência das anomalias e dos itens coletados, sons definitivos, balanceamento dos recursos.
+
+## 2026-12-24 — Modelos de interior e alimentos
+
+- **Pedido do usuário**: aplicar os pacotes `Foods` e `Objects_Interior(Village)_Demo`.
+- Trocados os modelos provisórios: maçã, pão e feijão; geladeira, gaveteiro, cadeira e cama; mesas, sofás e móveis dos apartamentos 301, 402, 403, 501 e 502.
+- Casa do protagonista: cozinha no canto da sacada (geladeira que abre, fogão, pia, armário de parede), cadeiras, criados-mudos, guarda-roupa, estante e objetos.
+- **Decisões, fáceis de mudar**: três alimentos novos, com valores e tamanhos sugeridos: leite (20 de fome, 1 x 2), biscoitos (20, 1 x 1) e cereal (30, 2 x 2). Há um de cada no prédio: leite na geladeira do protagonista, com uma maçã; cereal no 301; biscoitos no 501.
+- **Decisão técnica**: só as peças usadas foram extraídas dos FBX (ver `architecture.md`). As demais continuam nos `.rar`.
+- **Corrigido**: as pernas das cadeiras presas no teto do 301 atravessavam o chão da sala do protagonista.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: 35 itens inacessíveis com o móvel fechado e acessíveis com ele aberto, coleta dos alimentos novos, ícones e passagem do jogador pela casa.
+- **Pendente**: o armário de duas portas continua provisório (o pacote não tem um equivalente que abra); confirmar a licença dos pacotes (não veio arquivo de licença); confirmar valores e tamanhos dos alimentos novos.
+
+## 2026-12-24 — Olho mágico
+
+- **Pedido do usuário**: ver o outro lado da porta de entrada do apartamento.
+- **Decisões, fáceis de mudar**: o jogo não pausa; o jogador fica parado e qualquer tecla sai; o fantasma não percebe quem espia; a visão é fixa.
+- Novo: `peephole.tscn`, com script e shader.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: abrir, sair, pausa, porta continuar funcionando, e o fantasma visível no corredor.
+- **Pendente**: som.
+
+## 2026-12-24 — Anomalias dos apartamentos removidas
+
+- **Decidido pelo usuário**: as anomalias dos apartamentos dos vizinhos ficaram ruins e saíram do jogo: água no teto (301), interfone (402), cadeiras (403), passos e pegadas (501), quarto que recua (502) e batidas na porta (503). O fantasma da meia-noite continua.
+- Removidos também os scripts, shaders, sons e textos que só serviam a elas. Os itens coletáveis foram mantidos.
+- **Decisões, fáceis de mudar**: o 403 ficou com duas das oito cadeiras e a TV desligada; o corredor do 502 foi encurtado de 14 para 6 m; o 503 virou uma porta trancada comum.
+- **Pendente**: mobiliar o 301 e o 501, que ficaram quase vazios, e definir novas anomalias.
+
+## 2026-12-26 — Corredor e escada a partir do prédio real
+
+- O usuário enviou fotos e vídeos do prédio (`midia-do-predio-real/`, fora do Git porque há pessoas neles).
+- **Decidido pelo usuário**: o apartamento do protagonista continua em frente aos elevadores.
+- Corredor refeito: hall mais alto e dois braços mais estreitos e baixos, ladrilho com faixa de mosaico, rodapé escuro, paredes brancas, viga, eletrodutos, extintor e placas. Elevadores com porta de madeira. Entradas dos apartamentos com porta almofadada. Escada de granilite com fita, corrimão, hidrante e janelas.
+- **Decisões, fáceis de mudar**: três portas trancadas sem número por andar, como no prédio real; a placa do andar saiu de cima dos elevadores para a parede oposta; a janela da escada acompanha a hora, mas não ilumina.
+- **Medidas estimadas** pelos ladrilhos, supondo 20 cm cada. 
+- **Corrigido**: paredes do corredor sem luz, pelo limite de 8 luzes por objeto. Subiu para 24.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: caminho a pé do 3º ao 5º andar e aos dois braços, navegação do fantasma, portas e elevadores.
+- **Pendente**: saguão inundado, medidas reais e desempenho em computadores fracos com o novo limite de luzes.
+
+## 2026-12-26 — Pé-direito mais alto
+
+- **Pedido do usuário**: o teto do prédio real é mais alto que o normal, no corredor e nos apartamentos.
+- Hall a 3.7 m e braços a 3.0 m, estimados pelas fotos com a porta como régua. Andares a cada 3.9 m, antes 2.9. A escada passou a ter 22 degraus (8 + 6 + 8), antes 16.
+- **Decisão, fácil de mudar**: apartamentos a 3.2 m, sem foto para medir. As lâmpadas subiram junto.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: caminho a pé do 3º ao 5º andar e aos dois braços do 4º, e navegação do fantasma.
+- **Pendente**: conferir a altura real dos apartamentos.
+
+## 2026-12-26 — Lobby inundado (andar 0)
+
+- **Pedido do usuário**: lobby como nas imagens do prédio real, no andar 0, ligado ao resto por novos 1º e 2º andares.
+- Do vídeo e das fotos: elevadores em mármore escuro, escada à esquerda, porta do porão à direita (trancada), paredes creme com mármore claro e faixa escura, lustre, extintores, quadro de avisos, cano vermelho, sofá e enfeites de Natal.
+- 1º e 2º andares repetem o corredor, com todas as portas trancadas. O bloqueio da escada no 3º saiu.
+- **Decisões, fáceis de mudar**: água a 27 cm; tábuas acima dela, porque da escada não se veem os elevadores; enfeites de Natal mantidos (nó `ChristmasDecor`); os dois mostradores marcam 7, como no vídeo.
+- **Inventado, sem foto**: profundidade do saguão (6.4 m) e a porta da rua, de ferro e vidro.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: descida a pé do 4º andar às tábuas e subida ao 1º, limites das tábuas, interação com o elevador e o fantasma chegando até elas.
+- **Desempenho**: os andares novos custam de 1 a 2 ms por quadro no 4º andar (RTX 5060, 1080p).
+- **Pendente**: medidas reais, parte sul do saguão, som da água e a escada acima do 5º.

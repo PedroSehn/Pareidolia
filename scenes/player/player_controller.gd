@@ -44,6 +44,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Chamado pelo sinal died do HealthComponent do jogador.
 ## Provisório: reinicia a cena, até existir um sistema de morte e salvamento.
 func die() -> void:
+	GameClock.reset()
 	get_tree().reload_current_scene.call_deferred()
 
 

@@ -11,6 +11,8 @@ extends AnimatableBody3D
 
 ## Camadas de quem pode estar no caminho: jogador (2) e corpos das criaturas (4).
 const BODY_MASK: int = 2 | 4
+## Grupo de todos os painéis, para quem precisa ignorá-los (o fantasma os atravessa).
+const GROUP: StringName = &"openable_panels"
 ## Tempo (s), desde o uso, em que o painel pode atravessar alguém.
 const PASS_THROUGH_TIME: float = 0.5
 ## Folga (m) da consulta. Atravessando, ela cresce, para alcançar quem está só encostado; sólido,
@@ -40,6 +42,7 @@ var _solid_parts: Array = []
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_closed_transform = transform
 	_solid_parts = [self] + find_children("*", "PhysicsBody3D", true, false)
 	for child: Node in get_children():
@@ -73,6 +76,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_interacted(_interactor: Node3D) -> void:
+	toggle()
+
+
+## Abre se está fechado e fecha se está aberto.
+func toggle() -> void:
 	is_open = not is_open
 	_pass_through_left = PASS_THROUGH_TIME
 	set_physics_process(true)

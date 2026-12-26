@@ -24,6 +24,8 @@ res://
 ├── assets/models/viewmodels/      # Braços em primeira pessoa com pistola e lanterna (PSX Horror FPS Kit)
 ├── assets/models/props/ammo_boxes/ # Caixas de munição: pistol_9mm/, revolver_38_special/, shotgun_12g/
 ├── assets/models/props/healing_items/ # health_bottle/ (frasco verde), first_aid_kit/ (kit vermelho); pacote PSXHealingItems
+├── assets/models/props/interior/  # Móveis e objetos de casa (pacote Objects_Interior Village Demo): meshes/, materials/, textures/
+├── assets/models/props/food/      # Alimentos (pacote Foods): uma cena por alimento, meshes/, materials/, textures/
 ├── assets/models/characters/      # Modelos de criaturas (pasta source/ de cada uma é ignorada pelo Godot)
 │   ├── vael/                      # vael.glb, vael_kor.glb, texturas
 │   ├── wrapper/                   # wrapper.glb (exportado do FBX sem as malhas de controle do rig)
@@ -45,6 +47,8 @@ res://
 │   │   ├── camera_effects.gd      # Coice, tremor e zoom da câmera (class_name CameraEffects)
 │   │   ├── watched_feedback.gd    # Bordas vermelhas + som ao ser observado (class_name WatchedFeedback)
 │   │   ├── watched_feedback.gdshader
+│   │   ├── player_faint.gd        # Desmaio das 2h (class_name PlayerFaint)
+│   │   ├── eyelids.gdshader       # Pálpebras fechando
 │   │   ├── anxiety_audio.gd       # Coração conforme a ansiedade (class_name AnxietyAudio)
 │   │   ├── static_feedback.gd     # Estática na visão perto de criaturas (class_name StaticFeedback)
 │   │   └── static_feedback.gdshader
@@ -83,8 +87,25 @@ res://
 │       ├── test_color_switch.gd   # Objeto exclusivo de teste
 │       ├── door_test.tscn         # Corredor e quatro cômodos ligados por seis portas; móveis com itens na sala grande
 │       ├── player_apartment_test.tscn # Apartamento do protagonista, com jogador e HUD
+│       ├── clock_test_panel.tscn, .gd # Exclusivo de teste: mostra e adianta a hora
 │       ├── navigation_bake_on_start.gd # Exclusivo de teste: gera a malha de navegação ao iniciar
 │       └── blood_spurt_test_spawner.gd # Exclusivo de teste
+├── scenes/anomalies/midnight_ghost/ # Fantasma da meia-noite (class_name MidnightGhost)
+├── scenes/building/corridors/
+│   └── floor_corridor.tscn        # Corredor do andar, baseado no prédio real
+├── scenes/building/stairwell/
+│   ├── floor_stairs.tscn          # Escada de um andar ao seguinte
+│   └── stairwell_window.tscn, .gd # Janela do patamar, clara ou escura conforme a hora (class_name StairwellWindow)
+├── scenes/building/lobby/         # lobby.tscn: saguão inundado, no andar 0
+├── scenes/building/elevator/
+│   └── elevator_door.tscn         # Porta de elevador, sem funcionar
+├── scenes/building/building.tscn  # Andares empilhados e navegação
+├── scenes/apartments/player_apartment/
+│   ├── home_area.gd               # Área que conta como estar em casa (class_name HomeArea)
+│   ├── player_apartment.tscn      # Blockout do apartamento
+│   └── bed.tscn, bed.gd           # Cama: dormir e encerrar o dia (class_name Bed)
+├── scripts/systems/time/
+│   └── game_clock.gd              # Dia e hora (autoload GameClock)
 ├── scripts/utilities/
 │   ├── collider_material.gd       # Material visível de um colisor; usado pela lanterna e pelos passos (class_name ColliderMaterial)
 │   └── corpse_collision.gd        # Desliga colisão e gatilhos de criatura morta (class_name CorpseCollision)
@@ -153,6 +174,7 @@ Player (CharacterBody3D) — PlayerController
 ├── AnxietyAudio — Heartbeat (ligado a anxiety_changed)
 ├── StaticFeedback (CanvasLayer, layer 0) — ScreenEffect (ColorRect + shader)
 ├── Subtitles (instância, CanvasLayer, layer 1: abaixo do inventário)
+├── PlayerFaint (CanvasLayer, layer 3: desmaio das 2h; roda com o jogo pausado) — Eyelids, Day
 ├── InventoryScreen (instância, CanvasLayer, layer 2: acima do HUD; roda com o jogo pausado)
 └── PsxScreen (CanvasLayer, layer 0, último dos efeitos de tela: aplicado depois dos outros efeitos e abaixo do HUD)
     └── ScreenEffect (ColorRect com psx_screen_horror.tres)
@@ -214,7 +236,7 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 - `ItemDropper` tira um item do inventário e cria a cena dele no chão. Os itens esperam o fim da pausa e saem um por quadro, para cada um enxergar os anteriores ao procurar lugar.
 - **Item novo**: criar o `.tres`, com `grid_size` e `pickup_scene_path`, e uma cena com `ItemPickup`, como `apple.tscn`.
 - Itens iniciais: `starting_items` do `ItemInventory` e `starting_weapons` do `WeaponInventory`, em `player.tscn`.
-- Os modelos dos alimentos (`assets/models/props/food/`) são provisórios, feitos de formas simples.
+- Os modelos dos alimentos vêm do pacote Foods. A cena de cada um em `assets/models/props/food/` é usada pelo item no mundo e pelo ícone.
 
 ## Fome (HungerComponent)
 
@@ -222,6 +244,21 @@ A pistola é a única arma por enquanto. O script `firearm.gd` (`Firearm`) serve
 - Emite `weakness_changed` (0 a 1) só ao trocar de faixa. Como na ansiedade, o componente não conhece quem reage: novos efeitos da fome devem se ligar a esse sinal.
 - `HealthComponent.set_weakness` reduz `max_health` até metade de `normal_max_health` e ajusta a vida atual na mesma proporção.
 - O HUD lê `level` e `stage` a cada quadro para a barra de fome, com as cores do `InventoryScreen`. O `InventoryScreen` lê `stage` para o texto. O monitor de batimentos usa a vida normal como referência, para a fraqueza também aparecer nele.
+
+## Tempo e dias (GameClock)
+
+- Guarda `day`, `hour` e `minute`. O dia vai das 7h às 7h: a madrugada pertence ao dia que ainda não terminou.
+- Emite `hour_changed(hour)` a cada hora cheia e `day_started(day)` quando o dia começa. Quem reage à hora se liga a esses sinais; o relógio não conhece ninguém.
+- O ritmo é `real_seconds_per_minute` (2 s), no próprio script. Para com a árvore pausada.
+- `advance(minutes)` passa por todas as horas no caminho. `start_next_day()` pula direto para as 7h, ou para outra hora informada, sem emitir as horas da noite.
+- `Bed` (`scenes/apartments/player_apartment/`) consulta `can_sleep()`, pausa o jogo, escurece a tela, chama `start_next_day()` e soma a fome da noite (`night_hunger`). A transição (`SleepScreen`) fica na própria cama e roda com o jogo pausado.
+- O `InventoryScreen` lê a hora ao abrir. `PlayerController.die` chama `reset()` antes de recarregar a cena (provisório, até existir salvamento).
+
+## Desmaio (PlayerFaint)
+
+- Nó de `player.tscn` ligado a `GameClock.hour_changed`. Às 2h, pausa o jogo e roda a sequência com um `Tween`: move o `CameraPivot` (queda) e as pálpebras (`eyelids.gdshader`, parâmetro `closed`), e tira da visão a arma e a lanterna (`held_items`).
+- **Em casa ou fora**: `HomeArea.has_body(body)`. A `HomeArea` fica no apartamento do protagonista e inclui as sacadas. Uma cena sem essa área conta como fora de casa.
+- Em casa: `start_next_day(WAKE_HOUR)`, soma `faint_hunger` e devolve câmera e mãos à posição original. Fora: despausa e chama `HealthComponent.kill()`.
 
 ## Vida e dano localizado
 
@@ -318,6 +355,40 @@ Wrapper (CharacterBody3D) — wrapper.gd
 - **Recentralização**: nos clipes de caminhada e repouso o corpo fica 0.3 m atrás da origem; no do bote, não. `Visuals` é deslocado durante o bote, senão a criatura atravessaria a câmera.
 - **Morte**: sem animação própria. O `wrapper.gd` tomba `Visuals` em torno dos pés, para longe do jogador, e avisa o `WrapperDeathPose` (`collapse` no início, `land` na batida). Este aponta cada osso para uma pose esparramada (`LIMP_POSE`): a cabeça bate no chão e quica, vêm os espasmos (até ~1.6 s depois da batida) e a cabeça tomba para o lado.
 - Ossos com ponto no nome (`thigh.L`): um `bone_name` errado no `BoneAttachment3D` não gera erro, e a hitbox fica parada na origem.
+
+## Fantasma da meia-noite (MidnightGhost)
+
+- `scenes/anomalies/midnight_ghost/`. Máquina de estados: `ABSENT`, `WANDERING`, `PAUSED`, `CHASING`, `ATTACKING`, `RECOVERING`.
+- **Aparição**: ligado a `GameClock.hour_changed` e `day_started`. À meia-noite, surge no `Marker3D` do grupo `ghost_spawn_points` mais longe da câmera. Se a cena carregar de madrugada, surge logo. Some quando o dia começa.
+- **Percepção**: `DetectionArea` (20 m), ângulo de visão e raio até o jogador; `NoiseEmitter` pelo grupo `noise_listeners`. Ignora quem está na `HomeArea`.
+- **Sem colisão com jogador e tiros**: camada 0 e nenhuma `Hitbox`. A máscara é só o cenário.
+- **Portas**: ignora a colisão dos `OpenablePanel` (grupo `openable_panels`), mas eles ainda bloqueiam a visão. Vagando, sorteia destinos até achar um no andar do jogador.
+- **Não entra em casa** porque a malha de navegação não inclui o apartamento. Ele vaga pelo mapa de navegação inteiro: malhas novas não devem cobrir o apartamento do protagonista.
+- **Modelo provisório**: malhas simples com um material preto sem luz. Os braços giram no nó `Arms`.
+
+## Prédio
+
+- `building.tscn` empilha o lobby (andar 0) e cinco andares (1º ao 5º), a cada 3.9 m. A origem é a porta do protagonista, no 4º, com o corredor em -Z. Guarda o que muda entre andares: placa, apartamentos, bloqueio da escada no 5º e pontos de aparição do fantasma.
+- `floor_corridor.tscn` é igual em todo andar: hall dos elevadores (6.1 x 2.2 m, teto a 3.7 m) e um braço de cada lado (1.65 m de largura, teto a 3.0 m), com as portas trancadas que se repetem, os vãos das portas dos vizinhos e uma instância de `floor_stairs.tscn`. No hall, quem fecha o lado sul é o apartamento de lá, com um revestimento branco por cima.
+- **Luzes**: o Compatibility limita as luzes por objeto. Por isso hall e braços são objetos separados, e `max_lights_per_object` subiu de 8 para 24 (medido: até 22 luzes alcançam um trecho). Passando do limite, uma parede fica sem luz.
+- **Materiais**: em `assets/materials/building/` e `assets/materials/floors/` (`hall_tiles`, `granilite`). As texturas de `assets/textures/building/` foram recortadas das fotos do prédio real, que ficam em `midia-do-predio-real/`, fora do Git e da importação do Godot.
+- As portas, placas e apartamentos de cada andar são instanciados em `building.tscn`. Vão sem apartamento recebe `locked_door.tscn`.
+- `floor_stairs.tscn` leva do seu andar ao de cima: sai do lado esquerdo dos elevadores, passa por trás deles e chega ao lado direito do andar seguinte. Os degraus são só visuais; a colisão são rampas com a superfície `stairs`.
+- **Elevadores**: `elevator_door.tscn`, um `Interactable` com `PlayerThought`, sem script próprio.
+- **Navegação**: uma malha escrita à mão em `building.tscn` cobre os cinco andares, as escadas e as tábuas do lobby. Mudar corredor ou escada exige ajustá-la.
+- Os apartamentos 301, 402 e 501 têm malha própria, ligada ao corredor por um `NavigationLink3D` na porta. O do protagonista, o 403 e o 502 não têm: o fantasma não entra neles.
+- **Lobby**: `lobby.tscn` tem a mesma largura e a mesma posição de elevadores e escada do hall dos andares, e usa a própria instância de `floor_stairs.tscn` (primeiro lance com degraus de mármore). A água fica a 0.27 m do piso, entre o 1º e o 2º degrau.
+- **Tábuas do lobby** (`Walkway`): único lugar seco. `WaterBarrier` impede o jogador de sair delas; fica só na camada 3, que o jogador respeita e que não bloqueia tiros nem a interação.
+- **Água negra**: `assets/materials/water/black_water.tres`, aplicável a qualquer plano. O shader procura o reflexo na imagem da tela, porque o `ReflectionProbe` não teve efeito no Compatibility. O que está fora da tela não é refletido.
+- `sealed_apartment_front.tscn` fecha o lado sul do hall onde não há apartamento construído (101 e 201).
+- **Novo andar**: instanciar o corredor 3.9 m acima ou abaixo, mover o bloqueio da escada e estender a malha.
+
+## Apartamentos dos vizinhos
+
+Cada apartamento é uma cena em `scenes/apartments/neighbor_apartments/`, sem script próprio.
+
+- O 301 e o 501 usam a origem do apartamento do protagonista, a 3.9 m de altura dele. Mover um exige mover os outros.
+- Nos demais, a origem é o meio da porta, com o interior em -Z.
 
 ## Coração (AnxietyAudio)
 
@@ -438,7 +509,8 @@ Flashlight (Node3D)
 
 ## Autoloads
 
-Nenhum autoload do jogo. O único existente (`_mcp_game_helper`) pertence ao plugin de editor `addons/godot_ai`.
+- `GameClock` (`scripts/systems/time/game_clock.gd`): dia e hora. É global porque o tempo vale para o prédio inteiro e continua entre cenas.
+- `_mcp_game_helper`: pertence ao plugin de editor `addons/godot_ai`.
 
 ## Configuração do projeto
 
@@ -459,8 +531,8 @@ Nenhum autoload do jogo. O único existente (`_mcp_game_helper`) pertence ao plu
 
 ## Apartamento do protagonista (blockout)
 
-- `scenes/apartments/player_apartment/player_apartment.tscn`: só geometria CSG, colisão, luzes, mesa, sofá e a bancada da cozinha. Não contém jogador nem scripts.
-- Escala: 1 pixel da planta provisória = 1 cm. Pé-direito de 2.7 m, vãos de 2.1 m de altura.
+- `scenes/apartments/player_apartment/player_apartment.tscn`: móveis, luzes, cama e porta de entrada. Paredes, pisos, teto e sacadas ficam em `scenes/apartments/apartment_shell.tscn`, usada também pelo 301 e pelo 501, que têm a mesma planta. Não contém jogador.
+- Escala: 1 pixel da planta provisória = 1 cm. Pé-direito de 3.2 m, como nos apartamentos dos vizinhos. A laje da `apartment_shell` vai até 3.8 m, para não abrir um vão entre os andares na fachada; vãos de 2.1 m de altura.
 - `Walls` é um `CSGCombiner3D`: paredes inteiras, com os vãos recortados por caixas de subtração (`*Opening`). Mover uma porta é mover a caixa do vão. Os recortes devem ficar depois das paredes na árvore.
 - Os pisos ficam fora do combinador, uma caixa por cômodo, para que cada um mantenha seu material e o som dos passos.
 
@@ -475,12 +547,26 @@ Panel (AnimatableBody3D, camada do cenário) — openable_panel.gd; origem na do
 
 - `Interactable.interacted` alterna entre aberto e fechado. O painel gira (`open_angle_degrees`), desliza (`open_offset`), ou os dois. A pose na cena é a fechada.
 - **Quem está no caminho**: nos primeiros 0.5 s após o uso (`PASS_THROUGH_TIME`), o painel atravessa o jogador e as criaturas, com a colisão entre eles desligada. Depois fica sólido: quem ainda estiver dentro é afastado pela física, e o painel espera o caminho livre para terminar. É o padrão do projeto para tudo que abre.
-- **Porta** (`door.tscn`): origem no centro do vão, no chão. Abre para -Z, que deve apontar para dentro do cômodo. O batente (`Trim`) é só visual.
-- **Móveis** (`furniture/`): origem no centro, no chão, com a frente em -Z. O corpo é CSG; as partes móveis são `OpenablePanel`. As cenas são vazias: quem monta o ambiente coloca os itens.
+- **Porta** (`door.tscn`): origem no centro do vão, no chão. Abre para -Z, que deve apontar para dentro do cômodo. `entrance_door.tscn` herda dela, com madeira escura almofadada, para as entradas dos apartamentos. O batente (`Trim`) é só visual.
+- **Móveis** (`furniture/`): origem no centro, no chão, com a frente em -Z. O corpo da geladeira e do gaveteiro é um `StaticBody3D` com malha do pacote e colisão em caixas, com prateleiras; o do armário ainda é CSG. As partes móveis são `OpenablePanel`. As cenas são vazias: quem monta o ambiente coloca os itens.
   - Geladeira e armário: os itens são filhos do móvel, sobre as prateleiras.
   - Gaveteiro: os itens são filhos da gaveta (`TopDrawer`, `MiddleDrawer`, `BottomDrawer`), com "filhos editáveis" ativado na instância.
 - Os itens são os mesmos coletáveis do resto do jogo. Fechado, o painel barra o raio de interação; não há regra própria para itens guardados.
 - O estado (`is_open`, itens pegos) é local: ainda não persiste entre cenas.
+
+## Modelos dos pacotes de interior e alimentos
+
+- Cada pacote é um único FBX com todos os objetos. Só as peças usadas foram extraídas, cada uma num `ArrayMesh` (`.res`), já em escala real (as originais são cerca de 20% maiores), com a origem no centro da base.
+- Móveis têm a frente em -Z, como os que abrem. Alimentos, quadros e livros têm a frente em +Z, a do ícone do inventário.
+- Um material `.tres` por textura, com filtro nearest e recorte de transparência só onde a textura precisa.
+- Móveis parados são `StaticBody3D` com uma caixa de colisão e o metadado `surface`. Objetos pequenos e presos à parede são só `MeshInstance3D`.
+
+## Olho mágico (Peephole)
+
+- `scenes/interactables/door/peephole.tscn`: filho do painel da porta, com a origem no meio da espessura. -Z é o lado de quem espia; `OuterPoint` marca a câmera, do outro lado. Só a porta de entrada do protagonista tem um.
+- A imagem vem de um `SubViewport`, desenhado apenas durante o uso e exibido em tela cheia por `peephole.gdshader` (lente grande-angular). `half_fov_degrees` do shader deve ser metade do `fov` da câmera.
+- A câmera do jogador continua sendo a principal, para não afetar quem usa `get_camera_3d()` (fantasma, estática) nem o som.
+- Durante o uso, o `_physics_process` do jogador fica desligado, e a entrada é consumida em `_input`. Uma pausa (inventário, desmaio) encerra a espiada.
 
 ## Mapa de testes (test_map)
 

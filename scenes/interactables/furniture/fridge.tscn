@@ -2,137 +2,130 @@
 
 [ext_resource type="Script" path="res://scripts/components/interaction/openable_panel.gd" id="1_panel"]
 [ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="2_interactable"]
-[ext_resource type="Resource" path="res://resources/surfaces/metal.tres" id="surface_metal"]
+[ext_resource type="Resource" path="res://resources/surfaces/metal.tres" id="surface"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/fridge_body.res" id="fridge_body"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/fridge_door.res" id="fridge_door"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/fridge_freezer_door.res" id="fridge_freezer_door"]
 
-[sub_resource type="StandardMaterial3D" id="Enamel"]
-albedo_color = Color(0.5, 0.5, 0.46, 1)
-metallic_specular = 0.1
-metadata/surface = ExtResource("surface_metal")
+[sub_resource type="BoxShape3D" id="BodyLeftSide"]
+size = Vector3(0.05, 1.774, 0.62)
 
-[sub_resource type="StandardMaterial3D" id="Inside"]
-albedo_color = Color(0.55, 0.57, 0.55, 1)
-metallic_specular = 0.1
-metadata/surface = ExtResource("surface_metal")
+[sub_resource type="BoxShape3D" id="BodyRightSide"]
+size = Vector3(0.05, 1.774, 0.62)
 
-[sub_resource type="StandardMaterial3D" id="Handle"]
-albedo_color = Color(0.55, 0.55, 0.52, 1)
-metallic_specular = 0.1
+[sub_resource type="BoxShape3D" id="BodyBack"]
+size = Vector3(0.71, 1.774, 0.12)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-material = SubResource("Enamel")
-size = Vector3(0.7, 1.2, 0.05)
+[sub_resource type="BoxShape3D" id="BodyBottom"]
+size = Vector3(0.71, 0.06, 0.57)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
-size = Vector3(0.7, 1.2, 0.05)
+[sub_resource type="BoxShape3D" id="BodyDivider"]
+size = Vector3(0.71, 0.05, 0.57)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-material = SubResource("Handle")
-size = Vector3(0.03, 0.4, 0.04)
+[sub_resource type="BoxShape3D" id="BodyTop"]
+size = Vector3(0.71, 0.06, 0.57)
 
-[sub_resource type="BoxMesh" id="BoxMesh_4"]
-material = SubResource("Enamel")
-size = Vector3(0.7, 0.49, 0.05)
+[sub_resource type="BoxShape3D" id="BodyLowerShelf"]
+size = Vector3(0.71, 0.025, 0.42)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
-size = Vector3(0.7, 0.49, 0.05)
+[sub_resource type="BoxShape3D" id="BodyMiddleShelf"]
+size = Vector3(0.71, 0.025, 0.42)
 
-[sub_resource type="BoxMesh" id="BoxMesh_6"]
-material = SubResource("Handle")
-size = Vector3(0.03, 0.2, 0.04)
+[sub_resource type="BoxShape3D" id="BodyUpperShelf"]
+size = Vector3(0.71, 0.025, 0.42)
+
+[sub_resource type="BoxShape3D" id="BodyFreezerShelf"]
+size = Vector3(0.71, 0.025, 0.42)
+
+[sub_resource type="BoxShape3D" id="DoorFrontCollision"]
+size = Vector3(0.78, 1.187, 0.06)
+
+[sub_resource type="BoxShape3D" id="FreezerDoorFrontCollision"]
+size = Vector3(0.78, 0.524, 0.06)
 
 [node name="Fridge" type="Node3D"]
 
-[node name="Body" type="Node3D" parent="."]
+[node name="Body" type="StaticBody3D" parent="."]
+metadata/surface = ExtResource("surface")
 
-[node name="LeftSide" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.895, 0)
-use_collision = true
-size = Vector3(0.04, 1.71, 0.65)
-material = SubResource("Enamel")
+[node name="Mesh" type="MeshInstance3D" parent="Body"]
+mesh = ExtResource("fridge_body")
 
-[node name="RightSide" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.895, 0)
-use_collision = true
-size = Vector3(0.04, 1.71, 0.65)
-material = SubResource("Enamel")
+[node name="LeftSide" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.381, 0.887, 0.025)
+shape = SubResource("BodyLeftSide")
 
-[node name="Back" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.895, 0.305)
-use_collision = true
-size = Vector3(0.62, 1.71, 0.04)
-material = SubResource("Inside")
+[node name="RightSide" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.381, 0.887, 0.025)
+shape = SubResource("BodyRightSide")
 
-[node name="Bottom" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.02)
-use_collision = true
-size = Vector3(0.62, 0.04, 0.61)
-material = SubResource("Inside")
+[node name="Back" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.887, 0.275)
+shape = SubResource("BodyBack")
 
-[node name="Divider" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.02)
-use_collision = true
-size = Vector3(0.62, 0.04, 0.61)
-material = SubResource("Inside")
+[node name="Bottom" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+shape = SubResource("BodyBottom")
 
-[node name="Top" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.73, -0.02)
-use_collision = true
-size = Vector3(0.62, 0.04, 0.61)
-material = SubResource("Enamel")
+[node name="Divider" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+shape = SubResource("BodyDivider")
 
-[node name="LowerShelf" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.02)
-use_collision = true
-size = Vector3(0.62, 0.02, 0.53)
-material = SubResource("Inside")
+[node name="Top" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.744, 0)
+shape = SubResource("BodyTop")
 
-[node name="UpperShelf" type="CSGBox3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0.02)
-use_collision = true
-size = Vector3(0.62, 0.02, 0.53)
-material = SubResource("Inside")
+[node name="LowerShelf" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3625, 0.025)
+shape = SubResource("BodyLowerShelf")
+
+[node name="MiddleShelf" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6875, 0.025)
+shape = SubResource("BodyMiddleShelf")
+
+[node name="UpperShelf" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9825, 0.025)
+shape = SubResource("BodyUpperShelf")
+
+[node name="FreezerShelf" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5025, 0.025)
+shape = SubResource("BodyFreezerShelf")
 
 [node name="Door" type="AnimatableBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0, -0.3)
 sync_to_physics = false
 script = ExtResource("1_panel")
 open_angle_degrees = 100.0
 move_duration = 0.5
+metadata/surface = ExtResource("surface")
 
-[node name="Front" type="MeshInstance3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.645, 0)
-mesh = SubResource("BoxMesh_1")
+[node name="Mesh" type="MeshInstance3D" parent="Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0, 0.3)
+mesh = ExtResource("fridge_door")
 
 [node name="FrontCollision" type="CollisionShape3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.645, 0)
-shape = SubResource("BoxShape3D_2")
-
-[node name="Handle" type="MeshInstance3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64, 0.95, -0.045)
-mesh = SubResource("BoxMesh_3")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.62, 0)
+shape = SubResource("DoorFrontCollision")
 
 [node name="Interactable" type="Node" parent="Door"]
 script = ExtResource("2_interactable")
 prompt_text = "Geladeira"
 
 [node name="FreezerDoor" type="AnimatableBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39, 0, -0.3)
 sync_to_physics = false
 script = ExtResource("1_panel")
 open_angle_degrees = 100.0
 move_duration = 0.5
+metadata/surface = ExtResource("surface")
 
-[node name="Front" type="MeshInstance3D" parent="FreezerDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0)
-mesh = SubResource("BoxMesh_4")
+[node name="Mesh" type="MeshInstance3D" parent="FreezerDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0, 0.3)
+mesh = ExtResource("fridge_freezer_door")
 
 [node name="FrontCollision" type="CollisionShape3D" parent="FreezerDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.5, 0)
-shape = SubResource("BoxShape3D_5")
-
-[node name="Handle" type="MeshInstance3D" parent="FreezerDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64, 1.42, -0.045)
-mesh = SubResource("BoxMesh_6")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 1.498, 0)
+shape = SubResource("FreezerDoorFrontCollision")
 
 [node name="Interactable" type="Node" parent="FreezerDoor"]
 script = ExtResource("2_interactable")

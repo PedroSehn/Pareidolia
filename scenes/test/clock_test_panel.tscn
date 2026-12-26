@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/clock_test_panel.gd" id="4_clock_panel"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="5_interactable"]
+
+[sub_resource type="BoxMesh" id="ButtonMesh"]
+size = Vector3(0.3, 1, 0.3)
+
+[sub_resource type="BoxShape3D" id="ButtonShape"]
+size = Vector3(0.3, 1, 0.3)
+
+[node name="ClockTestPanel" type="StaticBody3D"]
+script = ExtResource("4_clock_panel")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("ButtonMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("ButtonShape")
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+billboard = 1
+pixel_size = 0.003
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("5_interactable")
+prompt_text = "Avançar 1 hora"
+
+[connection signal="interacted" from="Interactable" to="." method="_on_interactable_interacted"]

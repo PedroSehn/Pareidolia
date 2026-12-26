@@ -111,10 +111,17 @@ custom_minimum_size = Vector2(168, 90)
 layout_mode = 2
 script = ExtResource("2_monitor")
 
-[node name="Hunger" type="Label" parent="Margin/Rows/Status"]
-unique_name_in_owner = true
+[node name="Texts" type="VBoxContainer" parent="Margin/Rows/Status"]
 layout_mode = 2
 size_flags_vertical = 8
+
+[node name="Clock" type="Label" parent="Margin/Rows/Status/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Hunger" type="Label" parent="Margin/Rows/Status/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Body" type="HBoxContainer" parent="Margin/Rows"]
 layout_mode = 2

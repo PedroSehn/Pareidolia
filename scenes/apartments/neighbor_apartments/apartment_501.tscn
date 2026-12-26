@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/apartments/apartment_shell.tscn" id="shell"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/entrance_door.tscn" id="door"]
+[ext_resource type="NavigationMesh" path="res://scenes/apartments/neighbor_apartments/shell_navigation.tres" id="shellnav"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/drawer_unit.tscn" id="drawers"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/health_bottle.tscn" id="bottle"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/bread.tscn" id="bread"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/cookies.tscn" id="cookies"]
+
+[node name="Apartment501" type="Node3D"]
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="EntranceDoor" parent="." instance=ExtResource("door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -0.545, 0, -3.16)
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("shellnav")
+
+[node name="DoorLink" type="NavigationLink3D" parent="."]
+start_position = Vector3(-0.545, 0, -4.1)
+end_position = Vector3(-0.545, 0, -2.4)
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="DrawerUnit" parent="Furniture" instance=ExtResource("drawers")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.05, 0, -2.3)
+
+[node name="HealthBottle" parent="Furniture/DrawerUnit/TopDrawer" instance=ExtResource("bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.02, -0.05)
+
+[node name="Cookies" parent="Furniture/DrawerUnit/MiddleDrawer" instance=ExtResource("cookies")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.1, 0.02, -0.05)
+
+[node name="Bread" parent="Furniture/DrawerUnit/BottomDrawer" instance=ExtResource("bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.02, -0.1)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="HallLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -1.58)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 1.035
+shadow_enabled = true
+omni_range = 7.4
+
+[node name="BedroomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 2.8, -1.58)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 0.69
+shadow_enabled = true
+omni_range = 4.9
+
+[editable path="Furniture/DrawerUnit"]

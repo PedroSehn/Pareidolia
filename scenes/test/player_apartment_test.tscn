@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://scenes/apartments/player_apartment/player_apartment.tscn" id="1_apartment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/test/clock_test_panel.tscn" id="4_clock_panel"]
+[ext_resource type="PackedScene" path="res://scenes/building/building.tscn" id="5_building"]
+[ext_resource type="PackedScene" path="res://scenes/anomalies/midnight_ghost/midnight_ghost.tscn" id="6_ghost"]
 
 [sub_resource type="Environment" id="Environment_test"]
 background_mode = 1
@@ -18,6 +21,12 @@ environment = SubResource("Environment_test")
 
 [node name="PlayerApartment" parent="." instance=ExtResource("1_apartment")]
 
+[node name="Building" parent="." instance=ExtResource("5_building")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.545, 0, -3.235)
+
+[node name="MidnightGhost" parent="." instance=ExtResource("6_ghost")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -4.335)
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0.1, -1.35)
 
@@ -25,3 +34,6 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.5, 0.1, -1.35)
 interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
 weapon_inventory = NodePath("../Player/WeaponInventory")
 hunger_component = NodePath("../Player/HungerComponent")
+
+[node name="ClockTestPanel" parent="." instance=ExtResource("4_clock_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, -2.7)

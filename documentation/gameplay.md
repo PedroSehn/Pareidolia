@@ -41,11 +41,33 @@ O jogo começa com o cursor livre. Ele só é capturado após um clique na janel
 - Nos primeiros 0.5 s, ao abrir ou fechar, ela passa por quem estiver no caminho. Depois fica sólida: afasta quem ainda estiver dentro e espera o caminho livre para terminar.
 - Marcas de tiro e sangue acompanham a porta.
 - As criaturas não abrem portas. Por enquanto, as portas não fazem som e só existem nos mapas de teste.
+- **Olho mágico**: na porta de entrada do protagonista, pelo lado de dentro. Mirar nele e usar E mostra o corredor por uma lente redonda. O tempo continua passando, e o jogador fica parado; qualquer tecla ou clique sai.
+
+### Elevadores e escadas
+
+- Em frente à porta do apartamento há dois elevadores. Não funcionam: usá-los mostra a legenda "O elevador não responde."
+- As escadas ficam dos dois lados deles. Em todo andar, a da esquerda sobe e a da direita desce.
+- Dá para ir do lobby (andar 0) ao 5º andar. Acima dele, a escada está bloqueada por uma porta.
+- No 1º e no 2º andar, todas as portas estão trancadas.
+- **Lobby**: inundado pela água negra. Da escada saem tábuas acima da água, de onde se vê o saguão e se alcança um elevador. Não dá para sair delas, e a água nunca toca o jogador.
+- Uma placa na parede em frente aos elevadores, ao lado da porta do apartamento, mostra o andar.
+- A janela dos patamares fica clara de dia e escura à noite.
+- Em todo andar há três portas sem número, sempre trancadas: uma de serviço e duas no braço leste do corredor.
+
+### Apartamentos dos vizinhos
+
+- Dá para entrar em cinco: 301, 402, 403, 501 e 502. O 302, o 303 e o 503 ficam trancados.
+- **301** e **501** têm a mesma planta do apartamento do protagonista e estão quase sem móveis.
+- **402** (seu Anselmo): mesa posta para dois, com a comida ainda morna. O interfone está mudo.
+- **403**: um cômodo com duas cadeiras diante de uma TV que não liga.
+- **502**: um corredor curto com um quarto no fundo.
+- Há alimentos, cura ou munição em todos os que abrem. Nenhum tem anomalias por enquanto.
 
 ### Móveis
 
 - Geladeira (com congelador), armário de duas portas e gaveteiro de três gavetas. E abre e fecha cada parte.
 - Os itens aparecem dentro, em 3D, e são pegos um a um com E. Com o móvel fechado, não dá para pegá-los.
+- A casa do protagonista tem uma geladeira, na cozinha. O fogão, a pia, os armários de parede, o guarda-roupa e as estantes são só cenário.
 - Itens em gavetas se movem com elas. As partes que abrem seguem a mesma regra das portas para quem está no caminho.
 
 ## Armas
@@ -129,6 +151,18 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - Ao morrer, tomba para longe do jogador, a cabeça bate no chão, o corpo tem espasmos por pouco mais de 1 s e fica imóvel.
 - **Dano** (100 de vida): 2 tiros na cabeça (1 à queima-roupa) ou 4 no tronco. As pernas recebem metade, mas um tiro nelas enquanto ele se aproxima o derruba por cerca de 2 s.
 
+### Fantasma da meia-noite
+
+- Silhueta preta de um homem de sobretudo e chapéu (modelo provisório). Surge à meia-noite, na ponta do corredor do 4º andar mais longe do jogador, e some quando o dia começa.
+- Vaga a 1.0 m/s, com paradas, pelos cinco andares e escadas, até as tábuas do lobby, preferindo o andar do jogador. Ao ver o jogador (até 20 m, campo de visão de 140°), persegue a 3.2 m/s: mais rápido que andar, mais lento que correr.
+- Ouve corrida (9 m) e tiros (30 m) e vai até a origem do som a 2.0 m/s. Andando fora da vista dele, o jogador não é notado. Sem encontrar ninguém, procura por 4 s e volta a vagar.
+- **Mata em dois golpes por noite**: o primeiro deixa o jogador com 1 de vida; o segundo mata, mesmo que ele tenha se curado. Depois de golpear, fica 3 s parado.
+- Tiros o atravessam, e o jogador também pode passar por ele.
+- Ansiedade: +0.15/s enquanto ele enxerga o jogador, +0.5 por golpe.
+- Atravessa portas fechadas e entra no 301, no 402 e no 501. Uma porta fechada ainda esconde o jogador da vista dele. Não entra no 403 nem no 502.
+- Nunca entra no apartamento do protagonista nem ataca quem está nele, mesmo com a porta aberta. Pode parar do lado de fora.
+- Teste: em `player_apartment_test.tscn`, adiantar a hora no painel do quarto e sair pela porta de entrada.
+
 ### Sangue
 - **Todo tiro que fere** solta uma pequena nuvem e gotas para os dois lados. Ainda sem som.
 - **Morte por tiro num ponto crítico**: nuvem, pedaços de carne que ficam no chão, sangue que atravessa o corpo e suja o que estiver atrás, e um jato em cinco pulsos que acompanha o corpo caindo. Nas paredes o sangue escorre, e uma poça cresce sob o ferimento.
@@ -143,7 +177,7 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 
 ## Inventário
 
-- Pausa o jogo e mostra uma grade de 10 x 5. Cada item ocupa espaço conforme seu tamanho, com seu modelo 3D. O retrato, o monitor de batimentos e o texto de fome ficam no canto superior esquerdo.
+- Pausa o jogo e mostra uma grade de 10 x 5. Cada item ocupa espaço conforme seu tamanho, com seu modelo 3D. O retrato, o monitor de batimentos, o dia, a hora e o texto de fome ficam no canto superior esquerdo.
 - Funciona com o mouse ou com o teclado (W/A/S/D ou setas). O cursor aparece enquanto está aberto.
 - Escolher um item (clique ou E) abre uma janela: **Usar** (cura, alimentos e munição), **Mover** e **Soltar**.
 - Usar munição põe a caixa na mão: ela sai do lugar e segue o cursor. As armas que a aceitam ficam acesas, e o resto escurece. Apontar para uma mostra quantas balas entram; clicar nela completa o pente na hora, sem animação, só com o som da arma. É recusado com o pente cheio, sem arma do calibre ou durante a recarga. Esc, o botão direito ou clicar no lugar de onde a caixa saiu cancela.
@@ -182,7 +216,10 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 | Item | Fome reduzida |
 |---|---|
 | Feijão enlatado | 40 |
+| Cereal | 30 |
 | Pão | 25 |
+| Leite | 20 |
+| Biscoitos | 20 |
 | Maçã | 15 |
 
 - Pegos com E e comidos pelo inventário. Com fome abaixo de 1, o alimento não é gasto ("Não estou com fome.").
@@ -209,8 +246,21 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 | 100 | Fraco de fome | 50 |
 
 - A vida atual acompanha a máxima na mesma proporção: a fome não mata, e comer devolve o que ela tirou.
+- Uma noite de sono acrescenta 10.
 - Ao morrer, a fome volta a 0 com a cena (provisório).
 - Ainda não implementados: efeitos na mira, no saque da arma e da lanterna, na aparência e nos golpes corpo a corpo.
+
+## Tempo e dias
+
+- O jogo começa no dia 1, às 7h. Cada minuto do relógio dura 2 segundos reais; das 7h às 22h são 30 minutos reais. Para com o jogo pausado, inclusive no inventário.
+- O dia e a hora aparecem só no inventário.
+- **Dormir**: na cama do apartamento, das 22h às 7h. A tela escurece, mostra o novo dia, e o protagonista acorda às 7h com 10 a mais de fome. Antes das 22h, ele diz que ainda é cedo.
+- **Desmaio**: às 2h, o protagonista pisca cada vez mais pesado, cai no chão e apaga. O jogador não controla nada durante a sequência, e o mundo fica parado.
+  - Em casa (sacadas incluídas): acorda no lugar onde caiu, às 10h, com 25 a mais de fome, e se levanta.
+  - Fora de casa: morre. O fantasma ainda não aparece nessa cena.
+- Ao morrer, o relógio volta ao dia 1, às 7h (provisório).
+- Ainda não implementados: salvar ao dormir, bloqueio da saída e prédio mais escuro a partir da meia-noite, som da queda. Por enquanto, dá para sair do apartamento a qualquer hora.
+- Teste: o painel no quarto (`player_apartment_test.tscn`) e o do corredor (`test_map.tscn`, fora de casa) adiantam 1 hora por uso, sem mudar a fome.
 
 ## Ansiedade
 

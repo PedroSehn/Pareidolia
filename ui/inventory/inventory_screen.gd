@@ -1,7 +1,8 @@
 class_name InventoryScreen
 extends CanvasLayer
-## Tela de inventário: grade com o que o jogador carrega e, no canto, retrato, monitor de batimentos
-## e fome. Pausa o jogo enquanto está aberta. É o único lugar em que a vida do jogador aparece.
+## Tela de inventário: grade com o que o jogador carrega e, no canto, retrato, monitor de batimentos,
+## fome, dia e hora. Pausa o jogo enquanto está aberta. É o único lugar em que a vida do jogador e
+## a hora aparecem.
 ##
 ## Mostra os itens do ItemInventory. Escolher um abre o ItemMenu (usar, mover, soltar). Mover entra
 ## no modo de organização: o item fica na mão, encaixado na grade, e duas áreas aparecem ao lado,
@@ -63,6 +64,7 @@ const BLOCKED_COLOR: Color = Color(1.0, 0.4, 0.35, 0.85)
 
 @onready var heart_monitor: HeartMonitor = %HeartMonitor
 @onready var hunger_label: Label = %Hunger
+@onready var clock_label: Label = %Clock
 @onready var grid: InventoryGrid = %InventoryGrid
 ## Pai dos ItemSlot, na mesma origem da grade.
 @onready var slots_root: Control = %Slots
@@ -539,6 +541,7 @@ func _play(sound: AudioStream) -> void:
 # --- Exibição ---
 
 func _refresh() -> void:
+	clock_label.text = GameClock.get_display_text()
 	# Sobre a vida normal, e não a máxima atual, para que a fraqueza da fome também apareça.
 	heart_monitor.set_health_ratio(
 		health_component.current_health / health_component.normal_max_health

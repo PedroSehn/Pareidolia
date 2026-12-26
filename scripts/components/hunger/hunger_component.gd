@@ -25,6 +25,16 @@ var level: float = 0.0
 var stage: int = 0
 
 
+## Procura a fome entre os filhos de um corpo (o do jogador).
+static func find_on(body: Node) -> HungerComponent:
+	if body == null:
+		return null
+	for child: Node in body.get_children():
+		if child is HungerComponent:
+			return child as HungerComponent
+	return null
+
+
 func _process(delta: float) -> void:
 	add_hunger(MAX_LEVEL / (minutes_to_max * 60.0) * delta)
 

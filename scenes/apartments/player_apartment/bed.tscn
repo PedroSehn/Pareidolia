@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/apartments/player_apartment/bed.gd" id="bed"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/bed_wood.res" id="bed_wood"]
+
+[sub_resource type="BoxShape3D" id="BodyShape"]
+size = Vector3(1.4, 0.47, 1.95)
+
+[sub_resource type="BoxShape3D" id="HeadboardShape"]
+size = Vector3(1.4, 0.95, 0.06)
+
+[node name="Bed" type="StaticBody3D"]
+script = ExtResource("bed")
+
+[node name="BodyCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.235, 0)
+shape = SubResource("BodyShape")
+
+[node name="HeadboardCollision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, -0.97)
+shape = SubResource("HeadboardShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("bed_wood")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("interactable")
+prompt_text = "Dormir"
+
+[node name="SleepScreen" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 3
+visible = false
+
+[node name="Black" type="ColorRect" parent="SleepScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Day" type="Label" parent="SleepScreen/Black"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1

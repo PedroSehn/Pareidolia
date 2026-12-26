@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/props/interior/textures/armchair_08.png" id="1_r4f3o"]
+
+[resource]
+albedo_texture = ExtResource("1_r4f3o")
+metallic_specular = 0.1
+texture_filter = 2

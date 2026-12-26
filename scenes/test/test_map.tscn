@@ -25,6 +25,7 @@
 [ext_resource type="Material" path="res://assets/materials/floors/dirt.tres" id="dirt"]
 [ext_resource type="Material" path="res://assets/materials/floors/grass.tres" id="grass"]
 [ext_resource type="Resource" path="res://resources/surfaces/stairs.tres" id="stairs"]
+[ext_resource type="PackedScene" path="res://scenes/test/clock_test_panel.tscn" id="clock_panel"]
 
 [sub_resource type="StandardMaterial3D" id="Wall"]
 albedo_color = Color(0.62, 0.62, 0.6, 1)
@@ -1393,6 +1394,9 @@ shape = SubResource("ButtonShape")
 [node name="Interactable" type="Node" parent="BloodRoom/Button"]
 script = ExtResource("interactable")
 prompt_text = "Jorrar sangue"
+
+[node name="ClockTestPanel" parent="." instance=ExtResource("clock_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.6)
 
 [node name="Player" parent="." instance=ExtResource("player")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.1, 0)

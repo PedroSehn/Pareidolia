@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://resources/items/item_data.gd" id="29_item_data"]
 [ext_resource type="Resource" path="res://resources/items/ammo_9mm.tres" id="30_ammo"]
 [ext_resource type="Script" path="res://scripts/components/items/item_dropper.gd" id="31_dropper"]
+[ext_resource type="Script" path="res://scenes/player/player_faint.gd" id="32_faint"]
+[ext_resource type="Shader" path="res://scenes/player/eyelids.gdshader" id="33_eyelids"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -44,6 +46,10 @@ shader = ExtResource("18_static_shader")
 shader_parameter/intensity = 0.0
 shader_parameter/grain_size = 3.0
 shader_parameter/max_opacity = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eyelids"]
+shader = ExtResource("33_eyelids")
+shader_parameter/closed = 0.0
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -182,6 +188,35 @@ hunger_component = NodePath("../HungerComponent")
 item_dropper = NodePath("../ItemDropper")
 
 [node name="Subtitles" parent="." instance=ExtResource("25_subtitles")]
+
+[node name="PlayerFaint" type="CanvasLayer" parent="." node_paths=PackedStringArray("body", "camera_pivot", "held_items", "health_component", "hunger_component")]
+process_mode = 3
+layer = 3
+visible = false
+script = ExtResource("32_faint")
+body = NodePath("..")
+camera_pivot = NodePath("../CameraPivot")
+held_items = [NodePath("../CameraPivot/Camera3D/WeaponHolder"), NodePath("../CameraPivot/Camera3D/Flashlight")]
+health_component = NodePath("../HealthComponent")
+hunger_component = NodePath("../HungerComponent")
+
+[node name="Eyelids" type="ColorRect" parent="PlayerFaint"]
+material = SubResource("ShaderMaterial_eyelids")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Day" type="Label" parent="PlayerFaint"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="anxiety_changed" from="AnxietyComponent" to="WeaponInventory" method="set_aim_instability"]
 [connection signal="anxiety_changed" from="AnxietyComponent" to="CameraPivot/Camera3D/Flashlight" method="set_instability"]

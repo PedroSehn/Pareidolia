@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/props/food/textures/foods_02.jpg" id="1_kaw65"]
+
+[resource]
+albedo_texture = ExtResource("1_kaw65")
+metallic_specular = 0.1
+texture_filter = 2

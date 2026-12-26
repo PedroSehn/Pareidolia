@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FoodItemData" format=3]
+
+[ext_resource type="Script" uid="uid://dm4ioof7jyvq5" path="res://resources/items/food_item_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/props/food/milk.tscn" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+hunger_reduction = 20.0
+display_name = "Leite"
+description = "Uma caixa fechada. Ainda não azedou."
+icon_model = ExtResource("2_icon")
+grid_size = Vector2i(1, 2)
+pickup_scene_path = "res://scenes/interactables/pickups/milk.tscn"

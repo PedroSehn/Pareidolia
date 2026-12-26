@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/building/dark_wood.tres" id="dark_wood"]
+[ext_resource type="Material" path="res://assets/materials/building/galvanized_steel.tres" id="steel"]
+[ext_resource type="Texture2D" path="res://assets/textures/building/elevator_wood.png" id="tex"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.03, 0.03, 0.03, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_texture = ExtResource("tex")
+metallic_specular = 0.2
+texture_filter = 2
+
+[sub_resource type="QuadMesh" id="LeafFace"]
+material = SubResource("Wood")
+size = Vector2(0.86, 2.08)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.04, 2.18, 0.06)
+
+[sub_resource type="BoxMesh" id="Frame"]
+material = ExtResource("dark_wood")
+size = Vector3(1.04, 2.18, 0.05)
+
+[sub_resource type="BoxMesh" id="Visor"]
+material = ExtResource("steel")
+size = Vector3(0.13, 0.44, 0.02)
+
+[sub_resource type="BoxMesh" id="VisorHole"]
+material = SubResource("Dark")
+size = Vector3(0.08, 0.36, 0.012)
+
+[sub_resource type="BoxMesh" id="Bar"]
+material = ExtResource("steel")
+size = Vector3(0.012, 0.36, 0.01)
+
+[sub_resource type="BoxMesh" id="Notice"]
+material = ExtResource("steel")
+size = Vector3(0.2, 0.11, 0.012)
+
+[sub_resource type="BoxMesh" id="Handle"]
+material = ExtResource("steel")
+size = Vector3(0.03, 0.24, 0.04)
+
+[node name="ElevatorDoor" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, 0)
+shape = SubResource("Shape")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, 0)
+mesh = SubResource("Frame")
+
+[node name="Leaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0.03)
+mesh = SubResource("LeafFace")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.035)
+mesh = SubResource("Visor")
+
+[node name="VisorHole" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.042)
+mesh = SubResource("VisorHole")
+
+[node name="Bar1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 1.5, 0.05)
+mesh = SubResource("Bar")
+
+[node name="Bar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.05)
+mesh = SubResource("Bar")
+
+[node name="Bar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 1.5, 0.05)
+mesh = SubResource("Bar")
+
+[node name="Notice" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.035)
+mesh = SubResource("Notice")
+
+[node name="NoticeText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.043)
+pixel_size = 0.0007
+modulate = Color(0.05, 0.05, 0.05, 1)
+text = "AVISO AOS PASSAGEIROS
+Antes de entrar no elevador,
+verifique se o mesmo encontra-se
+parado neste andar"
+font_size = 18
+outline_size = 0
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.05, 0.06)
+mesh = SubResource("Handle")
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("interactable")
+prompt_text = "Elevador"
+
+[node name="PlayerThought" type="Node" parent="."]
+script = ExtResource("thought")
+lines = Array[String](["O elevador não responde."])

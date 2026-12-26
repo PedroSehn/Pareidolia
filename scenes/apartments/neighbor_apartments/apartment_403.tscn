@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/entrance_door.tscn" id="door"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_worn.tres" id="worn"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/chair.tscn" id="chair"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/fridge.tscn" id="fridge"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/apple.tscn" id="apple"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/canned_beans.tscn" id="beans"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_9mm.tscn" id="ammo"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/sideboard.res" id="sideboard"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.42, 0.44, 0.48, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Ceiling"]
+albedo_color = Color(0.4, 0.4, 0.42, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Plastic"]
+albedo_color = Color(0.07, 0.07, 0.08, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Screen"]
+albedo_color = Color(0.03, 0.035, 0.04, 1)
+roughness = 0.25
+
+[sub_resource type="QuadMesh" id="ScreenMesh"]
+material = SubResource("Screen")
+size = Vector2(0.62, 0.46)
+
+[sub_resource type="BoxShape3D" id="TelevisionShape"]
+size = Vector3(0.8, 0.64, 0.5)
+
+[sub_resource type="BoxMesh" id="TelevisionMesh"]
+material = SubResource("Plastic")
+size = Vector3(0.8, 0.64, 0.5)
+
+[sub_resource type="BoxShape3D" id="TvStandShape"]
+size = Vector3(1.1, 0.5, 0.45)
+
+[node name="Apartment403" type="Node3D"]
+
+[node name="EntranceDoor" parent="." instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="West" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.875, 1.6, -3.3)
+size = Vector3(0.15, 3.2, 6.6)
+material = SubResource("Wall")
+
+[node name="East" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.875, 1.6, -3.3)
+size = Vector3(0.15, 3.2, 6.6)
+material = SubResource("Wall")
+
+[node name="Back" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -6.6)
+size = Vector3(5.9, 3.2, 0.15)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -3.3)
+use_collision = true
+size = Vector3(5.9, 0.1, 6.75)
+material = ExtResource("worn")
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -3.375)
+use_collision = true
+size = Vector3(5.9, 0.1, 6.6)
+material = SubResource("Ceiling")
+
+[node name="Chairs" type="Node3D" parent="."]
+
+[node name="Chair1" parent="Chairs" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.55, 0, -3.9)
+
+[node name="Chair2" parent="Chairs" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.55, 0, -3.9)
+
+[node name="TvStand" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -6.2)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TvStand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("TvStandShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="TvStand"]
+mesh = ExtResource("sideboard")
+
+[node name="Television" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.82, -6.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Television"]
+shape = SubResource("TelevisionShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Television"]
+mesh = SubResource("TelevisionMesh")
+
+[node name="Interactable" type="Node" parent="Television"]
+script = ExtResource("interactable")
+prompt_text = "Examinar"
+
+[node name="PlayerThought" type="Node" parent="Television"]
+script = ExtResource("thought")
+lines = Array[String](["Não liga."])
+
+[node name="Screen" type="MeshInstance3D" parent="Television"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.252)
+mesh = SubResource("ScreenMesh")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Fridge" parent="Furniture" instance=ExtResource("fridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.4, 0, -1.1)
+
+[node name="Apple" parent="Furniture/Fridge" instance=ExtResource("apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.7, 0.05)
+
+[node name="CannedBeans" parent="Furniture/Fridge" instance=ExtResource("beans")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.375, 0.05)
+
+[node name="AmmoBox9mm" parent="Furniture/Fridge" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.245, 0.05)
+
+[node name="RoomLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -3)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 0.92
+shadow_enabled = true
+omni_range = 5.9

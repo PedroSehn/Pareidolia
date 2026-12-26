@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/props/interior/textures/chest_drawers_05.png" id="1_huy7v"]
+
+[resource]
+albedo_texture = ExtResource("1_huy7v")
+metallic_specular = 0.1
+texture_filter = 2

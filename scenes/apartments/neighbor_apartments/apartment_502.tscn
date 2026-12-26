@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/entrance_door.tscn" id="door"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_worn.tres" id="worn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/first_aid_kit.tscn" id="kit"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/ammo_box_9mm.tscn" id="ammo"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/canned_beans.tscn" id="beans"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/dresser.res" id="dresser"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.46, 0.36, 0.33, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Ceiling"]
+albedo_color = Color(0.42, 0.38, 0.35, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="RoomWall"]
+albedo_color = Color(0.62, 0.56, 0.42, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Bulb"]
+albedo_color = Color(1, 0.86, 0.6, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BulbMesh"]
+material = SubResource("Bulb")
+size = Vector3(0.3, 0.05, 0.3)
+
+[sub_resource type="BoxShape3D" id="TableShape"]
+size = Vector3(1.2, 0.8, 0.5)
+
+[node name="Apartment502" type="Node3D"]
+
+[node name="EntranceDoor" parent="." instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="West" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.175, 1.6, -4.6)
+size = Vector3(0.15, 3.2, 9.2)
+material = SubResource("Wall")
+
+[node name="East" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.175, 1.6, -4.6)
+size = Vector3(0.15, 3.2, 9.2)
+material = SubResource("Wall")
+
+[node name="End" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -9.275)
+size = Vector3(2.5, 3.2, 0.15)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -4.6)
+use_collision = true
+size = Vector3(2.5, 0.1, 9.35)
+material = ExtResource("worn")
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -4.64)
+use_collision = true
+size = Vector3(2.5, 0.1, 9.27)
+material = SubResource("Ceiling")
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="OmniLight3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -3)
+light_color = Color(1, 0.75, 0.5, 1)
+light_energy = 0.69
+shadow_enabled = false
+omni_range = 3.6
+
+[node name="Bulb1" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.18, -3)
+mesh = SubResource("BulbMesh")
+
+[node name="Room" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="FrontWest" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.6, 0)
+use_collision = true
+size = Vector3(0.5, 3.2, 0.12)
+material = SubResource("RoomWall")
+
+[node name="FrontEast" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.6, 0)
+use_collision = true
+size = Vector3(0.5, 3.2, 0.12)
+material = SubResource("RoomWall")
+
+[node name="FrontTop" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+use_collision = true
+size = Vector3(1.2, 1.1, 0.12)
+material = SubResource("RoomWall")
+
+[node name="Back" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.1)
+use_collision = true
+size = Vector3(2.2, 3.2, 0.12)
+material = SubResource("RoomWall")
+
+[node name="LiningWest" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 1.6, -1.55)
+use_collision = true
+size = Vector3(0.05, 3.18, 3.1)
+material = SubResource("RoomWall")
+
+[node name="LiningEast" type="CSGBox3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 1.6, -1.55)
+use_collision = true
+size = Vector3(0.05, 3.18, 3.1)
+material = SubResource("RoomWall")
+
+[node name="Table" type="StaticBody3D" parent="Room"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -2.75)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Room/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("TableShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Room/Table"]
+mesh = ExtResource("dresser")
+
+[node name="FirstAidKit" parent="Room" instance=ExtResource("kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.38, 0.8, -2.75)
+
+[node name="AmmoBox9mm" parent="Room" instance=ExtResource("ammo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.02, 0.8, -2.7)
+
+[node name="CannedBeans" parent="Room" instance=ExtResource("beans")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.2, 0.8, -2.65)
+
+[node name="RoomLight" type="OmniLight3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -1.6)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.15
+shadow_enabled = true
+omni_range = 4.4

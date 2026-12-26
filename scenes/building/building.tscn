@@ -1,0 +1,270 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/building/corridors/floor_corridor.tscn" id="floor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/locked_door.tscn" id="locked"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/apartment_301.tscn" id="apt301"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/apartment_402.tscn" id="apt402"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/apartment_403.tscn" id="apt403"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/apartment_502.tscn" id="apt502"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/apartment_501.tscn" id="apt501"]
+[ext_resource type="PackedScene" path="res://scenes/building/lobby/lobby.tscn" id="lobby"]
+[ext_resource type="PackedScene" path="res://scenes/building/corridors/sealed_apartment_front.tscn" id="sealed"]
+
+[sub_resource type="StandardMaterial3D" id="Door"]
+albedo_color = Color(0.2, 0.12, 0.08, 1)
+metallic_specular = 0.1
+
+[sub_resource type="NavigationMesh" id="Navigation"]
+vertices = PackedVector3Array(-8.5, -3.9, -1.8, -2.55, -3.9, -1.8, -2.55, -3.9, -0.4, -8.5, -3.9, -0.95, -1.95, -3.9, -1.8, -1.95, -3.9, -0.4, 1.95, -3.9, -1.8, 1.95, -3.9, -0.4, 2.55, -3.9, -1.8, 2.55, -3.9, -0.4, 9.5, -3.9, -1.8, 9.5, -3.9, -0.95, -2.55, -3.9, -2.2, -1.95, -3.9, -2.2, -2.55, -2.48182, -4.6, -1.95, -2.48182, -4.6, -2.55, -2.48182, -4.95, -1.95, -2.48182, -4.95, -2.55, -2.48182, -5.55, -1.95, -2.48182, -5.55, -0.9, -2.48182, -5.55, -0.9, -2.48182, -4.95, 0.9, -1.41818, -5.55, 0.9, -1.41818, -4.95, 1.95, -1.41818, -5.55, 1.95, -1.41818, -4.95, 2.55, -1.41818, -5.55, 2.55, -1.41818, -4.95, 2.55, -1.41818, -4.6, 1.95, -1.41818, -4.6, 2.55, 0, -2.2, 1.95, 0, -2.2, 2.55, 0, -1.8, 1.95, 0, -1.8, -8.5, 0, -1.8, -2.55, 0, -1.8, -2.55, 0, -0.4, -8.5, 0, -0.95, -1.95, 0, -1.8, -1.95, 0, -0.4, 1.95, 0, -0.4, 2.55, 0, -0.4, 9.5, 0, -1.8, 9.5, 0, -0.95, -2.55, 0, -2.2, -1.95, 0, -2.2, -2.55, 1.41818, -4.6, -1.95, 1.41818, -4.6, -2.55, 1.41818, -4.95, -1.95, 1.41818, -4.95, -2.55, 1.41818, -5.55, -1.95, 1.41818, -5.55, -0.9, 1.41818, -5.55, -0.9, 1.41818, -4.95, 0.9, 2.48182, -5.55, 0.9, 2.48182, -4.95, 1.95, 2.48182, -5.55, 1.95, 2.48182, -4.95, 2.55, 2.48182, -5.55, 2.55, 2.48182, -4.95, 2.55, 2.48182, -4.6, 1.95, 2.48182, -4.6, 2.55, 3.9, -2.2, 1.95, 3.9, -2.2, 2.55, 3.9, -1.8, 1.95, 3.9, -1.8, -8.5, 3.9, -1.8, -2.55, 3.9, -1.8, -2.55, 3.9, -0.4, -8.5, 3.9, -0.95, -1.95, 3.9, -1.8, -1.95, 3.9, -0.4, 1.95, 3.9, -0.4, 2.55, 3.9, -0.4, 9.5, 3.9, -1.8, 9.5, 3.9, -0.95, -2.55, -3.9, -0.95, 2.55, -3.9, -0.95, -2.55, 0, -0.95, 2.55, 0, -0.95, -2.55, 3.9, -0.95, 2.55, 3.9, -0.95, 1.95, -3.9, -2.2, 2.55, -3.9, -2.2, 1.95, -7.8, -2.2, 2.55, -7.8, -2.2, 2.55, -7.8, -1.8, 1.95, -7.8, -1.8, -8.5, -7.8, -1.8, -2.55, -7.8, -1.8, -2.55, -7.8, -0.95, -8.5, -7.8, -0.95, -1.95, -7.8, -1.8, -1.95, -7.8, -0.4, -2.55, -7.8, -0.4, 1.95, -7.8, -0.4, 2.55, -7.8, -0.95, 2.55, -7.8, -0.4, 9.5, -7.8, -1.8, 9.5, -7.8, -0.95, -2.55, -7.8, -2.2, -1.95, -7.8, -2.2, 1.95, -11.7, -2.2, 2.55, -11.7, -2.2, 2.55, -11.7, -1.8, 1.95, -11.7, -1.8, -8.5, -11.7, -1.8, -2.55, -11.7, -1.8, -2.55, -11.7, -0.95, -8.5, -11.7, -0.95, -1.95, -11.7, -1.8, -1.95, -11.7, -0.4, -2.55, -11.7, -0.4, 1.95, -11.7, -0.4, 2.55, -11.7, -0.95, 2.55, -11.7, -0.4, 9.5, -11.7, -1.8, 9.5, -11.7, -0.95, -2.55, -11.7, -2.2, -1.95, -11.7, -2.2, -2.55, -6.38182, -4.6, -1.95, -6.38182, -4.6, -2.55, -10.28182, -4.6, -1.95, -10.28182, -4.6, -2.55, -14.18182, -4.6, -1.95, -14.18182, -4.6, -1.95, -15.24545, -2.8, -2.55, -15.24545, -2.8, -2.55, -15.24545, -0.3, -1.95, -15.24545, -0.3, -2.55, -6.38182, -4.95, -1.95, -6.38182, -4.95, -2.55, -10.28182, -4.95, -1.95, -10.28182, -4.95, -2.55, -14.18182, -4.95, -1.95, -14.18182, -4.95, -2.55, -6.38182, -5.55, -1.95, -6.38182, -5.55, -2.55, -10.28182, -5.55, -1.95, -10.28182, -5.55, -2.55, -14.18182, -5.55, -1.95, -14.18182, -5.55, -0.9, -6.38182, -5.55, -0.9, -6.38182, -4.95, -0.9, -10.28182, -5.55, -0.9, -10.28182, -4.95, -0.9, -14.18182, -5.55, -0.9, -14.18182, -4.95, 0.9, -5.31818, -5.55, 0.9, -5.31818, -4.95, 0.9, -9.21818, -5.55, 0.9, -9.21818, -4.95, 0.9, -13.11818, -5.55, 0.9, -13.11818, -4.95, 1.95, -5.31818, -5.55, 1.95, -5.31818, -4.95, 1.95, -9.21818, -5.55, 1.95, -9.21818, -4.95, 1.95, -13.11818, -5.55, 1.95, -13.11818, -4.95, 2.55, -5.31818, -5.55, 2.55, -5.31818, -4.95, 2.55, -9.21818, -5.55, 2.55, -9.21818, -4.95, 2.55, -13.11818, -5.55, 2.55, -13.11818, -4.95, 2.55, -5.31818, -4.6, 1.95, -5.31818, -4.6, 2.55, -9.21818, -4.6, 1.95, -9.21818, -4.6, 2.55, -13.11818, -4.6, 1.95, -13.11818, -4.6)
+polygons = [PackedInt32Array(12, 13, 4, 1), PackedInt32Array(14, 15, 13, 12), PackedInt32Array(16, 17, 15, 14), PackedInt32Array(18, 19, 17, 16), PackedInt32Array(19, 20, 21, 17), PackedInt32Array(20, 22, 23, 21), PackedInt32Array(22, 24, 25, 23), PackedInt32Array(24, 26, 27, 25), PackedInt32Array(25, 27, 28, 29), PackedInt32Array(29, 28, 30, 31), PackedInt32Array(31, 30, 32, 33), PackedInt32Array(34, 35, 78, 37), PackedInt32Array(35, 38, 39, 36, 78), PackedInt32Array(38, 33, 40, 39), PackedInt32Array(33, 32, 79, 41, 40), PackedInt32Array(32, 42, 43, 79), PackedInt32Array(44, 45, 38, 35), PackedInt32Array(46, 47, 45, 44), PackedInt32Array(48, 49, 47, 46), PackedInt32Array(50, 51, 49, 48), PackedInt32Array(51, 52, 53, 49), PackedInt32Array(52, 54, 55, 53), PackedInt32Array(54, 56, 57, 55), PackedInt32Array(56, 58, 59, 57), PackedInt32Array(57, 59, 60, 61), PackedInt32Array(61, 60, 62, 63), PackedInt32Array(63, 62, 64, 65), PackedInt32Array(66, 67, 80, 69), PackedInt32Array(67, 70, 71, 68, 80), PackedInt32Array(70, 65, 72, 71), PackedInt32Array(65, 64, 81, 73, 72), PackedInt32Array(64, 74, 75, 81), PackedInt32Array(82, 83, 8, 6), PackedInt32Array(0, 1, 76, 3), PackedInt32Array(1, 4, 5, 2, 76), PackedInt32Array(4, 6, 7, 5), PackedInt32Array(6, 8, 77, 9, 7), PackedInt32Array(8, 10, 11, 77), PackedInt32Array(84, 85, 86, 87), PackedInt32Array(88, 89, 90, 91), PackedInt32Array(89, 92, 93, 94, 90), PackedInt32Array(92, 87, 95, 93), PackedInt32Array(87, 86, 96, 97, 95), PackedInt32Array(86, 98, 99, 96), PackedInt32Array(100, 101, 92, 89), PackedInt32Array(102, 103, 104, 105), PackedInt32Array(106, 107, 108, 109), PackedInt32Array(107, 110, 111, 112, 108), PackedInt32Array(110, 105, 113, 111), PackedInt32Array(105, 104, 114, 115, 113), PackedInt32Array(104, 116, 117, 114), PackedInt32Array(118, 119, 110, 107), PackedInt32Array(120, 121, 101, 100), PackedInt32Array(122, 123, 119, 118), PackedInt32Array(124, 125, 126, 127), PackedInt32Array(128, 129, 126, 127), PackedInt32Array(130, 131, 121, 120), PackedInt32Array(132, 133, 123, 122), PackedInt32Array(134, 135, 125, 124), PackedInt32Array(136, 137, 131, 130), PackedInt32Array(138, 139, 133, 132), PackedInt32Array(140, 141, 135, 134), PackedInt32Array(137, 142, 143, 131), PackedInt32Array(139, 144, 145, 133), PackedInt32Array(141, 146, 147, 135), PackedInt32Array(142, 148, 149, 143), PackedInt32Array(144, 150, 151, 145), PackedInt32Array(146, 152, 153, 147), PackedInt32Array(148, 154, 155, 149), PackedInt32Array(150, 156, 157, 151), PackedInt32Array(152, 158, 159, 153), PackedInt32Array(154, 160, 161, 155), PackedInt32Array(156, 162, 163, 157), PackedInt32Array(158, 164, 165, 159), PackedInt32Array(155, 161, 166, 167), PackedInt32Array(157, 163, 168, 169), PackedInt32Array(159, 165, 170, 171), PackedInt32Array(167, 166, 83, 82), PackedInt32Array(169, 168, 85, 84), PackedInt32Array(171, 170, 103, 102)]
+
+[node name="Building" type="Node3D"]
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Navigation")
+
+[node name="Lobby" parent="." instance=ExtResource("lobby")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15.6, 0)
+
+[node name="Floor1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.7, 0)
+
+[node name="Corridor" parent="Floor1" instance=ExtResource("floor")]
+
+[node name="Sign" type="Label3D" parent="Floor1"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.49, 1.75, -0.024)
+pixel_size = 0.0028
+modulate = Color(0.8, 0.85, 0.6, 1)
+text = "1º
+ANDAR"
+font_size = 33
+outline_size = 0
+
+[node name="ApartmentFront101" parent="Floor1" instance=ExtResource("sealed")]
+
+[node name="LockedDoor102" parent="Floor1" instance=ExtResource("locked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.975, 0, -1.1)
+
+[node name="PlayerThought" type="Node" parent="Floor1/LockedDoor102"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="LockedDoor103" parent="Floor1" instance=ExtResource("locked")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2.275)
+
+[node name="PlayerThought" type="Node" parent="Floor1/LockedDoor103"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="Plaque101" type="Label3D" parent="Floor1"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.3, -0.085)
+pixel_size = 0.004
+text = "101"
+font_size = 33
+
+[node name="Plaque102" type="Label3D" parent="Floor1"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.89, 2.3, -1.1)
+pixel_size = 0.004
+text = "102"
+font_size = 33
+
+[node name="Plaque103" type="Label3D" parent="Floor1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.3, -2.19)
+pixel_size = 0.004
+text = "103"
+font_size = 33
+
+[node name="Floor2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.8, 0)
+
+[node name="Corridor" parent="Floor2" instance=ExtResource("floor")]
+
+[node name="Sign" type="Label3D" parent="Floor2"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.49, 1.75, -0.024)
+pixel_size = 0.0028
+modulate = Color(0.8, 0.85, 0.6, 1)
+text = "2º
+ANDAR"
+font_size = 33
+outline_size = 0
+
+[node name="ApartmentFront201" parent="Floor2" instance=ExtResource("sealed")]
+
+[node name="LockedDoor202" parent="Floor2" instance=ExtResource("locked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.975, 0, -1.1)
+
+[node name="PlayerThought" type="Node" parent="Floor2/LockedDoor202"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="LockedDoor203" parent="Floor2" instance=ExtResource("locked")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -2.275)
+
+[node name="PlayerThought" type="Node" parent="Floor2/LockedDoor203"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="Plaque201" type="Label3D" parent="Floor2"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.3, -0.085)
+pixel_size = 0.004
+text = "201"
+font_size = 33
+
+[node name="Plaque202" type="Label3D" parent="Floor2"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.89, 2.3, -1.1)
+pixel_size = 0.004
+text = "202"
+font_size = 33
+
+[node name="Plaque203" type="Label3D" parent="Floor2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.3, -2.19)
+pixel_size = 0.004
+text = "203"
+font_size = 33
+
+[node name="Floor3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.9, 0)
+
+[node name="Corridor" parent="Floor3" instance=ExtResource("floor")]
+
+[node name="Sign" type="Label3D" parent="Floor3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.49, 1.75, -0.024)
+pixel_size = 0.0028
+modulate = Color(0.8, 0.85, 0.6, 1)
+text = "3º
+ANDAR"
+font_size = 33
+outline_size = 0
+
+[node name="Floor4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Corridor" parent="Floor4" instance=ExtResource("floor")]
+
+[node name="Sign" type="Label3D" parent="Floor4"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.49, 1.75, -0.024)
+pixel_size = 0.0028
+modulate = Color(0.8, 0.85, 0.6, 1)
+text = "4º
+ANDAR"
+font_size = 33
+outline_size = 0
+
+[node name="Floor5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+
+[node name="Corridor" parent="Floor5" instance=ExtResource("floor")]
+
+[node name="Sign" type="Label3D" parent="Floor5"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.49, 1.75, -0.024)
+pixel_size = 0.0028
+modulate = Color(0.8, 0.85, 0.6, 1)
+text = "5º
+ANDAR"
+font_size = 33
+outline_size = 0
+
+[node name="StairsUpBlock" type="CSGBox3D" parent="Floor5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.85, -2.26)
+use_collision = true
+size = Vector3(1.3, 3.7, 0.12)
+material = SubResource("Door")
+
+[node name="LockedDoor302" parent="Floor3" instance=ExtResource("locked")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.975, 0, -1.1)
+
+[node name="PlayerThought" type="Node" parent="Floor3/LockedDoor302"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="Plaque302" type="Label3D" parent="Floor3"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.89, 2.3, -1.1)
+pixel_size = 0.004
+text = "302"
+font_size = 33
+
+[node name="LockedDoor303" parent="Floor3" instance=ExtResource("locked")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -2.275)
+
+[node name="PlayerThought" type="Node" parent="Floor3/LockedDoor303"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada.", "O tapete da entrada ainda está úmido."])
+
+[node name="Plaque303" type="Label3D" parent="Floor3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 2.3, -2.19)
+pixel_size = 0.004
+text = "303"
+font_size = 33
+
+[node name="Apartment301" parent="Floor3" instance=ExtResource("apt301")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.545, 0, 3.235)
+
+[node name="Plaque301" type="Label3D" parent="Floor3"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 2.3, -0.085)
+pixel_size = 0.004
+text = "301"
+font_size = 33
+
+[node name="Apartment402" parent="Floor4" instance=ExtResource("apt402")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.975, 0, -1.1)
+
+[node name="Plaque402" type="Label3D" parent="Floor4"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.89, 2.3, -1.1)
+pixel_size = 0.004
+text = "402"
+font_size = 33
+
+[node name="Apartment403" parent="Floor4" instance=ExtResource("apt403")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -2.275)
+
+[node name="Plaque403" type="Label3D" parent="Floor4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 2.3, -2.19)
+pixel_size = 0.004
+text = "403"
+font_size = 33
+
+[node name="Plaque401" type="Label3D" parent="Floor4"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 2.3, -0.085)
+pixel_size = 0.004
+text = "401"
+font_size = 33
+
+[node name="Apartment502" parent="Floor5" instance=ExtResource("apt502")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.975, 0, -1.1)
+
+[node name="Plaque502" type="Label3D" parent="Floor5"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.89, 2.3, -1.1)
+pixel_size = 0.004
+text = "502"
+font_size = 33
+
+[node name="LockedDoor503" parent="Floor5" instance=ExtResource("locked")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -2.275)
+
+[node name="PlayerThought" type="Node" parent="Floor5/LockedDoor503"]
+script = ExtResource("thought")
+lines = Array[String](["Trancada."])
+
+[node name="Plaque503" type="Label3D" parent="Floor5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 2.3, -2.19)
+pixel_size = 0.004
+text = "503"
+font_size = 33
+
+[node name="Apartment501" parent="Floor5" instance=ExtResource("apt501")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.545, 0, 3.235)
+
+[node name="Plaque501" type="Label3D" parent="Floor5"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 2.3, -0.085)
+pixel_size = 0.004
+text = "501"
+font_size = 33
+
+[node name="GhostSpawnPoints" type="Node3D" parent="."]
+
+[node name="West" type="Marker3D" parent="GhostSpawnPoints" groups=["ghost_spawn_points"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -1.1)
+
+[node name="East" type="Marker3D" parent="GhostSpawnPoints" groups=["ghost_spawn_points"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -1.1)

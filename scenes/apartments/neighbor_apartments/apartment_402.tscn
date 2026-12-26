@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/entrance_door.tscn" id="door"]
+[ext_resource type="Material" path="res://assets/materials/floors/wood_boards.tres" id="wood"]
+[ext_resource type="PackedScene" path="res://scenes/apartments/neighbor_apartments/chair.tscn" id="chair"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/bread.tscn" id="bread"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/furniture/fridge.tscn" id="fridge"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/pickups/apple.tscn" id="apple"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/table_checkered.res" id="table_checkered"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/bowl_noodles.res" id="bowl_noodles"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/bowl_soup.res" id="bowl_soup"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/sofa_baroque.res" id="sofa_baroque"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/bed_dark.res" id="bed_dark"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/nightstand.res" id="nightstand"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/painting_madonna.res" id="painting_madonna"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/cutlery.res" id="cutlery"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.6, 0.5, 0.38, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Ceiling"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Plate"]
+albedo_color = Color(0.8, 0.8, 0.76, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Plastic"]
+albedo_color = Color(0.75, 0.72, 0.62, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Photo"]
+albedo_color = Color(0.3, 0.33, 0.3, 1)
+metallic_specular = 0.1
+
+[sub_resource type="NavigationMesh" id="Navigation"]
+vertices = PackedVector3Array(-0.5, 0, -4, 0.1, 0, -4, 0.1, 0, -0.5, -0.5, 0, -0.5, 0.1, 0, -6.8, 0.4, 0, -6.8, 0.4, 0, -4.9, 0.1, 0, -4.9, 0.4, 0, -4, 0.4, 0, -0.5, 0.9, 0, -6.8, 0.9, 0, -4.9, 0.9, 0, -4, 0.9, 0, -0.5, 1.3, 0, -6.8, 1.3, 0, -4.9, 1.3, 0, -4, 1.3, 0, -0.5, 1.9, 0, -4, 1.9, 0, -0.5)
+polygons = [PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 5, 6, 7), PackedInt32Array(1, 8, 9, 2), PackedInt32Array(5, 10, 11, 6), PackedInt32Array(6, 11, 12, 8), PackedInt32Array(8, 12, 13, 9), PackedInt32Array(10, 14, 15, 11), PackedInt32Array(12, 16, 17, 13), PackedInt32Array(16, 18, 19, 17)]
+
+[sub_resource type="BoxShape3D" id="DinnerTableShape"]
+size = Vector3(0.16, 0.22, 0.16)
+
+[sub_resource type="BoxShape3D" id="PhotoShape"]
+size = Vector3(0.22, 0.28, 0.06)
+
+[sub_resource type="BoxMesh" id="PhotoMesh"]
+material = SubResource("Photo")
+size = Vector3(0.22, 0.28, 0.03)
+
+[sub_resource type="BoxShape3D" id="InterphoneShape"]
+size = Vector3(0.16, 0.28, 0.1)
+
+[sub_resource type="BoxMesh" id="InterphoneMesh"]
+material = SubResource("Plastic")
+size = Vector3(0.14, 0.26, 0.06)
+
+[sub_resource type="BoxShape3D" id="TableShape"]
+size = Vector3(1.28, 0.761, 0.98)
+
+[sub_resource type="BoxShape3D" id="SofaShape"]
+size = Vector3(1.95, 0.6, 0.62)
+
+[sub_resource type="BoxShape3D" id="BedShape"]
+size = Vector3(1.36, 0.5, 1.95)
+
+[sub_resource type="BoxShape3D" id="NightstandShape"]
+size = Vector3(0.45, 0.56, 0.4)
+
+[node name="Apartment402" type="Node3D"]
+
+[node name="EntranceDoor" parent="." instance=ExtResource("door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Navigation")
+
+[node name="DoorLink" type="NavigationLink3D" parent="."]
+start_position = Vector3(0, 0, 0.9)
+end_position = Vector3(0, 0, -0.9)
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="FrontWest" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.6, 0)
+size = Vector3(2.1, 3.2, 0.15)
+material = SubResource("Wall")
+
+[node name="FrontEast" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 1.6, 0)
+size = Vector3(2.1, 3.2, 0.15)
+material = SubResource("Wall")
+
+[node name="West" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.275, 1.6, -3.6)
+size = Vector3(0.15, 3.2, 7.2)
+material = SubResource("Wall")
+
+[node name="East" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.275, 1.6, -3.6)
+size = Vector3(0.15, 3.2, 7.2)
+material = SubResource("Wall")
+
+[node name="Back" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -7.275)
+size = Vector3(6.7, 3.2, 0.15)
+material = SubResource("Wall")
+
+[node name="Partition" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -4.5)
+size = Vector3(6.4, 3.2, 0.12)
+material = SubResource("Wall")
+
+[node name="BathroomWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.6, -5.88)
+size = Vector3(0.12, 3.2, 2.7)
+material = SubResource("Wall")
+
+[node name="BedroomOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.95, -4.5)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="BathroomOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.95, -4.5)
+operation = 2
+size = Vector3(0.9, 2.3, 0.4)
+material = SubResource("Wall")
+
+[node name="Floor" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -3.6375)
+use_collision = true
+size = Vector3(6.7, 0.1, 7.425)
+material = ExtResource("wood")
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -3.6375)
+use_collision = true
+size = Vector3(6.7, 0.1, 7.425)
+material = SubResource("Ceiling")
+
+[node name="Furniture" type="Node3D" parent="."]
+
+[node name="Table" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.8, 0, -2.2)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3805, 0)
+shape = SubResource("TableShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Table"]
+mesh = ExtResource("table_checkered")
+
+[node name="BowlNear" type="MeshInstance3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.761, -1.8)
+mesh = ExtResource("bowl_noodles")
+
+[node name="BowlFar" type="MeshInstance3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.761, -2.6)
+mesh = ExtResource("bowl_soup")
+
+[node name="Sofa" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.885, 0, -2.4)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/Sofa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("SofaShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Sofa"]
+mesh = ExtResource("sofa_baroque")
+
+[node name="Bed" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -6.2)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/Bed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BedShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Bed"]
+mesh = ExtResource("bed_dark")
+
+[node name="Nightstand" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.15, 0, -6.95)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/Nightstand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("NightstandShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Nightstand"]
+mesh = ExtResource("nightstand")
+
+[node name="Painting" type="MeshInstance3D" parent="Furniture"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.18, 1.35, -2.4)
+mesh = ExtResource("painting_madonna")
+
+[node name="ChairNear" parent="Furniture" instance=ExtResource("chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.8, 0, -1.2)
+
+[node name="ChairFar" parent="Furniture" instance=ExtResource("chair")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, -1.55, 0, -3.25)
+
+[node name="DinnerTable" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.45, 0.79, -2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/DinnerTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("DinnerTableShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/DinnerTable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.029, 0)
+mesh = ExtResource("cutlery")
+
+[node name="Interactable" type="Node" parent="Furniture/DinnerTable"]
+script = ExtResource("interactable")
+prompt_text = "Examinar a mesa"
+
+[node name="PlayerThought" type="Node" parent="Furniture/DinnerTable"]
+script = ExtResource("thought")
+lines = Array[String](["Dois pratos. O seu Anselmo mora sozinho.", "A comida ainda está morna."])
+
+[node name="Bread" parent="Furniture" instance=ExtResource("bread")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.95, 0.77, -2.2)
+
+[node name="Fridge" parent="Furniture" instance=ExtResource("fridge")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.8, 0, -3.9)
+
+[node name="Apple1" parent="Furniture/Fridge" instance=ExtResource("apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.7, 0.05)
+
+[node name="Apple2" parent="Furniture/Fridge" instance=ExtResource("apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.7, 0.08)
+
+[node name="Photo" type="StaticBody3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.15, 0.7, -6.92)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Furniture/Photo"]
+shape = SubResource("PhotoShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Furniture/Photo"]
+mesh = SubResource("PhotoMesh")
+
+[node name="Interactable" type="Node" parent="Furniture/Photo"]
+script = ExtResource("interactable")
+prompt_text = "Ver foto"
+
+[node name="PlayerThought" type="Node" parent="Furniture/Photo"]
+script = ExtResource("thought")
+lines = Array[String](["Eu e o seu Anselmo, no terraço.", "Não lembro de ter tirado essa foto.", "Estamos os dois de costas."])
+
+[node name="Sink" type="CSGBox3D" parent="Furniture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.42, -6.8)
+use_collision = true
+size = Vector3(0.6, 0.84, 0.5)
+material = SubResource("Plate")
+
+[node name="Interphone" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.35, -0.105)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interphone"]
+shape = SubResource("InterphoneShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Interphone"]
+mesh = SubResource("InterphoneMesh")
+
+[node name="Interactable" type="Node" parent="Interphone"]
+script = ExtResource("interactable")
+prompt_text = "Interfone"
+
+[node name="PlayerThought" type="Node" parent="Interphone"]
+script = ExtResource("thought")
+lines = Array[String](["Mudo."])
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="LivingLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 2.8, -2.2)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.035
+shadow_enabled = true
+omni_range = 5.9
+
+[node name="BedroomLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.8, -6)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 0.69
+shadow_enabled = true
+omni_range = 4.4

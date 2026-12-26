@@ -1,0 +1,391 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/floors/granilite.tres" id="granilite"]
+[ext_resource type="Material" path="res://assets/materials/floors/hall_tiles.tres" id="tiles"]
+[ext_resource type="Material" path="res://assets/materials/building/white_wall.tres" id="wall"]
+[ext_resource type="Material" path="res://assets/materials/building/galvanized_steel.tres" id="steel"]
+[ext_resource type="PackedScene" path="res://scenes/building/stairwell/stairwell_window.tscn" id="window"]
+[ext_resource type="Resource" path="res://resources/surfaces/stairs.tres" id="stairs"]
+
+[sub_resource type="StandardMaterial3D" id="GripTape"]
+albedo_color = Color(0.04, 0.04, 0.04, 1)
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="EdgeNorthSouth"]
+material = SubResource("GripTape")
+size = Vector3(1.05, 0.006, 0.05)
+
+[sub_resource type="BoxMesh" id="EdgeEastWest"]
+material = SubResource("GripTape")
+size = Vector3(0.05, 0.006, 1.05)
+
+[sub_resource type="BoxMesh" id="StepNorthSouth"]
+material = ExtResource("granilite")
+size = Vector3(1.3, 0.3, 0.3)
+
+[sub_resource type="BoxMesh" id="StepEastWest"]
+material = ExtResource("granilite")
+size = Vector3(0.3, 0.3, 1.3)
+
+[sub_resource type="BoxShape3D" id="LowerFlightShape"]
+size = Vector3(1.3, 0.2, 2.78769)
+
+[sub_resource type="BoxShape3D" id="MiddleFlightShape"]
+size = Vector3(1.3, 0.2, 2.09077)
+
+[sub_resource type="BoxShape3D" id="UpperFlightShape"]
+size = Vector3(1.3, 0.2, 2.78769)
+
+[sub_resource type="StandardMaterial3D" id="HydrantRed"]
+albedo_color = Color(0.36, 0.05, 0.04, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="HydrantGlass"]
+albedo_color = Color(0.3, 0.33, 0.33, 1)
+metallic_specular = 0.1
+
+[sub_resource type="CylinderMesh" id="Rail1"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.74927
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail2"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.28
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail3"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.98
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail4"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.12077
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail5"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.98
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail6"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.28
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rail7"]
+material = ExtResource("steel")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.75939
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="HydrantBox"]
+material = SubResource("HydrantRed")
+size = Vector3(0.04, 0.55, 0.45)
+
+[sub_resource type="BoxMesh" id="HydrantPane"]
+material = SubResource("HydrantGlass")
+size = Vector3(0.01, 0.22, 0.2)
+
+[node name="FloorStairs" type="Node3D"]
+
+[node name="ShaftWalls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="WestWall" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.975, 1.75, -4.05)
+size = Vector3(0.15, 3.9, 3.7)
+material = ExtResource("wall")
+
+[node name="EastWall" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.975, 1.75, -4.05)
+size = Vector3(0.15, 3.9, 3.7)
+material = ExtResource("wall")
+
+[node name="BackWall" type="CSGBox3D" parent="ShaftWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -5.975)
+size = Vector3(6.1, 3.9, 0.15)
+material = ExtResource("wall")
+
+[node name="Landings" type="Node3D" parent="."]
+
+[node name="LowerLanding" type="CSGBox3D" parent="Landings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.31818, -5.25)
+use_collision = true
+size = Vector3(2, 0.2, 1.3)
+material = ExtResource("tiles")
+
+[node name="UpperLanding" type="CSGBox3D" parent="Landings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 2.38182, -5.25)
+use_collision = true
+size = Vector3(2, 0.2, 1.3)
+material = ExtResource("tiles")
+
+[node name="LowerFlight" type="StaticBody3D" parent="."]
+metadata/surface = ExtResource("stairs")
+
+[node name="Ramp" type="CollisionShape3D" parent="LowerFlight"]
+transform = Transform3D(-1, 0, 0, 0, 0.86093, 0.50873, 0, 0.50873, -0.86093, -2.25, 0.623, -3.45087)
+shape = SubResource("LowerFlightShape")
+
+[node name="Step1" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.02727, -2.35)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge1" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.17927, -2.27)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step2" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.20455, -2.65)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge2" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.35655, -2.57)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step3" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.38182, -2.95)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge3" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.53382, -2.87)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step4" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.55909, -3.25)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge4" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.71109, -3.17)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step5" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.73636, -3.55)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge5" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.88836, -3.47)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step6" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.91364, -3.85)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge6" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.06564, -3.77)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step7" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.09091, -4.15)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge7" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.24291, -4.07)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step8" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.26818, -4.45)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge8" type="MeshInstance3D" parent="LowerFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 1.42018, -4.37)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="MiddleFlight" type="StaticBody3D" parent="."]
+metadata/surface = ExtResource("stairs")
+
+[node name="Ramp" type="CollisionShape3D" parent="MiddleFlight"]
+transform = Transform3D(0, -0.50873, 0.86093, 0, 0.86093, 0.50873, -1, 0, 0, 0.05087, 1.86391, -5.25)
+shape = SubResource("MiddleFlightShape")
+
+[node name="Step1" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.44545, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge1" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.83, 1.59745, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="Step2" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.62273, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge2" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53, 1.77473, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="Step3" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.8, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge3" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 1.952, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="Step4" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.97727, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge4" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 2.12927, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="Step5" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 2.15455, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge5" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 2.30655, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="Step6" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 2.33182, -5.25)
+mesh = SubResource("StepEastWest")
+
+[node name="Edge6" type="MeshInstance3D" parent="MiddleFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67, 2.48382, -5.25)
+mesh = SubResource("EdgeEastWest")
+
+[node name="UpperFlight" type="StaticBody3D" parent="."]
+metadata/surface = ExtResource("stairs")
+
+[node name="Ramp" type="CollisionShape3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 0.86093, 0.50873, 0, -0.50873, 0.86093, 2.25, 3.10482, -3.34913)
+shape = SubResource("UpperFlightShape")
+
+[node name="Step1" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.50909, -4.45)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge1" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.66109, -4.53)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step2" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.68636, -4.15)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge2" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.83836, -4.23)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step3" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 2.86364, -3.85)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge3" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.01564, -3.93)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step4" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.04091, -3.55)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge4" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.19291, -3.63)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step5" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.21818, -3.25)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge5" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.37018, -3.33)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step6" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.39545, -2.95)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge6" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.54745, -3.03)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step7" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.57273, -2.65)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge7" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.72473, -2.73)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Step8" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.75, -2.35)
+mesh = SubResource("StepNorthSouth")
+
+[node name="Edge8" type="MeshInstance3D" parent="UpperFlight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.902, -2.43)
+mesh = SubResource("EdgeNorthSouth")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -5.25)
+light_color = Color(0.95, 0.95, 0.86, 1)
+light_energy = 0.7
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="Handrail" type="Node3D" parent="."]
+
+[node name="Rail1" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(1, 0, 0, 0, 0.50314, 0.8642, 0, -0.8642, 0.50314, -2.85, 1.63409, -3.425)
+mesh = SubResource("Rail1")
+
+[node name="Rail2" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -2.85, 2.31818, -5.225)
+mesh = SubResource("Rail2")
+
+[node name="Rail3" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, -1.875, 2.31818, -5.85)
+mesh = SubResource("Rail3")
+
+[node name="Rail4" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(0, 0.86093, -0.50873, 0, 0.50873, 0.86093, 1, 0, 0, 0, 2.85, -5.85)
+mesh = SubResource("Rail4")
+
+[node name="Rail5" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 1.875, 3.38182, -5.85)
+mesh = SubResource("Rail5")
+
+[node name="Rail6" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.85, 3.38182, -5.225)
+mesh = SubResource("Rail6")
+
+[node name="Rail7" type="MeshInstance3D" parent="Handrail"]
+transform = Transform3D(1, 0, 0, 0, 0.50861, -0.861, 0, 0.861, 0.50861, 2.85, 4.07591, -3.425)
+mesh = SubResource("Rail7")
+
+[node name="LowerWindow" parent="." instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 2.43818, -5.885)
+
+[node name="UpperWindow" parent="." instance=ExtResource("window")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.50182, -5.885)
+
+[node name="HydrantBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.88, 2.1, -3.1)
+mesh = SubResource("HydrantBox")
+
+[node name="HydrantPane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.858, 2.15, -3.1)
+mesh = SubResource("HydrantPane")

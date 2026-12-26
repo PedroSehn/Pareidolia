@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/chair.res" id="1_mesh"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="2_surface"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.44, 0.89, 0.46)
+
+[node name="Chair" type="StaticBody3D"]
+metadata/surface = ExtResource("2_surface")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.445, 0)
+shape = SubResource("Shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_mesh")
