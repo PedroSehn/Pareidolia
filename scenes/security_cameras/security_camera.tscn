@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/security_cameras/security_camera.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="Housing"]
+albedo_color = Color(0.55, 0.55, 0.52, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="LedOn"]
+shading_mode = 0
+albedo_color = Color(0.9, 0.1, 0.08, 1)
+
+[sub_resource type="BoxMesh" id="HousingMesh"]
+material = SubResource("Housing")
+size = Vector3(0.1, 0.1, 0.24)
+
+[sub_resource type="BoxMesh" id="LedMesh"]
+material = SubResource("LedOn")
+size = Vector3(0.016, 0.016, 0.01)
+
+[node name="SecurityCamera" type="Node3D"]
+script = ExtResource("script")
+
+[node name="ViewPoint" type="Marker3D" parent="."]
+
+[node name="Housing" type="MeshInstance3D" parent="ViewPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
+mesh = SubResource("HousingMesh")
+
+[node name="Led" type="MeshInstance3D" parent="ViewPoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.03, 0.018)
+mesh = SubResource("LedMesh")
+
+[node name="MotionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MotionArea"]

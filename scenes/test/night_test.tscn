@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/building/building.tscn" id="building"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://ui/night_result/night_result.tscn" id="result"]
+[ext_resource type="PackedScene" path="res://scenes/residents/resident.tscn" id="resident"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/wrapper/wrapper.tscn" id="wrapper"]
+[ext_resource type="Script" path="res://scripts/systems/night_shift/night_shift.gd" id="shift"]
+[ext_resource type="Script" path="res://scripts/systems/night_shift/night_events.gd" id="events"]
+[ext_resource type="Resource" path="res://resources/nights/night_test.tres" id="night"]
+[ext_resource type="Script" path="res://resources/items/item_data.gd" id="item_data"]
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.02, 0.022, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.47, 0.55, 1)
+ambient_light_energy = 0.12
+
+[node name="NightTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Building" parent="." instance=ExtResource("building")]
+
+[node name="Player" parent="." instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -15.55, 1)
+
+[node name="WeaponInventory" parent="Player" index="4"]
+starting_magazine_ammo = 6
+
+[node name="HungerComponent" parent="Player" index="7"]
+process_mode = 4
+
+[node name="ItemInventory" parent="Player" index="8"]
+starting_items = Dictionary[ExtResource("item_data"), int]({})
+
+[node name="HUD" parent="." node_paths=PackedStringArray("interaction_ray", "weapon_inventory") instance=ExtResource("hud")]
+interaction_ray = NodePath("../Player/CameraPivot/Camera3D/InteractionRay")
+weapon_inventory = NodePath("../Player/WeaponInventory")
+
+[node name="Resident102" parent="." node_paths=PackedStringArray("route") instance=ExtResource("resident")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, -11.7, -1.1)
+route = [NodePath("../ResidentRoute/Hall"), NodePath("../ResidentRoute/Lobby")]
+
+[node name="ResidentRoute" type="Node3D" parent="."]
+
+[node name="Hall" type="Marker3D" parent="ResidentRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.7, -1.1)
+
+[node name="Lobby" type="Marker3D" parent="ResidentRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -15.6, 3.2)
+
+[node name="WrapperSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -11.65, -1.35)
+
+[node name="NightResult" parent="." instance=ExtResource("result")]
+
+[node name="NightShift" type="Node" parent="."]
+script = ExtResource("shift")
+night = ExtResource("night")
+
+[node name="NightEvents" type="Node" parent="." node_paths=PackedStringArray("shift", "booth", "resident", "wrapper_spawn", "target_door", "result")]
+script = ExtResource("events")
+shift = NodePath("../NightShift")
+booth = NodePath("../Building/Lobby/GuardBooth")
+resident = NodePath("../Resident102")
+wrapper_scene = ExtResource("wrapper")
+wrapper_spawn = NodePath("../WrapperSpawn")
+target_door = NodePath("../Building/Floor1/ApartmentDoor103")
+result = NodePath("../NightResult")
+
+[editable path="Player"]

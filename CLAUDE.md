@@ -786,7 +786,8 @@ A estrutura deve favorecer trajetos curtos e tensos a partir da guarita, retorno
 
 O prédio tem:
 
-- Um lobby seco no andar 0, com a guarita de frente para o portão da rua.
+- Um lobby seco no andar 0, com a guarita no lado oeste, de frente para o portão da rua.
+- Piso do lobby em mármore claro. A faixa de mosaico existe só nos corredores dos andares.
 - 4 andares acima dele, com cerca de 3 apartamentos por andar.
 - Um terraço.
 - Dois elevadores lado a lado. Por enquanto, não funcionam.
@@ -889,7 +890,7 @@ Especialmente durante o combate:
 - Corredores compridos, iluminação irregular, elevadores antigos e áreas comuns podem reforçar a atmosfera.
 - A guarita deve contrastar com o resto do prédio, transmitindo familiaridade e segurança relativa.
 - O lobby é a área mais bem cuidada. Os andares podem ser mais escuros e gastos.
-- Preservar elementos do lugar real: piso com faixa de mosaico, mármore escuro, portas de madeira dos elevadores e janelas de vidro texturizado.
+- Preservar elementos do lugar real: piso com faixa de mosaico nos corredores, mármore claro no piso do lobby, mármore escuro, portas de madeira dos elevadores e janelas de vidro texturizado.
 - As janelas das escadas mostram os raios nas noites de tempestade.
 - As imagens das câmeras devem ser degradadas, mas legíveis o bastante para uma decisão.
 - O silêncio, sons distantes e ruídos estruturais do prédio são elementos importantes da experiência.
@@ -1027,9 +1028,8 @@ Projeto, controles, movimentação em primeira pessoa, câmera do jogador, inter
 
 ### Fase 2 — Guarita e lobby (próxima)
 
-O corredor, a escada e o saguão já possuem blockout, feito a partir das fotos e do vídeo do lugar real (`midia-do-predio-real/`). As medidas são estimadas. O saguão atual está inundado e precisa ser adaptado.
+O corredor, a escada e o saguão já possuem blockout, feito a partir das fotos e do vídeo do lugar real (`midia-do-predio-real/`). As medidas são estimadas.
 
-- Remover a água do saguão, após confirmação.
 - Criar blockout da guarita de frente para o portão.
 - Conectar guarita, lobby, escada e um andar.
 - Validar escala, visão e tempo de trajeto.

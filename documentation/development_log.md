@@ -757,3 +757,15 @@
 - **Consequência**: o fantasma da versão anterior, ainda no projeto, agora pode andar por todo o saguão.
 - **Verificado em teste** por script e capturas: ida e volta a pé entre o 1º andar e o saguão, volta pelo saguão, colisão do sofá e caminhos de navegação.
 - **Pendente**: guarita de frente para o portão, medidas reais e tempo de trajeto.
+
+## 2026-12-26 — Guarita e protótipo da noite (Fases 2 e 3)
+
+- **Definido pelo usuário**: 4 andares; guarita no lado oeste; piso do lobby como está.
+- O 5º andar saiu do prédio. O sofá foi para o lado leste, a porta da rua ganhou vidro transparente e há um cenário de rua.
+- Guarita de 2 x 2.4 m, com monitores na parede oposta à janela do portão. **Tamanho estimado.**
+- Turno, câmeras, defeito e conserto, energia, morador, porta que quebra e fim da noite: ver `gameplay.md`.
+- **Decisões provisórias, fáceis de mudar**: o jogador começa com 6 balas; o defeito tem hora marcada e não exige peças; o progresso do conserto não se perde; a luz só melhora a imagem, sem efeito na criatura; um tiro ou ver o jogador atrai The Wrapper, como antes.
+- **Trajeto medido**: cerca de 12 s andando, da guarita à caixa de fios do 1º andar.
+- **Verificado em teste** por script e capturas, numa cópia do projeto: noite inteira, conserto e interrupção, energia, tranca, porta quebrada e porta salva, The Wrapper e morador nas escadas, cenas antigas.
+- **Limitações**: nenhuma criatura abre ou quebra a porta da guarita, que por isso é segura demais se fechada; sons provisórios, reaproveitados dos existentes; as mãos do jogador cobrem parte do painel.
+- **Pendente**: o usuário jogar a noite e dizer se hesitou antes de sair. A Fase 4 depende disso.

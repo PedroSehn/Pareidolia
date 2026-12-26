@@ -8,7 +8,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/sofa_modern.res" id="sofa"]
 [ext_resource type="PackedScene" path="res://scenes/building/stairwell/floor_stairs.tscn" id="stairs"]
 [ext_resource type="PackedScene" path="res://scenes/building/elevator/elevator_door.tscn" id="elevator"]
-[ext_resource type="PackedScene" path="res://scenes/building/stairwell/stairwell_window.tscn" id="window"]
+[ext_resource type="PackedScene" path="res://scenes/building/lobby/street_view.tscn" id="street"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/door/locked_door.tscn" id="locked"]
 [ext_resource type="Script" path="res://scripts/components/interaction/player_thought.gd" id="thought"]
 [ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
@@ -318,6 +318,26 @@ size = Vector3(2.4, 0.6, 0.8)
 [sub_resource type="BoxShape3D" id="ExtinguishersShape"]
 size = Vector3(0.2, 1, 0.53)
 
+[sub_resource type="StandardMaterial3D" id="StreetGlass"]
+transparency = 1
+albedo_color = Color(0.5, 0.6, 0.65, 0.12)
+roughness = 0.1
+
+[sub_resource type="BoxShape3D" id="StreetGlassShape"]
+size = Vector3(2.12, 2.16, 0.06)
+
+[sub_resource type="BoxMesh" id="StreetGlassMesh"]
+material = SubResource("StreetGlass")
+size = Vector3(2.1, 2.14, 0.01)
+
+[sub_resource type="BoxMesh" id="StreetBar"]
+material = SubResource("Black")
+size = Vector3(0.025, 2.12, 0.025)
+
+[sub_resource type="BoxMesh" id="StreetRail"]
+material = SubResource("Black")
+size = Vector3(2.1, 0.05, 0.03)
+
 [node name="Lobby" type="Node3D"]
 
 [node name="FrontWalls" type="CSGCombiner3D" parent="."]
@@ -371,6 +391,12 @@ material = ExtResource("wall")
 [node name="SouthWall" type="CSGBox3D" parent="RoomWalls"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 4.275)
 size = Vector3(6.4, 3.8, 0.15)
+material = ExtResource("wall")
+
+[node name="StreetOpening" type="CSGBox3D" parent="RoomWalls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 4.275)
+operation = 2
+size = Vector3(2.12, 2.17, 0.4)
 material = ExtResource("wall")
 
 [node name="Floor" type="CSGBox3D" parent="."]
@@ -624,11 +650,51 @@ lines = Array[String](["Trancada."])
 
 [node name="StreetDoor" type="Node3D" parent="."]
 
-[node name="PaneWest" parent="StreetDoor" instance=ExtResource("window")]
-transform = Transform3D(-1, 0, 0, 0, 1.6, 0, 0, 0, -1, -0.54, 0.06, 4.17)
+[node name="Glass" type="StaticBody3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 4.2)
 
-[node name="PaneEast" parent="StreetDoor" instance=ExtResource("window")]
-transform = Transform3D(-1, 0, 0, 0, 1.6, 0, 0, 0, -1, 0.54, 0.06, 4.17)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StreetDoor/Glass"]
+shape = SubResource("StreetGlassShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="StreetDoor/Glass"]
+mesh = SubResource("StreetGlassMesh")
+cast_shadow = 0
+
+[node name="Bar1" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Bar2" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Bar3" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Bar4" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Bar5" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Bar6" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84, 1.07, 4.19)
+mesh = SubResource("StreetBar")
+
+[node name="Rail1" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 4.19)
+mesh = SubResource("StreetRail")
+
+[node name="Rail2" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 4.19)
+mesh = SubResource("StreetRail")
+
+[node name="Rail3" type="MeshInstance3D" parent="StreetDoor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 4.19)
+mesh = SubResource("StreetRail")
 
 [node name="JambWest" type="MeshInstance3D" parent="StreetDoor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.095, 1.12, 4.155)
@@ -657,7 +723,7 @@ mesh = SubResource("BoxMesh27")
 [node name="Props" type="Node3D" parent="."]
 
 [node name="Sofa" type="StaticBody3D" parent="Props"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.45, 0, 1.75)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 0, 1.5)
 metadata/surface = ExtResource("surface_wood")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Sofa"]
@@ -878,6 +944,9 @@ mesh = SubResource("CylinderMesh48")
 [node name="TinselEastB" type="MeshInstance3D" parent="ChristmasDecor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 2.88, -2.17)
 mesh = SubResource("CylinderMesh48")
+
+[node name="StreetView" parent="." instance=ExtResource("street")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.35)
 
 [editable path="Stairs"]
 [editable path="Elevators/ElevatorEast"]

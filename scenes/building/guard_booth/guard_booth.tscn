@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/building/guard_booth/guard_booth.gd" id="script"]
+[ext_resource type="Script" path="res://scenes/building/guard_booth/booth_power.gd" id="power"]
+[ext_resource type="PackedScene" path="res://scenes/building/guard_booth/panel_button.tscn" id="button"]
+[ext_resource type="Shader" path="res://scenes/building/guard_booth/monitor.gdshader" id="monitor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/door/door.tscn" id="door"]
+[ext_resource type="Material" path="res://assets/materials/building/cream_wall.tres" id="wall"]
+[ext_resource type="Material" path="res://assets/materials/building/dark_wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/surfaces/wood.tres" id="surface_wood"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/menu_denied.wav" id="alert"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/interior/meshes/radio.res" id="radio"]
+
+[sub_resource type="StandardMaterial3D" id="Casing"]
+albedo_color = Color(0.16, 0.16, 0.15, 1)
+metallic_specular = 0.1
+
+[sub_resource type="ShaderMaterial" id="ScreenMaterial"]
+shader = ExtResource("monitor")
+
+[sub_resource type="QuadMesh" id="ScreenMesh"]
+material = SubResource("ScreenMaterial")
+size = Vector2(0.8, 0.6)
+
+[sub_resource type="BoxMesh" id="CasingMesh"]
+material = SubResource("Casing")
+size = Vector3(0.92, 0.72, 0.12)
+
+[sub_resource type="BoxMesh" id="ControlsMesh"]
+material = SubResource("Casing")
+size = Vector3(0.46, 0.8, 0.05)
+
+[sub_resource type="BoxMesh" id="DeskMesh"]
+material = ExtResource("wood")
+size = Vector3(1.88, 0.05, 0.42)
+
+[sub_resource type="BoxShape3D" id="DeskShape"]
+size = Vector3(1.88, 0.78, 0.42)
+
+[sub_resource type="BoxShape3D" id="InsideShape"]
+size = Vector3(1.7, 2, 2)
+
+[sub_resource type="Environment" id="CameraEnvironment"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.47, 0.55, 1)
+ambient_light_energy = 0.12
+
+[node name="GuardBooth" type="Node3D"]
+script = ExtResource("script")
+
+[node name="BoothPower" type="Node" parent="."]
+script = ExtResource("power")
+
+[node name="Walls" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="MonitorWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -1.15)
+size = Vector3(2, 2.4, 0.1)
+material = ExtResource("wall")
+
+[node name="GateWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.15)
+size = Vector3(2, 2.4, 0.1)
+material = ExtResource("wall")
+
+[node name="DoorWall" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.2, 0)
+size = Vector3(0.1, 2.4, 2.2)
+material = ExtResource("wall")
+
+[node name="GateWindow" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.5, 1.15)
+operation = 2
+size = Vector3(1.6, 0.95, 0.3)
+material = ExtResource("wall")
+
+[node name="SideWindow" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.5, 0.72)
+operation = 2
+size = Vector3(0.3, 0.95, 0.6)
+material = ExtResource("wall")
+
+[node name="DoorOpening" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.02, -0.2)
+operation = 2
+size = Vector3(0.3, 2.24, 0.95)
+material = ExtResource("wall")
+
+[node name="Roof" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.43, 0)
+size = Vector3(2.05, 0.06, 2.4)
+material = ExtResource("wood")
+
+[node name="Door" parent="." instance=ExtResource("door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -0.2)
+
+[node name="Desk" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.39, -0.88)
+metadata/surface = ExtResource("surface_wood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Desk"]
+shape = SubResource("DeskShape")
+
+[node name="Top" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.365, 0)
+mesh = SubResource("DeskMesh")
+
+[node name="Radio" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.39, 0.02)
+mesh = ExtResource("radio")
+
+[node name="Monitor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.55, -1.03)
+
+[node name="Casing" type="MeshInstance3D" parent="Monitor"]
+mesh = SubResource("CasingMesh")
+
+[node name="Screen" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.062)
+mesh = SubResource("ScreenMesh")
+cast_shadow = 0
+
+[node name="CameraLabel" type="Label3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0.065)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.7, 0.95, 0.75, 1)
+text = "CÂMERA"
+font_size = 40
+outline_size = 0
+
+[node name="ClockLabel" type="Label3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.02)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.7, 0.95, 0.75, 1)
+text = "00:00"
+font_size = 80
+outline_size = 24
+
+[node name="AlertAudio" type="AudioStreamPlayer3D" parent="Monitor"]
+stream = ExtResource("alert")
+volume_db = -6.0
+max_distance = 7.0
+
+[node name="CameraButtons" type="Node3D" parent="."]
+
+[node name="Button1" parent="CameraButtons" instance=ExtResource("button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1, -1)
+label_text = "LOBBY"
+
+[node name="Button2" parent="CameraButtons" instance=ExtResource("button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1, -1)
+label_text = "ESCADA"
+
+[node name="Button3" parent="CameraButtons" instance=ExtResource("button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1, -1)
+label_text = "1º AND."
+
+[node name="Controls" type="Node3D" parent="."]
+
+[node name="Plate" type="MeshInstance3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.5, -1.075)
+mesh = SubResource("ControlsMesh")
+
+[node name="EnergyLabel" type="Label3D" parent="Controls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.78, -1.04)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.7, 0.95, 0.75, 1)
+text = "ENERGIA"
+font_size = 52
+outline_size = 0
+
+[node name="DoorButton" parent="Controls" instance=ExtResource("button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.5, -1.03)
+label_text = "TRANCAR\n103"
+
+[node name="LightButton" parent="Controls" instance=ExtResource("button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.27, -1.03)
+label_text = "LUZ\n1º AND."
+
+[node name="InsideArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 1, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InsideArea"]
+shape = SubResource("InsideShape")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 2.2, 0.2)
+light_color = Color(1, 0.8, 0.52, 1)
+light_energy = 0.55
+shadow_enabled = true
+omni_range = 3.2
+
+[node name="MonitorViewport" type="SubViewport" parent="."]
+size = Vector2i(320, 240)
+render_target_update_mode = 0
+
+[node name="Camera3D" type="Camera3D" parent="MonitorViewport"]
+environment = SubResource("CameraEnvironment")
+fov = 82.0

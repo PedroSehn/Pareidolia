@@ -349,6 +349,7 @@ Wrapper (CharacterBody3D) — wrapper.gd
 ```
 
 - Estados: `WANDERING` ↔ `PAUSED` → (vê ou ouve) `APPROACHING` → (≤ 1.7 m) `ATTACKING` → `APPROACHING`. `DOWNED` ao levar tiro na perna em `APPROACHING`; `DEAD`.
+- **Porta como alvo** (`target_door`, opcional): em `WANDERING`, vai até ela e passa a `BATTERING`, com uma cabeçada a cada 3 s. Ver o jogador ou levar um tiro o tira de lá; ao desistir da busca, volta. Sem alvo, age como antes.
 - O fim de `ATTACKING` e `DOWNED` vem do fim do clipe de animação.
 - **Ritmo da caminhada**: o clipe foi animado para 0.4 m/s; `speed_scale` acompanha a velocidade real para os pés não deslizarem.
 - **Reação a tiros** (`wrapper_hit_reaction.gd`): dobra os ossos da região atingida por cima da animação, no sentido do tiro, com torção e inclinação para um lado (dobrar só para trás quase não aparece de frente). O `wrapper.gd` acrescenta o empurrão e a parada de 0.45 s.
@@ -368,15 +369,16 @@ Wrapper (CharacterBody3D) — wrapper.gd
 
 ## Prédio
 
-- `building.tscn` empilha o lobby (andar 0) e cinco andares (1º ao 5º), a cada 3.9 m. A origem é a porta do protagonista, no 4º, com o corredor em -Z. Guarda o que muda entre andares: placa, apartamentos, bloqueio da escada no 5º e pontos de aparição do fantasma.
+- `building.tscn` empilha o lobby (andar 0) e quatro andares (1º ao 4º), a cada 3.9 m. A origem é a porta do protagonista, no 4º, com o corredor em -Z. Guarda o que muda entre andares: placa, apartamentos, bloqueio da escada no 4º e pontos de aparição do fantasma.
 - `floor_corridor.tscn` é igual em todo andar: hall dos elevadores (6.1 x 2.2 m, teto a 3.7 m) e um braço de cada lado (1.65 m de largura, teto a 3.0 m), com as portas trancadas que se repetem, os vãos das portas dos vizinhos e uma instância de `floor_stairs.tscn`. No hall, quem fecha o lado sul é o apartamento de lá, com um revestimento branco por cima.
 - **Luzes**: o Compatibility limita as luzes por objeto. Por isso hall e braços são objetos separados, e `max_lights_per_object` subiu de 8 para 24 (medido: até 22 luzes alcançam um trecho). Passando do limite, uma parede fica sem luz.
 - **Materiais**: em `assets/materials/building/` e `assets/materials/floors/` (`hall_tiles`, `granilite`). As texturas de `assets/textures/building/` foram recortadas das fotos do prédio real, que ficam em `midia-do-predio-real/`, fora do Git e da importação do Godot.
 - As portas, placas e apartamentos de cada andar são instanciados em `building.tscn`. Vão sem apartamento recebe `locked_door.tscn`.
 - `floor_stairs.tscn` leva do seu andar ao de cima: sai do lado esquerdo dos elevadores, passa por trás deles e chega ao lado direito do andar seguinte. Os degraus são só visuais; a colisão são rampas com a superfície `stairs`.
 - **Elevadores**: `elevator_door.tscn`, um `Interactable` com `PlayerThought`, sem script próprio.
-- **Navegação**: uma malha escrita à mão em `building.tscn` cobre os cinco andares, as escadas e o piso do lobby, contornando o sofá e os extintores. Mudar corredor ou escada exige ajustá-la.
-- Os apartamentos 301, 402 e 501 têm malha própria, ligada ao corredor por um `NavigationLink3D` na porta. O do protagonista, o 403 e o 502 não têm: o fantasma não entra neles.
+- **Navegação**: uma malha escrita à mão em `building.tscn` cobre os quatro andares, as escadas e o piso do lobby, contornando a guarita, o sofá e os extintores. Mudar corredor ou escada exige ajustá-la.
+- Os apartamentos 301 e 402 têm malha própria, ligada ao corredor por um `NavigationLink3D` na porta. O do protagonista e o 403 não têm: o fantasma não entra neles.
+- As cenas `apartment_501.tscn` e `apartment_502.tscn` continuam no projeto, sem uso, desde a remoção do 5º andar.
 - **Lobby**: `lobby.tscn` tem a mesma largura e a mesma posição de elevadores e escada do hall dos andares, e usa a própria instância de `floor_stairs.tscn` (primeiro lance com degraus de mármore). Sofá e extintores têm colisão.
 - `sealed_apartment_front.tscn` fecha o lado sul do hall onde não há apartamento construído (101 e 201).
 - **Novo andar**: instanciar o corredor 3.9 m acima ou abaixo, mover o bloqueio da escada e estender a malha.
@@ -581,3 +583,18 @@ Panel (AnimatableBody3D, camada do cenário) — openable_panel.gd; origem na do
 - **Chão novo**: basta usar um material de `assets/materials/floors/`. Para um material próprio, adicionar nele o metadado `surface`.
 - **Limitação**: em malhas com vários materiais, vale o primeiro. Nesse caso, separar o chão ou pôr o metadado no colisor.
 - `Footsteps` cuida só do som. O ruído ouvido pelas criaturas continua no `NoiseEmitter` e não depende da superfície.
+
+## Noite de trabalho (night_test)
+
+`scenes/test/night_test.tscn` junta prédio, jogador, morador e turno. Os mapas de teste antigos não a usam.
+
+- **NightShift** (`scripts/systems/night_shift/`): relógio da 0h às 6h. Emite `shift_started`, `time_advanced` e `shift_ended`. Não conhece quem reage.
+- **NightEvents**: lê o `NightData` (`resources/nights/`) e dispara as voltas do morador, a falha da câmera e o surgimento do Wrapper. Para o `GameClock` à meia-noite enquanto a cena existe; ele só escurece as janelas.
+- **GuardBooth** (`scenes/building/guard_booth/`): instanciada no lobby por `building.tscn`, que também liga câmeras, porta e luz a ela. Só envia comandos e exibe estados. Um `SubViewport` de 320 x 240 renderiza a câmera escolhida, a cada 0.12 s, e só com o jogador na guarita.
+- **BoothPower**: reserva única de energia. Cada controle ligado registra seu consumo. `depleted` desliga tudo.
+- **SecurityCamera** (`scenes/security_cameras/`): percebe corpos da camada das criaturas (moradores inclusive) numa caixa. Emite `motion_changed` e `working_changed`. Com defeito, nunca informa movimento.
+- **CameraWiringBox**: conserto de uma câmera, separado dela para poder ficar em outro ponto da parede. Confere a cada quadro se a tecla continua apertada e se o jogador olha para a caixa.
+- **ApartmentDoor**: porta trancada com resistência. Só a 103 é assim. Atrás dela há um vão escuro, não um apartamento.
+- **RemoteLight**: liga e desliga uma luz existente. A do braço oeste do 1º andar começa apagada em qualquer cena com o prédio.
+- **Resident** (`scenes/residents/`): boneco provisório de caixas, com rota por `Marker3D`. Em casa, fica invisível e sem camada de colisão.
+- **StreetView**: cenário atrás da porta de vidro do lobby.

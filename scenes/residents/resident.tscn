@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/residents/resident.gd" id="script"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.28
+height = 1.65
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.72, 0.55, 0.44, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Robe"]
+albedo_color = Color(0.42, 0.24, 0.26, 1)
+metallic_specular = 0.1
+
+[sub_resource type="StandardMaterial3D" id="Pants"]
+albedo_color = Color(0.25, 0.27, 0.34, 1)
+metallic_specular = 0.1
+
+[sub_resource type="BoxMesh" id="HeadMesh"]
+material = SubResource("Skin")
+size = Vector3(0.19, 0.24, 0.21)
+
+[sub_resource type="BoxMesh" id="TorsoMesh"]
+material = SubResource("Robe")
+size = Vector3(0.42, 0.62, 0.25)
+
+[sub_resource type="BoxMesh" id="ArmMesh"]
+material = SubResource("Robe")
+size = Vector3(0.11, 0.6, 0.13)
+
+[sub_resource type="BoxMesh" id="LegMesh"]
+material = SubResource("Pants")
+size = Vector3(0.15, 0.78, 0.17)
+
+[node name="Resident" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("Body")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.25
+target_desired_distance = 0.4
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Head" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("HeadMesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, 0)
+mesh = SubResource("TorsoMesh")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 1.08, 0)
+mesh = SubResource("ArmMesh")
+
+[node name="RightArm" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 1.08, 0)
+mesh = SubResource("ArmMesh")
+
+[node name="LeftLeg" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.78, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/LeftLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
+mesh = SubResource("LegMesh")
+
+[node name="RightLeg" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.78, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals/RightLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
+mesh = SubResource("LegMesh")

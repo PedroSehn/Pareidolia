@@ -10,12 +10,14 @@ extends CharacterBody3D
 ## - De perto, dá um bote com o corpo (ATTACKING).
 ## - Todo tiro o empurra, o faz parar por um instante e dobra a região atingida
 ##   (WrapperHitReaction).
+## - Com uma porta como alvo (target_door), vai até ela e a quebra a cabeçadas (BATTERING). Só
+##   larga a porta se vir o jogador ou levar um tiro, e depois volta a ela.
 ## - Cabeça: dano dobrado. Pernas: meio dano, e um tiro enquanto ele se aproxima o derruba (DOWNED).
 ##
 ## O modelo não tem animação de morte: o corpo tomba por código, e o WrapperDeathPose
 ## amolece os ossos, derruba a cabeça e faz os espasmos.
 
-enum State { WANDERING, PAUSED, APPROACHING, ATTACKING, DOWNED, DEAD }
+enum State { WANDERING, PAUSED, APPROACHING, ATTACKING, DOWNED, DEAD, BATTERING }
 
 const GRAVITY: float = 9.8
 ## Altura aproximada dos olhos do jogador acima da origem do corpo dele.
@@ -32,6 +34,8 @@ const DOWN_CLIP_START: float = 0.45
 ## Velocidade (m/s) com que o modelo é recentralizado no bote (ver _update_visuals_offset).
 const VISUALS_OFFSET_SPEED: float = 1.2
 const ARRIVE_DISTANCE: float = 0.6
+## Folga (m) para considerar que chegou à frente da porta.
+const DOOR_REACH: float = 1.0
 ## Limite de quadros esperando a malha de navegação ficar pronta.
 const NAVIGATION_WAIT_FRAMES: int = 120
 ## Tempo (s) parado ao levar um tiro e velocidade (m/s) do empurrão.
@@ -83,6 +87,14 @@ const BREATH_SILENT_DB: float = -60.0
 ## Distância (m) do jogador em que o avanço para, para o corpo não atravessar a câmera.
 @export var lunge_stop_distance: float = 1.35
 
+@export_group("Porta")
+## Porta que ele tenta quebrar. Sem ela, apenas vaga.
+@export var target_door: ApartmentDoor
+@export var door_walk_speed: float = 0.9
+## Intervalo (s) entre as cabeçadas e distância (m) da porta de onde ele as dá.
+@export var batter_interval: float = 3.0
+@export var batter_distance: float = 0.8
+
 @onready var visuals: Node3D = $Visuals
 @onready var hit_reaction: WrapperHitReaction = $Visuals/Armature/Skeleton3D/HitReaction
 @onready var death_pose: WrapperDeathPose = $Visuals/Armature/Skeleton3D/DeathPose
@@ -112,6 +124,9 @@ var _repath_timer: float = 0.0
 ## Tempo desde o início do bote.
 var _attack_time: float = 0.0
 var _attack_landed: bool = false
+## Tempo desde o início da cabeçada atual.
+var _batter_time: float = 0.0
+var _batter_landed: bool = false
 
 var _visuals_rest: Transform3D
 ## Tempo restante parado por causa de um tiro.
@@ -180,7 +195,10 @@ func _physics_process(delta: float) -> void:
 			if _sees_target:
 				_start_approach()
 			elif not _moving:
-				_start_pause(randf_range(pause_time_min, pause_time_max))
+				if _has_door_to_break() and _distance_to_door_front() < DOOR_REACH:
+					_start_battering()
+				else:
+					_start_pause(randf_range(pause_time_min, pause_time_max))
 		State.PAUSED:
 			_pause_timer -= delta
 			if _sees_target:
@@ -191,6 +209,8 @@ func _physics_process(delta: float) -> void:
 			_update_approach(delta)
 		State.ATTACKING:
 			_update_attack(delta)
+		State.BATTERING:
+			_update_battering(delta)
 
 	_update_movement(delta)
 	_update_visuals_offset(delta)
@@ -268,6 +288,9 @@ func _find_component(body: Node, component_type: Script) -> Node:
 
 func _start_wandering() -> void:
 	state = State.WANDERING
+	if _has_door_to_break():
+		_walk_to(target_door.get_front_point(batter_distance), door_walk_speed)
+		return
 	var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * wander_radius * sqrt(randf())
 	_walk_to(
 		NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, _home + offset),
@@ -324,6 +347,42 @@ func _update_attack(delta: float) -> void:
 			_target_anxiety.add_anxiety(attack_anxiety)
 
 
+func _has_door_to_break() -> bool:
+	return target_door != null and not target_door.is_broken
+
+
+func _distance_to_door_front() -> float:
+	return global_position.distance_to(target_door.get_front_point(batter_distance))
+
+
+func _start_battering() -> void:
+	state = State.BATTERING
+	_moving = false
+	# A primeira cabeçada sai quase na hora.
+	_batter_time = batter_interval - 0.5
+	_batter_landed = true
+
+
+func _update_battering(delta: float) -> void:
+	if _sees_target:
+		_start_approach()
+		return
+	if not _has_door_to_break():
+		# Passa a vagar em volta da porta que quebrou.
+		_home = global_position
+		_start_pause(search_time)
+		return
+	_face(target_door.global_position, delta)
+	_batter_time += delta
+	if _batter_time >= batter_interval:
+		_batter_time = 0.0
+		_batter_landed = false
+		_play(ANIM_ATTACK)
+	elif not _batter_landed and _batter_time >= attack_hit_time:
+		_batter_landed = true
+		target_door.batter()
+
+
 func _on_animation_finished(animation_name: StringName) -> void:
 	if (
 		(state == State.ATTACKING and animation_name == ANIM_ATTACK)
@@ -331,6 +390,8 @@ func _on_animation_finished(animation_name: StringName) -> void:
 	):
 		# Volta a caminhar até o jogador, ou até onde ele foi visto ou ouvido.
 		_start_approach()
+	elif state == State.BATTERING and animation_name == ANIM_ATTACK:
+		_play(ANIM_IDLE)
 
 
 # --- Dano e morte ------------------------------------------------------------
@@ -353,6 +414,9 @@ func _on_hit_received(hitbox: Hitbox, _damage: float, hit_position: Vector3, hit
 		velocity.z = 0.0
 		_play(ANIM_DOWN)
 		_animation_player.seek(DOWN_CLIP_START)
+	elif state == State.BATTERING and _target:
+		_last_known_position = _target.global_position
+		_start_approach()
 
 
 func _die() -> void:
@@ -416,6 +480,12 @@ func _update_movement(delta: float) -> void:
 	elif state == State.ATTACKING and _attack_time >= lunge_start_time and _attack_time < attack_hit_time:
 		if _target == null or global_position.distance_to(_target.global_position) > lunge_stop_distance:
 			desired = -global_basis.z * lunge_speed
+	elif state == State.BATTERING and _flinch_timer <= 0.0:
+		# A navegação para um pouco antes: encosta na distância certa.
+		var to_front: Vector3 = target_door.get_front_point(batter_distance) - global_position
+		to_front.y = 0.0
+		if to_front.length() > 0.1:
+			desired = to_front.normalized() * wander_speed
 	var rate: float = acceleration * (4.0 if state == State.ATTACKING else 1.0)
 	velocity.x = move_toward(velocity.x, desired.x, rate * delta)
 	velocity.z = move_toward(velocity.z, desired.z, rate * delta)
@@ -443,12 +513,12 @@ func _face(point: Vector3, delta: float) -> void:
 ## Os clipes de caminhada e repouso têm o corpo atrás da origem, o que a posição de Visuals
 ## compensa. O clipe do bote já é centrado: sem desfazer isso, ele atravessaria o jogador.
 func _update_visuals_offset(delta: float) -> void:
-	var offset: float = 0.0 if state == State.ATTACKING else _visuals_rest.origin.z
+	var offset: float = 0.0 if state in [State.ATTACKING, State.BATTERING] else _visuals_rest.origin.z
 	visuals.position.z = move_toward(visuals.position.z, offset, VISUALS_OFFSET_SPEED * delta)
 
 
 func _update_animation() -> void:
-	if state in [State.ATTACKING, State.DOWNED]:
+	if state in [State.ATTACKING, State.DOWNED, State.BATTERING]:
 		return
 	var speed: float = Vector2(velocity.x, velocity.z).length()
 	# Empurrado por um tiro, desliza para trás: não pode parecer que caminha.

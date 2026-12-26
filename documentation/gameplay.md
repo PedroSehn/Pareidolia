@@ -47,20 +47,19 @@ O jogo começa com o cursor livre. Ele só é capturado após um clique na janel
 
 - Em frente à porta do apartamento há dois elevadores. Não funcionam: usá-los mostra a legenda "O elevador não responde."
 - As escadas ficam dos dois lados deles. Em todo andar, a da esquerda sobe e a da direita desce.
-- Dá para ir do lobby (andar 0) ao 5º andar. Acima dele, a escada está bloqueada por uma porta.
+- Dá para ir do lobby (andar 0) ao 4º andar. Acima dele, a escada está bloqueada por uma porta.
 - No 1º e no 2º andar, todas as portas estão trancadas.
-- **Lobby**: seco. Dá para andar por todo o saguão e alcançar os dois elevadores. As portas do porão e da rua não abrem.
+- **Lobby**: seco. Dá para andar por todo o saguão e alcançar os dois elevadores. As portas do porão e da rua não abrem. Pela porta de vidro se vê a rua. A guarita fica no lado oeste.
 - Uma placa na parede em frente aos elevadores, ao lado da porta do apartamento, mostra o andar.
 - A janela dos patamares fica clara de dia e escura à noite.
 - Em todo andar há três portas sem número, sempre trancadas: uma de serviço e duas no braço leste do corredor.
 
 ### Apartamentos dos vizinhos
 
-- Dá para entrar em cinco: 301, 402, 403, 501 e 502. O 302, o 303 e o 503 ficam trancados.
-- **301** e **501** têm a mesma planta do apartamento do protagonista e estão quase sem móveis.
+- Dá para entrar em três: 301, 402 e 403. O 302 e o 303 ficam trancados.
+- **301**: a mesma planta do apartamento do protagonista, quase sem móveis.
 - **402** (seu Anselmo): mesa posta para dois, com a comida ainda morna. O interfone está mudo.
 - **403**: um cômodo com duas cadeiras diante de uma TV que não liga.
-- **502**: um corredor curto com um quarto no fundo.
 - Há alimentos, cura ou munição em todos os que abrem. Nenhum tem anomalias por enquanto.
 
 ### Móveis
@@ -154,12 +153,12 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 ### Fantasma da meia-noite
 
 - Silhueta preta de um homem de sobretudo e chapéu (modelo provisório). Surge à meia-noite, na ponta do corredor do 4º andar mais longe do jogador, e some quando o dia começa.
-- Vaga a 1.0 m/s, com paradas, pelos cinco andares e escadas, até o lobby, preferindo o andar do jogador. Ao ver o jogador (até 20 m, campo de visão de 140°), persegue a 3.2 m/s: mais rápido que andar, mais lento que correr.
+- Vaga a 1.0 m/s, com paradas, pelos quatro andares e escadas, até o lobby, preferindo o andar do jogador. Ao ver o jogador (até 20 m, campo de visão de 140°), persegue a 3.2 m/s: mais rápido que andar, mais lento que correr.
 - Ouve corrida (9 m) e tiros (30 m) e vai até a origem do som a 2.0 m/s. Andando fora da vista dele, o jogador não é notado. Sem encontrar ninguém, procura por 4 s e volta a vagar.
 - **Mata em dois golpes por noite**: o primeiro deixa o jogador com 1 de vida; o segundo mata, mesmo que ele tenha se curado. Depois de golpear, fica 3 s parado.
 - Tiros o atravessam, e o jogador também pode passar por ele.
 - Ansiedade: +0.15/s enquanto ele enxerga o jogador, +0.5 por golpe.
-- Atravessa portas fechadas e entra no 301, no 402 e no 501. Uma porta fechada ainda esconde o jogador da vista dele. Não entra no 403 nem no 502.
+- Atravessa portas fechadas e entra no 301 e no 402. Uma porta fechada ainda esconde o jogador da vista dele. Não entra no 403.
 - Nunca entra no apartamento do protagonista nem ataca quem está nele, mesmo com a porta aberta. Pode parar do lado de fora.
 - Teste: em `player_apartment_test.tscn`, adiantar a hora no painel do quarto e sair pela porta de entrada.
 
@@ -271,6 +270,19 @@ A pistola é a única arma por enquanto; o jogador já começa com ela. A troca 
 - A lanterna também treme e falha (ver Lanterna).
 - **Coração**: sempre audível, baixo e calmo (60 bpm). Acelera até 150 bpm e fica mais alto conforme a ansiedade sobe.
 - O HUD mostra uma barra de ansiedade **provisória**, apenas para testes.
+
+## Noite de trabalho (protótipo)
+
+Só na cena `night_test`. O turno vai da 0h às 6h em 5 minutos reais. O jogador começa na guarita com 6 balas e sem reserva.
+
+- **Painel**: três câmeras (lobby, escada e 1º andar), uma imagem por vez. E em um botão troca a câmera.
+- **Lâmpadas**: verde = sem movimento; vermelho piscando, com aviso sonoro = movimento; amarelo = sem sinal. O alerta não diz a causa, e o jogador não o dispara.
+- **Defeito**: perto da 1h24, a câmera do 1º andar para. Para consertar, segurar E na caixa de fios perto dela por 7 s. Soltar, virar-se ou se afastar interrompe, sem perder o que foi feito. O jogador fica de costas para o corredor.
+- **Energia**: 100%, sem recarga. A tranca da porta 103 gasta 1.5 por segundo, e a luz do 1º andar, 0.8. No fim da energia, os dois desligam.
+- **Morador do 102**: três voltas até o lobby por noite. É um boneco provisório.
+- **The Wrapper**: às 3h, surge no fim do corredor leste do 1º andar e vai até a porta 103. Seis cabeçadas a quebram; com a tranca ligada, cada uma vale 30%. Larga a porta se vir o jogador ou levar um tiro, e depois volta.
+- **Porta quebrada**: tomba para dentro e deixa lascas no corredor. Por enquanto só aparece no resultado; ninguém morre.
+- **Fim**: às 6h, mostra se a porta foi quebrada. Morrer reinicia a noite.
 
 ## Ainda não implementado
 

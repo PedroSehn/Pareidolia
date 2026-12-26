@@ -22,6 +22,8 @@ signal weapon_reloading_changed(is_reloading: bool)
 @export var item_inventory: ItemInventory
 ## Armas com que o jogador começa. A primeira já vem equipada.
 @export var starting_weapons: Array[PackedScene] = []
+## Balas no pente das armas iniciais (-1 = cheio).
+@export var starting_magazine_ammo: int = -1
 
 var weapons: Array[Firearm] = []
 var current_weapon: Firearm = null
@@ -42,7 +44,7 @@ static func find_on(body: Node) -> WeaponInventory:
 func _ready() -> void:
 	item_inventory.contents_changed.connect(_update_reserves)
 	for weapon_scene: PackedScene in starting_weapons:
-		_add_weapon(weapon_scene)
+		_add_weapon(weapon_scene, starting_magazine_ammo)
 
 
 func _unhandled_input(event: InputEvent) -> void:

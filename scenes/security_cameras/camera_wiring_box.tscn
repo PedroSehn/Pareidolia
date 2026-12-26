@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/security_cameras/camera_wiring_box.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/components/interaction/interactable.gd" id="interactable"]
+[ext_resource type="Material" path="res://assets/materials/building/galvanized_steel.tres" id="steel"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/impacts/bullet_metal_2.wav" id="spark"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.36, 0.44, 0.1)
+
+[sub_resource type="BoxMesh" id="Box"]
+material = ExtResource("steel")
+size = Vector3(0.36, 0.44, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="WireRed"]
+albedo_color = Color(0.6, 0.08, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="WireYellow"]
+albedo_color = Color(0.7, 0.55, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="WireRedMesh"]
+material = SubResource("WireRed")
+size = Vector3(0.015, 0.36, 0.015)
+
+[sub_resource type="BoxMesh" id="WireYellowMesh"]
+material = SubResource("WireYellow")
+size = Vector3(0.015, 0.36, 0.015)
+
+[node name="CameraWiringBox" type="StaticBody3D"]
+script = ExtResource("script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Box")
+
+[node name="WireRed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0, 0.055)
+mesh = SubResource("WireRedMesh")
+
+[node name="WireYellow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0, 0.055)
+mesh = SubResource("WireYellowMesh")
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.06)
+pixel_size = 0.002
+shaded = false
+modulate = Color(1, 0.75, 0.3, 1)
+font_size = 32
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("interactable")
+prompt_text = "Segurar para consertar"
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("spark")
+volume_db = -14.0
+max_distance = 12.0

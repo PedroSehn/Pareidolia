@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NightData" format=3]
+
+[ext_resource type="Script" path="res://resources/nights/night_data.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+duration_seconds = 300.0
+resident_round_hours = Array[float]([0.4, 2.0, 4.7])
+failing_camera_index = 2
+camera_failure_hour = 1.4
+wrapper_hour = 3.0
